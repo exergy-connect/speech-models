@@ -6,9 +6,7 @@
 - benchmarks/published-results.md and benchmarks/micro-root-measurements.md: result tables,
   published and independent figures kept apart from micro-root's own;
 - systems/canary-alternatives.md: the adjacent possible for micro-root's recognizer;
-- references/sources.md: every source, with an anchor per source id;
-- docs/data/: a copy of the consolidator's consolidated_data.js and .json, which the web site
-  reads. GitHub Pages publishes docs/ from main as it is, so the copy is committed.
+- references/sources.md: every source, with an anchor per source id.
 
 Pages under architectures/, benchmarks/methodology.md, inference/, speech/, multimodal/ and
 systems/ are written by hand and cite sources as [source-id](../references/sources.md#source-id).
@@ -201,13 +199,6 @@ pages['references/sources.md'] = sources()
 
 check = '--check' in sys.argv
 stale = []
-# the site's copy of the consolidated data
-for name in ('consolidated_data.js', 'consolidated_data.json'):
-    out, site = ROOT / 'xframe' / 'output' / name, ROOT / 'docs' / 'data' / name
-    if check:
-        if not site.exists() or site.read_bytes() != out.read_bytes(): stale.append(f'docs/data/{name}')
-    else:
-        site.parent.mkdir(parents=True, exist_ok=True); site.write_bytes(out.read_bytes())
 for rel, text in pages.items():
     p = ROOT / rel
     if check:

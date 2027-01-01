@@ -337,9 +337,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
   </div>
   <a id="src" href="https://github.com/exergy-connect/speech-models#readme">About the data</a>
 </footer>
-<!-- The workflow writes the models to data/ when it publishes. In a checkout there is no data/, so it falls back to the consolidator's own output. -->
+<!-- The consolidator writes the models to data/ (xframe/output links there); on main the workflow commits them. In a checkout, run the consolidator first. -->
 <script src="data/consolidated_data.js"></script>
-<script>if (typeof getConsolidatedData !== 'function') document.write('<script src="../xframe/output/consolidated_data.js"><\/script>');</script>
 <script>
 {
 'use strict';
@@ -1524,7 +1523,7 @@ function onlyFamily(d) {
 /* ================= Start ================= */
 (async () => {
   try {
-    if (typeof getConsolidatedData !== 'function') throw new Error('data/consolidated_data.js did not load');
+    if (typeof getConsolidatedData !== 'function') throw new Error('data/consolidated_data.js did not load: run the consolidator (AGENTS.md) in a checkout');
     const data = (await getConsolidatedData()).data;
     if (!onlyFamily(data)) return;
     build(data);

@@ -2,7 +2,7 @@
 
 A sourced, maintainable study of open-weight models for speech recognition and real-time voice interaction, and of the language, speech-output and multimodal models around them. The data is modelled with [xFrame](https://github.com/exergy-connect/xFrame.ai) and browsed in a Continuous UI adapted from [Exergy ∞ Cooking](https://github.com/exergy-connect/cooking). It is meant to inform model choice for [micro-root](systems/micro-root.md), whose voice commands run on NVIDIA Canary-1B v2 today.
 
-The site is at https://exergy-connect.github.io/speech-models/; its files are in `docs/`. Locally, open `docs/continuous.html` in a modern browser: it needs no build step and reads `xframe/output/` in a checkout.
+The site is at https://exergy-connect.github.io/speech-models/; its files are in `docs/`. Locally, run the consolidator as [AGENTS.md](AGENTS.md#consolidating) says, which writes the data under `docs/data/`, then open `docs/continuous.html` in a modern browser.
 
 ## What is in it
 
