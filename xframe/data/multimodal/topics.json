@@ -1,0 +1,3342 @@
+{
+  "topic": [
+    {
+      "topic_id": "multimodal",
+      "area": "multimodal",
+      "title": "Language and multimodal models",
+      "summary": "The language models that sit between speech in and speech out in a voice system, and the models that combine text with audio, images and video. Its topics cover foundation and small language models, audio-understanding, speech-to-speech and omni models, and tool calling with structured output.",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "overview",
+          "statement": "Text-only language models such as Llama 3.2, Phi-4-mini, SmolLM3, LFM3 and gpt-oss read and write text. In a voice system they need a recognizer in front and a speech synthesizer behind.",
+          "evidence": "verified",
+          "sources": [
+            "hf-meta-llama-3-2-1b-instruct",
+            "hf-microsoft-phi-4-mini-instruct",
+            "hf-huggingfacetb-smollm3-3b",
+            "hf-liquidai-lfm3-1-7b",
+            "hf-openai-gpt-oss-20b"
+          ],
+          "models": [
+            "llama-3-2-1b",
+            "llama-3-2-3b",
+            "phi-4-mini-instruct",
+            "smollm3-3b",
+            "lfm3-1-7b",
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "stages": [
+            "asr",
+            "llm",
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "how_it_works",
+          "statement": "In language models with encoders for other inputs, a vision or audio encoder turns its input into tokens for the language model, and the output stays text. Qwen3.5 and Qwen4 add a vision encoder; Gemma 4 E2B and E4B take images, video and audio clips of up to 30 s; Phi-4-multimodal takes images and audio.",
+          "evidence": "verified",
+          "sources": [
+            "hf-qwen-qwen3-5-0-8b",
+            "hf-qwen-qwen4-35b-a3b",
+            "google-gemma-4-model-card",
+            "hf-microsoft-phi-4-multimodal-instruct"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-4b",
+            "qwen3-5-9b",
+            "qwen4-35b-a3b",
+            "gemma-4-e2b",
+            "gemma-4-e4b",
+            "phi-4-multimodal-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "how_it_works",
+          "statement": "Speech LLMs such as Voxtral, Qwen3-ASR and Ultravox use the same encoder-into-language-model pattern for audio.",
+          "evidence": "verified",
+          "sources": [
+            "hf-mistralai-voxtral-mini-3b-2507",
+            "arxiv-2601-21337",
+            "github-fixie-ai-ultravox"
+          ],
+          "models": [
+            "voxtral-mini-3b-2507",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b",
+            "ultravox-v0-5-llama-3-2-1b",
+            "ultravox-v0-7-glm-4-6"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "quantization",
+          "statement": "In llama.cpp the encoder of a multimodal model is a separate mmproj file, which llama.cpp advises keeping at bf16 or q8.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "bf16",
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "how_it_works",
+          "statement": "In thinker-talker omni models, a Thinker language model reads text, images, audio and video, and a Talker turns its output into streaming speech, all in one checkpoint: Qwen2.5-Omni and Qwen3-Omni work this way.",
+          "evidence": "verified",
+          "sources": [
+            "github-qwenlm-qwen2-5-omni",
+            "github-qwenlm-qwen3-omni"
+          ],
+          "models": [
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct"
+          ],
+          "architectures": [
+            "thinker-talker"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "how_it_works",
+          "statement": "Kimi-Audio and Step-Audio 2 also produce audio tokens alongside text.",
+          "evidence": "verified",
+          "sources": [
+            "github-moonshotai-kimi-audio",
+            "github-stepfun-ai-step-audio2"
+          ],
+          "models": [
+            "kimi-audio-7b-instruct",
+            "step-audio-2-mini"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "how_it_works",
+          "statement": "Moshi, a full-duplex codec language model, models the user's and its own audio as parallel streams of Mimi codec tokens, with an inner text monologue, so it can listen while it speaks.",
+          "evidence": "verified",
+          "sources": [
+            "github-kyutai-labs-moshi"
+          ],
+          "models": [
+            "moshiko"
+          ],
+          "architectures": [
+            "full-duplex-codec-lm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "comparison",
+          "statement": "Going from text-only language models to encoder-fed, thinker-talker and full-duplex models, a voice system has fewer stages but there is less published evidence for running it on commodity hardware: the omni and full-duplex models publish latency only for data-centre GPUs.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the model pages in this area.",
+          "models": [
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct",
+            "moshiko"
+          ],
+          "architectures": [
+            "thinker-talker",
+            "full-duplex-codec-lm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "runtime",
+          "statement": "llama.cpp runs the omni models' audio input but not their speech output.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-multimodal"
+          ],
+          "models": [
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct"
+          ],
+          "architectures": [
+            "thinker-talker"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "open_question",
+          "statement": "Which runtimes support audio input for Gemma 3n and Gemma 4, and at what CPU speed.",
+          "evidence": "open_question",
+          "models": [
+            "gemma-3n-e2b",
+            "gemma-3n-e4b",
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "open_question",
+          "statement": "No measured end-to-end voice-turn latency exists for any omni model in this collection.",
+          "evidence": "open_question",
+          "models": [
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct"
+          ],
+          "architectures": [
+            "thinker-talker"
+          ]
+        }
+      ]
+    },
+    {
+      "topic_id": "multimodal-language-models",
+      "area": "multimodal",
+      "title": "Foundation and small language models",
+      "summary": "The open-weight text and multimodal language models recorded in this collection as of 2027-01-01, from 0.8B device models to trillion-parameter mixtures of experts, sorted by the hardware they need: an 8-core ARM board with 8-16 GB, a laptop, or a GPU. In a voice system the language model is the stage between the recognizer and the speech synthesizer.",
+      "parent_topic_id": "multimodal",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "overview",
+          "statement": "The Qwen3.5 small models (0.8B, 2B, 4B, 9B) were released on 2026-03-02, after the 397B-A17B flagship on 2026-02-16. All use a hybrid design of three Gated DeltaNet layers then one gated-attention layer, repeated, and all have a vision encoder, a 262,144-token native context and the Apache-2.0 licence.",
+          "evidence": "verified",
+          "sources": [
+            "github-qwenlm-qwen3-5",
+            "hf-qwen-qwen3-5-0-8b",
+            "hf-qwen-qwen3-5-9b"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-4b",
+            "qwen3-5-9b"
+          ],
+          "architectures": [
+            "hybrid-linear-attention"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "overview",
+          "statement": "Qwen3.6 and Qwen3.8 added no model under 27B, so the Qwen3.5 small models are still Qwen's newest small models.",
+          "evidence": "verified",
+          "sources": [
+            "github-qwenlm-qwen3-5"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-4b",
+            "qwen3-5-9b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "overview",
+          "statement": "Qwen4-35B-A3B (2026-12-04) is a multimodal MoE with 256 experts, about 3B active parameters per token, about 20B per-layer n-gram embedding parameters and a 1M context.",
+          "evidence": "verified",
+          "sources": [
+            "github-qwenlm-qwen4",
+            "hf-qwen-qwen4-35b-a3b",
+            "hf-blog-qwen4"
+          ],
+          "models": [
+            "qwen4-35b-a3b"
+          ],
+          "architectures": [
+            "moe-transformer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "licence",
+          "statement": "Gemma 4 (2026-04-02) moved to Apache 2.0 from the Gemma Terms of Use, and its E2B and E4B edge models take audio natively.",
+          "evidence": "verified",
+          "sources": [
+            "google-blog-gemma-4"
+          ],
+          "models": [
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "overview",
+          "statement": "LFM3 (2026-10-27) is six models branched from LFM3-1.7B-Base.",
+          "evidence": "verified",
+          "sources": [
+            "liquid-blog-lfm3"
+          ],
+          "models": [
+            "lfm3-1-7b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "overview",
+          "statement": "Other new releases are DeepSeek-V4.1-Flash (2026-09-10), Kimi K3 (weights 2026-07-27) and the Mistral 5 Nano preview (2026-12-17, published as NemoChonk-Nano-95B-A7B-Preview).",
+          "evidence": "verified",
+          "sources": [
+            "deepseek-news-260910",
+            "thenewstack-kimi-k3",
+            "hf-mistralai-nemochonk-nano",
+            "docs-mistral-models-overview"
+          ],
+          "models": [
+            "deepseek-v4-1-flash",
+            "kimi-k3",
+            "mistral-5-nano-preview"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "deployment",
+          "statement": "micro-root runs Qwen3.5 0.8B and 9B from Q4_0 GGUFs through its own Zig decoder with a 2,048-token context.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-qwen-readme"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-9b"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "quantizations": [
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "quantization",
+          "statement": "Smallest GGUFs recorded for the small models: Qwen3.5-0.8B Q4_0 507.2 MB (Unsloth), LFM3-1.7B QAD-Q4_0 1,049.6 MB (Liquid AI), Gemma 3 1B Q4_0 QAT 1,003.5 MB (Google), Llama 3.2 1B Q4_K_M 807.7 MB and Llama 3.2 3B Q4_K_M 2,019.4 MB (bartowski), SmolLM3-3B Q4_K_M 1,915.3 MB (ggml-org) and Phi-4-mini-instruct Q4_0 2,331.4 MB (bartowski).",
+          "evidence": "verified",
+          "sources": [
+            "hf-unsloth-qwen3-5-0-8b-gguf",
+            "hf-liquidai-lfm3-1-7b-gguf",
+            "hf-google-gemma-3-1b-it-qat-gguf",
+            "hf-bartowski-llama-3-2-gguf",
+            "hf-ggml-org-smollm3-gguf",
+            "hf-bartowski-phi-4-mini-gguf"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "lfm3-1-7b",
+            "gemma-3-1b",
+            "llama-3-2-1b",
+            "llama-3-2-3b",
+            "smollm3-3b",
+            "phi-4-mini-instruct"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "q4_0",
+            "q4_k_m",
+            "qat"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "quantization",
+          "statement": "Smallest GGUFs recorded for the 4-9B models: Gemma 3 4B Q4_0 QAT 3,155.1 MB plus an 851.3 MB projector (Google), Qwen3.5-4B Q4_0 2,583.2 MB (Unsloth), Gemma 3n E2B Q8_0 4,788.1 MB and E4B Q8_0 7,353.3 MB (ggml-org), Gemma 4 E2B Q4_0 QAT 3,349.5 MB plus 986.8 MB and E4B 5,154.9 MB plus 991.6 MB of projector (Google), and Qwen3.5-9B Q4_0 5,379.4 MB (Unsloth).",
+          "evidence": "verified",
+          "sources": [
+            "hf-google-gemma-3-4b-it-qat-gguf",
+            "hf-unsloth-qwen3-5-4b-gguf",
+            "hf-ggml-org-gemma-3n-gguf",
+            "hf-google-gemma-4-qat-gguf",
+            "hf-unsloth-qwen3-5-9b-gguf"
+          ],
+          "models": [
+            "gemma-3-4b",
+            "qwen3-5-4b",
+            "gemma-3n-e2b",
+            "gemma-3n-e4b",
+            "gemma-4-e2b",
+            "gemma-4-e4b",
+            "qwen3-5-9b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "q4_0",
+            "q8_0",
+            "qat"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "quantization",
+          "statement": "Smallest GGUFs recorded for the large models: gpt-oss-20b MXFP4 12,109.6 MB and gpt-oss-120b MXFP4 63,387.3 MB (ggml-org), Qwen4-35B-A3B Q4_K_M 32,897.8 MB (ggml-org), Mistral 5 Nano UD-IQ2_XXS 26.76 GB and Llama 4 Scout UD-Q2_K_XL 42.4 GB (Unsloth). None is recorded for DeepSeek-V4.1-Flash or Kimi K3 (weights about 1.4 TB).",
+          "evidence": "verified",
+          "sources": [
+            "hf-ggml-org-gpt-oss-gguf",
+            "hf-ggml-org-qwen4-35b-a3b-gguf",
+            "unsloth-docs-mistral-5-nemochonk",
+            "hf-unsloth-llama-4-scout-gguf",
+            "thenewstack-kimi-k3"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b",
+            "qwen4-35b-a3b",
+            "mistral-5-nano-preview",
+            "llama-4-scout-17b-16e-instruct",
+            "deepseek-v4-1-flash",
+            "kimi-k3"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "mxfp4",
+            "q4_k_m"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "overview",
+          "statement": "Tool calling in the models not covered by the tool-calling topic: Llama 3.2 1B and 3B use the llama3_json parser and Llama 4 Scout llama4_pythonic in vLLM; DeepSeek-V4.1-Flash supports tool calls in a format not recorded here; the Gemma 3 1B and Gemma 3n cards do not state tool calling.",
+          "evidence": "verified",
+          "sources": [
+            "vllm-docs-tool-calling",
+            "hf-deepseek-v4-1-flash",
+            "google-gemma-3-model-card",
+            "google-gemma-3n-model-card"
+          ],
+          "models": [
+            "llama-3-2-1b",
+            "llama-3-2-3b",
+            "llama-4-scout-17b-16e-instruct",
+            "deepseek-v4-1-flash",
+            "gemma-3-1b",
+            "gemma-3n-e2b",
+            "gemma-3n-e4b"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "overview",
+          "statement": "Parameter counts disagree between sources: the Hub adds vision encoders (Qwen3.5), n-gram embeddings and MTP heads (Qwen4) or unexplained parts (DeepSeek-V4.1-Flash: 763B on the Hub against 552B on the card and in DeepSeek's news).",
+          "evidence": "verified",
+          "sources": [
+            "hf-deepseek-v4-1-flash",
+            "hf-qwen-qwen3-5-0-8b",
+            "hf-qwen-qwen4-35b-a3b"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-9b",
+            "qwen4-35b-a3b",
+            "deepseek-v4-1-flash"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "memory",
+          "statement": "Gemma 4 and Gemma 3n files are larger than their effective size, because the per-layer embeddings are included.",
+          "evidence": "verified",
+          "sources": [
+            "hf-google-gemma-4-qat-gguf"
+          ],
+          "models": [
+            "gemma-4-e2b",
+            "gemma-4-e4b",
+            "gemma-3n-e2b",
+            "gemma-3n-e4b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "quantization",
+          "statement": "gpt-oss was trained with MXFP4 experts and evaluated at that precision, so its published scores already include the quantization.",
+          "evidence": "verified",
+          "sources": [
+            "hf-openai-gpt-oss-20b"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "quantizations": [
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "quantization",
+          "statement": "In gpt-oss only the MoE expert weights are MXFP4; attention, router, embeddings and lm_head stay bf16.",
+          "evidence": "verified",
+          "sources": [
+            "hf-docs-transformers-mxfp4"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "quantizations": [
+            "mxfp4",
+            "bf16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "quantization",
+          "statement": "What \"QAD\" means in LFM3-1.7B's QAD-Q4_0 file is not explained on the card.",
+          "evidence": "verified",
+          "sources": [
+            "hf-liquidai-lfm3-1-7b-gguf"
+          ],
+          "models": [
+            "lfm3-1-7b"
+          ],
+          "quantizations": [
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "licence",
+          "statement": "Qwen3.5, Qwen4, Gemma 4, SmolLM3 and gpt-oss are Apache-2.0; Phi-4-mini and DeepSeek-V4.1-Flash are MIT.",
+          "evidence": "verified",
+          "sources": [
+            "github-qwenlm-qwen3-5",
+            "hf-qwen-qwen4-35b-a3b",
+            "google-blog-gemma-4",
+            "hf-huggingfacetb-smollm3-3b",
+            "hf-openai-gpt-oss-20b",
+            "hf-microsoft-phi-4-mini-instruct",
+            "hf-deepseek-v4-1-flash"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-4b",
+            "qwen3-5-9b",
+            "qwen4-35b-a3b",
+            "gemma-4-e2b",
+            "gemma-4-e4b",
+            "smollm3-3b",
+            "gpt-oss-20b",
+            "gpt-oss-120b",
+            "phi-4-mini-instruct",
+            "deepseek-v4-1-flash"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "licence",
+          "statement": "Gemma 3 and Gemma 3n use the Gemma Terms of Use, with a Prohibited Use Policy that must be passed on to downstream users.",
+          "evidence": "verified",
+          "sources": [
+            "google-gemma-terms"
+          ],
+          "models": [
+            "gemma-3-1b",
+            "gemma-3-4b",
+            "gemma-3n-e2b",
+            "gemma-3n-e4b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "licence",
+          "statement": "LFM3 allows free commercial use only below USD 10 million annual revenue.",
+          "evidence": "verified",
+          "sources": [
+            "liquid-docs-model-license"
+          ],
+          "models": [
+            "lfm3-1-7b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "licence",
+          "statement": "Llama 3.2 and Llama 4 need \"Built with Llama\" attribution, and their weights are gated.",
+          "evidence": "verified",
+          "sources": [
+            "hf-meta-llama-3-2-1b-instruct",
+            "hf-meta-llama-4-scout-instruct"
+          ],
+          "models": [
+            "llama-3-2-1b",
+            "llama-3-2-3b",
+            "llama-4-scout-17b-16e-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "licence",
+          "statement": "For Mistral 5 Nano, organizations above USD 1 billion revenue and Model-as-a-Service businesses need a separate agreement.",
+          "evidence": "verified",
+          "sources": [
+            "hf-mistralai-nemochonk-nano"
+          ],
+          "models": [
+            "mistral-5-nano-preview"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "licence",
+          "statement": "Kimi K3's licence is an MIT-style grant, with conditions for large MaaS businesses and very large products.",
+          "evidence": "verified",
+          "sources": [
+            "hf-moonshotai-kimi-k3-license"
+          ],
+          "models": [
+            "kimi-k3"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "method",
+          "statement": "The makers run MMLU-Pro, GPQA Diamond, IFEval and BFCL under different settings: thinking on or off, reasoning effort, BFCL V2 or V4, base or instruct model. Their figures are comparable only within one setup.",
+          "evidence": "verified",
+          "note": "Verified from the model cards.",
+          "sources": [
+            "hf-qwen-qwen3-5-0-8b",
+            "hf-liquidai-lfm3-1-7b",
+            "google-gemma-3-model-card",
+            "hf-meta-llama-3-2-1b-instruct",
+            "hf-huggingfacetb-smollm3-3b",
+            "hf-microsoft-phi-4-mini-instruct",
+            "arxiv-2508-10925"
+          ],
+          "benchmarks": [
+            "mmlu-pro",
+            "gpqa-diamond",
+            "ifeval",
+            "bfcl"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "method",
+          "statement": "The Qwen3.5-4B and Qwen3.5-9B cards do not say which mode their benchmark tables use, though thinking is on by default.",
+          "evidence": "verified",
+          "sources": [
+            "hf-qwen-qwen3-5-4b",
+            "hf-qwen-qwen3-5-9b"
+          ],
+          "models": [
+            "qwen3-5-4b",
+            "qwen3-5-9b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "method",
+          "statement": "The gpt-oss figures are OpenAI's own Table 3; the MMLU-Pro figures on the gpt-oss Hugging Face pages come from the Hub's evaluation widget, not from OpenAI.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2508-10925"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "benchmarks": [
+            "mmlu-pro"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "accuracy",
+          "statement": "Mistral 5 Nano reports none of MMLU-Pro, GPQA Diamond, IFEval or BFCL, and Kimi K3 and Qwen4-35B-A3B give only GPQA Diamond in text.",
+          "evidence": "verified",
+          "sources": [
+            "hf-mistralai-nemochonk-nano",
+            "hf-moonshotai-kimi-k3",
+            "hf-qwen-qwen4-35b-a3b"
+          ],
+          "models": [
+            "mistral-5-nano-preview",
+            "kimi-k3",
+            "qwen4-35b-a3b"
+          ],
+          "benchmarks": [
+            "gpqa-diamond"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "accuracy",
+          "statement": "No independent figures exist yet for the models released in the last two months (Qwen4-35B-A3B, Mistral 5 Nano).",
+          "evidence": "verified",
+          "sources": [
+            "hf-qwen-qwen4-35b-a3b",
+            "hf-mistralai-nemochonk-nano"
+          ],
+          "models": [
+            "qwen4-35b-a3b",
+            "mistral-5-nano-preview"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "hardware",
+          "statement": "The board in mind is an RK3588/RK3588S, such as micro-root's Orange Pi 5B: four Cortex-A76 and four Cortex-A55 cores with a 6 TOPS NPU. No published llama.cpp CPU figures were found for an RK3588 with these models, so the closest measurements stand in.",
+          "evidence": "estimate",
+          "note": "The board description follows the systems-micro-root topic; the missing figures are the result of this collection's search.",
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "hardware": [
+            "orange-pi-5b-cpu",
+            "rk3588-cpu",
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "latency",
+          "statement": "On a Raspberry Pi 5 16GB CPU with Ollama, llama3.2:3b decodes 4.88 tokens/s and DeepSeek R1 14b 1.20 tokens/s.",
+          "evidence": "independent",
+          "sources": [
+            "github-geerlingguy-ai-benchmarks"
+          ],
+          "models": [
+            "llama-3-2-3b"
+          ],
+          "runtimes": [
+            "ollama"
+          ],
+          "hardware": [
+            "raspberry-pi-5"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "latency",
+          "statement": "On a Raspberry Pi 5 16GB CPU with LiteRT-LM, Gemma 4 E2B decodes 8 tokens/s, prefills 133 tokens/s, takes 7.8 s to the first token and peaks at 1,546 MB. Gemma 4 E4B decodes 3 tokens/s, prefills 51 tokens/s, takes 20.5 s to the first token and peaks at 3,069 MB.",
+          "evidence": "makers_claim",
+          "sources": [
+            "google-litert-lm-gemma-4"
+          ],
+          "models": [
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "runtimes": [
+            "litert-lm"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ],
+          "hardware": [
+            "raspberry-pi-5"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "latency",
+          "statement": "Rockchip's RKLLM 2.0.0 on the RK3588 NPU with 128 input tokens at W4A8 decodes Qwen3 0.6B at 54.5 tokens/s with a 585 MiB peak, and Qwen3.5 0.8B at 41.9 tokens/s with 794 MiB.",
+          "evidence": "makers_claim",
+          "note": "Rockchip's own figures.",
+          "sources": [
+            "github-airockchip-rknn-llm"
+          ],
+          "models": [
+            "qwen3-5-0-8b"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ],
+          "quantizations": [
+            "w4a8"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 32
+          },
+          "aspect": "latency",
+          "statement": "Rockchip's RKLLM 2.0.0 on the RK3588 NPU at W4A16 decodes Qwen3.5 2B at 21.6 tokens/s (1,509 MiB), Gemma-4 E2B at 17.8 tokens/s (1,625 MiB), Gemma-3n E2B at 14.7 tokens/s (1,867 MiB), Phi-3 3.8B at 13.4 tokens/s (2,112 MiB) and Qwen3.5 4B at 10.8 tokens/s (2,783 MiB).",
+          "evidence": "makers_claim",
+          "note": "Rockchip's own figures.",
+          "sources": [
+            "github-airockchip-rknn-llm"
+          ],
+          "models": [
+            "gemma-4-e2b",
+            "gemma-3n-e2b",
+            "qwen3-5-4b"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 33
+          },
+          "aspect": "latency",
+          "statement": "micro-root's own decoder runs Qwen3.5-0.8B at 31.40 ms/token on 8 CPU threads of a ThinkPad T480 (x86) and at 13.79 ms/token on its MX150.",
+          "evidence": "micro_root",
+          "sources": [
+            "micro-root-qwen-readme"
+          ],
+          "models": [
+            "qwen3-5-0-8b"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "hardware": [
+            "t480-cpu",
+            "mx150"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 34
+          },
+          "aspect": "method",
+          "statement": "Rockchip's RKLLM figures were taken with the CPU and NPU at maximum clocks, and the benchmark board is not named. gpt-oss-20b is not listed for any Raspberry Pi CPU run.",
+          "evidence": "verified",
+          "sources": [
+            "github-airockchip-rknn-llm",
+            "github-geerlingguy-ai-benchmarks"
+          ],
+          "models": [
+            "gpt-oss-20b"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "hardware": [
+            "rk3588-npu",
+            "raspberry-pi-5"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 35
+          },
+          "aspect": "quantization",
+          "statement": "In Rockchip's table W4A8 roughly matches W4A16 on decode speed and uses the least memory, while W8A8 prefills faster but decodes about 25-40% slower. Rockchip publishes no accuracy loss for these quantizations.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-airockchip-rknn-llm"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "quantizations": [
+            "w4a8"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 36
+          },
+          "aspect": "quantization",
+          "statement": "Meta's 4-bit SpinQuant ExecuTorch build of Llama 3.2 on a OnePlus 12 CPU decoded about 2.5 times faster with about 40-50% less memory, but BFCL V2 fell from 25.7 to 15.9 (1B) and from 67.0 to 60.1 (3B).",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-meta-llama-3-2-1b-instruct"
+          ],
+          "models": [
+            "llama-3-2-1b",
+            "llama-3-2-3b"
+          ],
+          "runtimes": [
+            "executorch"
+          ],
+          "quantizations": [
+            "int4"
+          ],
+          "benchmarks": [
+            "bfcl"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 37
+          },
+          "aspect": "memory",
+          "statement": "At 4 bits, these fit a 4-8 GB board comfortably (weights 0.5-3.4 GB): Qwen3.5-0.8B (533 MB), Llama 3.2 1B (808 MB), Gemma 3 1B QAT (1,004 MB), LFM3-1.7B (1,100 MB), SmolLM3-3B (1,915 MB), Llama 3.2 3B (2,019 MB), Phi-4-mini (2,492 MB), Qwen3.5-4B (2,741 MB), Gemma 3 4B QAT (3,155 MB) and Gemma 4 E2B QAT (3,350 MB).",
+          "evidence": "verified",
+          "note": "Verified from the GGUF listings.",
+          "sources": [
+            "hf-unsloth-qwen3-5-0-8b-gguf",
+            "hf-bartowski-llama-3-2-gguf",
+            "hf-google-gemma-3-1b-it-qat-gguf",
+            "hf-liquidai-lfm3-1-7b-gguf",
+            "hf-ggml-org-smollm3-gguf",
+            "hf-bartowski-phi-4-mini-gguf",
+            "hf-unsloth-qwen3-5-4b-gguf",
+            "hf-google-gemma-3-4b-it-qat-gguf",
+            "hf-google-gemma-4-qat-gguf"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "llama-3-2-1b",
+            "gemma-3-1b",
+            "lfm3-1-7b",
+            "smollm3-3b",
+            "llama-3-2-3b",
+            "phi-4-mini-instruct",
+            "qwen3-5-4b",
+            "gemma-3-4b",
+            "gemma-4-e2b"
+          ],
+          "hardware": [
+            "orange-pi-5b-cpu",
+            "rk3588-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 38
+          },
+          "aspect": "memory",
+          "statement": "Gemma 3n E2B and E4B need about 2 GB and 3 GB when their per-layer embeddings are handled on the CPU, although ggml-org publishes only Q8_0 and f16 GGUFs for them.",
+          "evidence": "makers_claim",
+          "sources": [
+            "google-blog-gemma-3n-dev-guide",
+            "hf-ggml-org-gemma-3n-gguf"
+          ],
+          "models": [
+            "gemma-3n-e2b",
+            "gemma-3n-e4b"
+          ],
+          "quantizations": [
+            "q8_0",
+            "fp16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 39
+          },
+          "aspect": "latency",
+          "statement": "CPU decode on A76 cores should be roughly 5-20 tokens/s for the models that fit a 4-8 GB board.",
+          "evidence": "estimate",
+          "note": "Based on the Raspberry Pi 5 figures and on decode being limited by memory bandwidth; not measured on an RK3588.",
+          "hardware": [
+            "rk3588-cpu",
+            "orange-pi-5b-cpu",
+            "raspberry-pi-5"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 40
+          },
+          "aspect": "comparison",
+          "statement": "The RK3588 NPU decodes Qwen3.5-0.8B at about 42 tokens/s on Rockchip's figures, faster than micro-root's x86 laptop CPU (about 32 tokens/s), but only through Rockchip's closed runtime librkllmrt.",
+          "evidence": "estimate",
+          "note": "Makers' claim for the NPU, compared here with micro-root's T480 figure of 31.40 ms/token.",
+          "sources": [
+            "github-airockchip-rknn-llm",
+            "micro-root-qwen-readme"
+          ],
+          "models": [
+            "qwen3-5-0-8b"
+          ],
+          "runtimes": [
+            "rknn",
+            "micro-root"
+          ],
+          "hardware": [
+            "rk3588-npu",
+            "t480-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 41
+          },
+          "aspect": "memory",
+          "statement": "Qwen3.5-9B Q4_0 is 5.4 GB, and micro-root documents a minimum of 8 GiB RAM for it.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-qwen-readme"
+          ],
+          "models": [
+            "qwen3-5-9b"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "quantizations": [
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 42
+          },
+          "aspect": "latency",
+          "statement": "The Raspberry Pi 5's 1.2 tokens/s on a 14B dense model suggests about 2 tokens/s for a 9B dense model such as Qwen3.5-9B on four A76 cores.",
+          "evidence": "estimate",
+          "note": "Scaled from the Pi 5 measurement by parameter count.",
+          "sources": [
+            "github-geerlingguy-ai-benchmarks"
+          ],
+          "models": [
+            "qwen3-5-9b"
+          ],
+          "hardware": [
+            "raspberry-pi-5",
+            "rk3588-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 43
+          },
+          "aspect": "memory",
+          "statement": "Gemma 4 E4B QAT is 5.2 GB plus a 1.0 GB projector, so it fits an 8-16 GB board only slowly.",
+          "evidence": "verified",
+          "sources": [
+            "hf-google-gemma-4-qat-gguf"
+          ],
+          "models": [
+            "gemma-4-e4b"
+          ],
+          "quantizations": [
+            "qat",
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 44
+          },
+          "aspect": "memory",
+          "statement": "gpt-oss-20b MXFP4 is 12.1 GB and OpenAI says it needs 16 GB, so it fits only a 16 GB board, with little room for the KV cache.",
+          "evidence": "verified",
+          "sources": [
+            "hf-ggml-org-gpt-oss-gguf",
+            "openai-introducing-gpt-oss"
+          ],
+          "models": [
+            "gpt-oss-20b"
+          ],
+          "quantizations": [
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 45
+          },
+          "aspect": "latency",
+          "statement": "With only 3.6B active parameters, gpt-oss-20b should decode faster than its size suggests; no ARM measurement was found.",
+          "evidence": "estimate",
+          "note": "Reasoned from the active parameter count.",
+          "models": [
+            "gpt-oss-20b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 46
+          },
+          "aspect": "memory",
+          "statement": "Qwen3.5-9B's card advises keeping at least 128K context to preserve thinking, which is more KV memory than small boards have.",
+          "evidence": "verified",
+          "sources": [
+            "hf-qwen-qwen3-5-9b"
+          ],
+          "models": [
+            "qwen3-5-9b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 47
+          },
+          "aspect": "hardware",
+          "statement": "Everything that fits an 8-16 GB board also fits a laptop with 16 GB of RAM.",
+          "evidence": "estimate",
+          "note": "From the file sizes."
+        },
+        {
+          "finding_key": {
+            "position": 48
+          },
+          "aspect": "latency",
+          "statement": "llama.cpp's README shows text generation rising from 29 tokens/s at F16 to 72 at Q4_K_M for Llama-3.1-8B, without naming the hardware.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "fp16",
+            "q4_k_m"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 49
+          },
+          "aspect": "memory",
+          "statement": "Qwen4-35B-A3B needs 32.9 GB at Q4_K_M and 49.0 GB at Q8_0, so it needs a GPU or a large-memory machine.",
+          "evidence": "verified",
+          "sources": [
+            "hf-ggml-org-qwen4-35b-a3b-gguf"
+          ],
+          "models": [
+            "qwen4-35b-a3b"
+          ],
+          "quantizations": [
+            "q4_k_m",
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 50
+          },
+          "aspect": "memory",
+          "statement": "Mistral 5 Nano's community GGUFs are 26.8-58.0 GB, and it needs about 64 GB for 4-bit.",
+          "evidence": "verified",
+          "sources": [
+            "unsloth-docs-mistral-5-nemochonk"
+          ],
+          "models": [
+            "mistral-5-nano-preview"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 51
+          },
+          "aspect": "memory",
+          "statement": "Llama 4 Scout is 42.4 GB even at 2 bits and fits one H100 with int4.",
+          "evidence": "verified",
+          "sources": [
+            "hf-unsloth-llama-4-scout-gguf",
+            "hf-meta-llama-4-scout-instruct"
+          ],
+          "models": [
+            "llama-4-scout-17b-16e-instruct"
+          ],
+          "quantizations": [
+            "int4"
+          ],
+          "hardware": [
+            "nvidia-h100"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 52
+          },
+          "aspect": "memory",
+          "statement": "gpt-oss-120b is a 63.4 GB GGUF and runs on one 80 GB GPU.",
+          "evidence": "verified",
+          "sources": [
+            "hf-ggml-org-gpt-oss-gguf",
+            "hf-openai-gpt-oss-120b"
+          ],
+          "models": [
+            "gpt-oss-120b"
+          ],
+          "quantizations": [
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 53
+          },
+          "aspect": "hardware",
+          "statement": "DeepSeek-V4.1-Flash (552-763B parameters) needs multiple GPUs, and Kimi K3 (about 1.4 TB) many 8-GPU servers.",
+          "evidence": "verified",
+          "sources": [
+            "hf-deepseek-v4-1-flash",
+            "thenewstack-kimi-k3"
+          ],
+          "models": [
+            "deepseek-v4-1-flash",
+            "kimi-k3"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 54
+          },
+          "aspect": "memory",
+          "statement": "Qwen4's n-gram embeddings can stay in host RAM, and llama.cpp can offload Mistral 5 Nano's experts to host RAM; neither brings them within 16 GB.",
+          "evidence": "verified",
+          "sources": [
+            "hf-blog-qwen4",
+            "unsloth-docs-mistral-5-nemochonk"
+          ],
+          "models": [
+            "qwen4-35b-a3b",
+            "mistral-5-nano-preview"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 55
+          },
+          "aspect": "quantization",
+          "statement": "llama.cpp quantizes in two steps: convert to a high-precision GGUF, then llama-quantize. For Llama-3.1-8B the README gives 4.89 bits per weight for Q4_K_M, 4.46 for IQ4_XS, 8.50 for Q8_0 and 2.38 for IQ2_XXS.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "q4_k_m",
+            "iq4_xs",
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 56
+          },
+          "aspect": "quantization",
+          "statement": "In llama.cpp an importance matrix reduces the quantization loss, and newer --target-bpw and --target-size options pick a type per tensor to meet a size budget.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 57
+          },
+          "aspect": "quantization",
+          "statement": "Multimodal projectors (mmproj) in llama.cpp should stay at bf16 or q8, because their quality sets the quality of the LLM's input.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "bf16",
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 58
+          },
+          "aspect": "quantization",
+          "statement": "Gemma 3 QAT claims 54% less perplexity loss at Q4_0; Gemma 4 QAT gives no numeric loss, only \"higher quality than PTQ baselines\".",
+          "evidence": "makers_claim",
+          "sources": [
+            "google-blog-gemma-3-qat",
+            "google-blog-gemma-4-qat"
+          ],
+          "models": [
+            "gemma-3-1b",
+            "gemma-3-4b",
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "quantizations": [
+            "qat",
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 59
+          },
+          "aspect": "quantization",
+          "statement": "A vendor-affiliated study of over 500,000 evaluations of Llama-3.1 found FP8 W8A8 \"effectively lossless\", INT8 W8A8 about 1-3% worse with tuning, and INT4 weight-only competitive with 8-bit.",
+          "evidence": "independent",
+          "sources": [
+            "arxiv-2411-02355"
+          ],
+          "quantizations": [
+            "fp8",
+            "int8",
+            "int4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 60
+          },
+          "aspect": "quantization",
+          "statement": "On CPU boards, floating-point formats such as MXFP4 and NVFP4 matter less than GGUF integer quants, because llama.cpp's ARM kernels are built around its own Q4/Q8 blocks; gpt-oss, whose GGUF keeps MXFP4, is the exception. No measurement of MXFP4 CPU speed on ARM was found.",
+          "evidence": "estimate",
+          "note": "This collection's reading of llama.cpp's kernels.",
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "mxfp4",
+            "nvfp4",
+            "q4_0",
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 61
+          },
+          "aspect": "quantization",
+          "statement": "Which quantization is best changes with the model, the runtime's kernels and the hardware; none of the quantization figures here transfers directly from one to another.",
+          "evidence": "estimate",
+          "note": "This collection's reading."
+        },
+        {
+          "finding_key": {
+            "position": 62
+          },
+          "aspect": "open_question",
+          "statement": "micro-root's Qwen engine on the Orange Pi 5B: the README has no aarch64 measurement.",
+          "evidence": "open_question",
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-9b"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "hardware": [
+            "orange-pi-5b-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 63
+          },
+          "aspect": "open_question",
+          "statement": "llama.cpp CPU speed of any of these models on an RK3588.",
+          "evidence": "open_question",
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "hardware": [
+            "rk3588-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 64
+          },
+          "aspect": "open_question",
+          "statement": "gpt-oss-20b on any ARM board.",
+          "evidence": "open_question",
+          "models": [
+            "gpt-oss-20b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 65
+          },
+          "aspect": "open_question",
+          "statement": "Accuracy loss of Rockchip's W4A8 and W4A16 quantizations.",
+          "evidence": "open_question",
+          "runtimes": [
+            "rknn"
+          ],
+          "quantizations": [
+            "w4a8"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 66
+          },
+          "aspect": "open_question",
+          "statement": "What Liquid AI's \"QAD\" quantization is.",
+          "evidence": "open_question",
+          "models": [
+            "lfm3-1-7b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 67
+          },
+          "aspect": "open_question",
+          "statement": "Phi-4-reasoning-vision-15B (March 2026) and several December 2026 releases named by trackers (Meta \"Muse-Glimmer-1.5-30B\", GLM-5.4, NVIDIA Nemotron-Labs Dory2.0 4B, MiniMax M4, Amazon Ergo): their model cards were not read, so they are not in the data.",
+          "evidence": "open_question"
+        },
+        {
+          "finding_key": {
+            "position": 68
+          },
+          "aspect": "open_question",
+          "statement": "Independent evaluations of Qwen4-35B-A3B and Mistral 5 Nano.",
+          "evidence": "open_question",
+          "models": [
+            "qwen4-35b-a3b",
+            "mistral-5-nano-preview"
+          ]
+        }
+      ]
+    },
+    {
+      "topic_id": "multimodal-audio-and-omni",
+      "area": "multimodal",
+      "title": "Audio-understanding, speech-to-speech and omni models",
+      "summary": "Models that take audio straight into a language model: full-duplex speech-to-speech (Moshi), omni models that hear and speak (Qwen2.5-Omni, Qwen3-Omni, Kimi-Audio, Step-Audio 2 mini) and audio-in, text-out models (Ultravox, Gemma 3n and Gemma 4, Phi-4-multimodal, Voxtral), with their published latency and the hardware they need.",
+      "parent_topic_id": "multimodal",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "latency",
+          "statement": "Moshi (Moshiko, 8B, audio in and audio plus inner text out, full duplex, English) has a theoretical latency of 160 ms and about 200 ms in practice on an L4 GPU. In PyTorch bf16 it needs about 24 GB of GPU memory (15.4 GB of weights with Mimi); it also runs as Rust/Candle int8 on CUDA and as MLX q4/q8 on Apple.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-kyutai-labs-moshi",
+            "arxiv-2410-00037",
+            "hf-kyutai-moshiko-pytorch-bf16"
+          ],
+          "models": [
+            "moshiko"
+          ],
+          "architectures": [
+            "full-duplex-codec-lm"
+          ],
+          "runtimes": [
+            "pytorch",
+            "kyutai-moshi",
+            "moshi-server",
+            "mlx"
+          ],
+          "metrics": [
+            "vram_mb"
+          ],
+          "quantizations": [
+            "bf16",
+            "int8"
+          ],
+          "hardware": [
+            "nvidia-l4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "memory",
+          "statement": "Qwen2.5-Omni-7B counts 11B parameters on its card (Thinker, Talker and encoders) and takes text, image, audio and video in and gives text and streaming speech out, in English and Chinese with two voices. No latency is measured for a voice turn; BF16 needs at least 31 GB for 15 s of video, and the official AWQ and GPTQ-Int4 builds about 11.6-11.8 GB. llama.cpp runs it for input only, and MNN has an edge build.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-qwenlm-qwen2-5-omni",
+            "hf-qwen-qwen2-5-omni-7b"
+          ],
+          "models": [
+            "qwen2-5-omni-7b"
+          ],
+          "architectures": [
+            "thinker-talker"
+          ],
+          "runtimes": [
+            "llama-cpp",
+            "mnn"
+          ],
+          "metrics": [
+            "vram_mb"
+          ],
+          "quantizations": [
+            "bf16",
+            "awq",
+            "gptq"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "latency",
+          "statement": "Qwen3-Omni-30B-A3B-Instruct (35B, MoE) takes 19 speech-input languages and speaks 10. Its published end-to-end first-packet latency is 234 ms, theoretical and at cold start; BF16 needs at least 78.85 GB for 15 s of video, vLLM is recommended, and llama.cpp runs it for input only.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-qwenlm-qwen3-omni",
+            "arxiv-2509-17765"
+          ],
+          "models": [
+            "qwen3-omni-30b-a3b-instruct"
+          ],
+          "architectures": [
+            "thinker-talker",
+            "moe-transformer"
+          ],
+          "runtimes": [
+            "vllm",
+            "llama-cpp"
+          ],
+          "metrics": [
+            "vram_mb"
+          ],
+          "quantizations": [
+            "bf16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "deployment",
+          "statement": "Kimi-Audio-7B-Instruct (10B, text and audio in and out, English and Chinese, MIT) publishes no latency and no memory figure. It runs in PyTorch on a GPU, with no quantized build on the card.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-moonshotai-kimi-audio"
+          ],
+          "models": [
+            "kimi-audio-7b-instruct"
+          ],
+          "runtimes": [
+            "pytorch"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "deployment",
+          "statement": "Step-Audio 2 mini (8B, text and audio in and out, English, Chinese, Japanese and Arabic, Apache-2.0) publishes no latency and no memory figure. It is served through StepFun's vLLM fork with a tool-call parser.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-stepfun-ai-step-audio2"
+          ],
+          "models": [
+            "step-audio-2-mini"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "deployment",
+          "statement": "Ultravox v0.5 on Llama 3.2 1B is a 0.7B encoder and adapter in front of Llama-3.2-1B, audio and text in, text out. It publishes no latency, and runs as GGUF in llama.cpp on ordinary CPUs.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-fixie-ai-ultravox-v0-5-llama-3-2-1b"
+          ],
+          "models": [
+            "ultravox-v0-5-llama-3-2-1b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "hardware",
+          "statement": "Ultravox v0.7 on GLM 4.6 is a 0.7B encoder and adapter in front of the 357B GLM 4.6, audio and text in, text out. It publishes no latency, and is far beyond commodity hardware.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-fixie-ai-ultravox-v0-7-glm-4-6"
+          ],
+          "models": [
+            "ultravox-v0-7-glm-4-6"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "memory",
+          "statement": "Gemma 3n E2B and E4B (about 5B and 8B raw parameters) take text, images and audio clips of up to 30 s and give text. With their per-layer embeddings on the CPU they need about 2 GB and 3 GB; RKLLM runs the E2B text model on the RK3588. No latency is published.",
+          "evidence": "makers_claim",
+          "sources": [
+            "google-gemma-3n-model-card",
+            "google-blog-gemma-3n-dev-guide",
+            "github-airockchip-rknn-llm"
+          ],
+          "models": [
+            "gemma-3n-e2b",
+            "gemma-3n-e4b"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "latency",
+          "statement": "Gemma 4 E2B and E4B (5.1B and 8B, 2.3B and 4.5B effective) take text, images, video and audio of up to 30 s and give text. Their first text token takes 7.8 s and 20.5 s on a Raspberry Pi 5 CPU with LiteRT-LM; their QAT Q4_0 GGUFs are 3.35 GB and 5.15 GB plus a projector of about 1 GB, and Rockchip's RKLLM demo runs the audio encoder on the RK3588.",
+          "evidence": "makers_claim",
+          "sources": [
+            "google-gemma-4-model-card",
+            "hf-google-gemma-4-qat-gguf",
+            "google-litert-lm-gemma-4",
+            "github-airockchip-rknn-llm"
+          ],
+          "models": [
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "runtimes": [
+            "litert-lm",
+            "rknn",
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "q4_0",
+            "qat"
+          ],
+          "hardware": [
+            "raspberry-pi-5",
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "deployment",
+          "statement": "Phi-4-multimodal-instruct (5.6B) takes text, images and audio of up to 40 s and gives text, with 8 languages for speech. It publishes no latency and runs on a GPU; its official ONNX build is GPU-only (CUDA, DirectML).",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-microsoft-phi-4-multimodal-instruct",
+            "hf-microsoft-phi-4-multimodal-instruct-onnx"
+          ],
+          "models": [
+            "phi-4-multimodal-instruct"
+          ],
+          "runtimes": [
+            "onnx-runtime"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "memory",
+          "statement": "Voxtral Mini 3B (2507) has 4.7B parameters in all (a 640M encoder and a 3.6B decoder) and takes audio and text in 8 languages, giving text. It publishes no latency; it needs about 9.5 GB in bf16/fp16, and a 2.47 GB Q4_K_M GGUF runs in llama.cpp.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-mistralai-voxtral-mini-3b-2507",
+            "hf-ggml-org-voxtral-mini-3b-2507-gguf"
+          ],
+          "models": [
+            "voxtral-mini-3b-2507"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "bf16",
+            "fp16",
+            "q4_k_m"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "latency",
+          "statement": "Voxtral Mini 4B Realtime (2602, about 4B) transcribes streaming audio in 13 languages with a configurable delay from 80 ms to 2.4 s, 480 ms by default. It needs a GPU with at least 16 GB and is served through vLLM's realtime websocket.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-mistralai-voxtral-mini-4b-realtime-2602"
+          ],
+          "models": [
+            "voxtral-mini-4b-realtime-2602"
+          ],
+          "runtimes": [
+            "vllm"
+          ],
+          "metrics": [
+            "vram_mb"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "how_it_works",
+          "statement": "Moshi listens and speaks at the same time over two Mimi audio streams plus an inner text monologue.",
+          "evidence": "verified",
+          "sources": [
+            "github-kyutai-labs-moshi"
+          ],
+          "models": [
+            "moshiko"
+          ],
+          "architectures": [
+            "full-duplex-codec-lm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "accuracy",
+          "statement": "Moshi gives up knowledge for its latency: its spoken Web Questions accuracy is 26.6% against 32.3% for Kyutai's own Helium text model.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2410-00037"
+          ],
+          "models": [
+            "moshiko"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "risk",
+          "statement": "Moshi's card says its abilities are limited for complex tasks and that it cannot call tools.",
+          "evidence": "verified",
+          "sources": [
+            "hf-kyutai-moshiko-pytorch-bf16"
+          ],
+          "models": [
+            "moshiko"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "overview",
+          "statement": "Moshi's conversation context is a few minutes (5 min in the paper's experiments).",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2410-00037"
+          ],
+          "models": [
+            "moshiko"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "risk",
+          "statement": "Qwen2.5-Omni speaks only with the makers' fixed system prompt, in two voices (Chelsie, Ethan). The makers say its real memory use is at least 1.2 times the stated minimum.",
+          "evidence": "verified",
+          "sources": [
+            "hf-qwen-qwen2-5-omni-7b"
+          ],
+          "models": [
+            "qwen2-5-omni-7b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "quantization",
+          "statement": "Qwen2.5-Omni's 4-bit GPTQ version scores LibriSpeech test-other WER 3.71 against 3.4 for BF16, and the AWQ version 3.91.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-qwenlm-qwen2-5-omni"
+          ],
+          "models": [
+            "qwen2-5-omni-7b"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "gptq",
+            "awq",
+            "bf16"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "latency",
+          "statement": "Qwen3-Omni's 234 ms is theoretical and at cold start, not a measured conversation.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2509-17765"
+          ],
+          "models": [
+            "qwen3-omni-30b-a3b-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "memory",
+          "statement": "Turning off Qwen3-Omni's Talker when only text is needed saves about 10 GB. Transformers is slow for this MoE, so the makers steer users to vLLM.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-qwenlm-qwen3-omni"
+          ],
+          "models": [
+            "qwen3-omni-30b-a3b-instruct"
+          ],
+          "runtimes": [
+            "transformers",
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "how_it_works",
+          "statement": "Kimi-Audio has parallel text and audio-token heads and a streaming flow-matching detokenizer.",
+          "evidence": "verified",
+          "sources": [
+            "github-moonshotai-kimi-audio"
+          ],
+          "models": [
+            "kimi-audio-7b-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "comparison",
+          "statement": "StepFun's table puts Kimi-Audio's spoken English conversation score on URO-Bench (60.04) behind GPT-4o Audio and Step-Audio 2.",
+          "evidence": "independent",
+          "note": "StepFun is a competitor of Moonshot AI.",
+          "sources": [
+            "github-stepfun-ai-step-audio2"
+          ],
+          "models": [
+            "kimi-audio-7b-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "runtime",
+          "statement": "Step-Audio 2 mini serves streaming and tool calls through StepFun's own vLLM fork and Docker image, not upstream vLLM. Its tool-calling benchmark table covers the full Step-Audio 2, not the mini model.",
+          "evidence": "verified",
+          "sources": [
+            "github-stepfun-ai-step-audio2"
+          ],
+          "models": [
+            "step-audio-2-mini"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "languages",
+          "statement": "Step-Audio 2 mini is tuned mainly for Chinese and English: its Arabic WER on FLEURS is 16.46%.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-stepfun-ai-step-audio2"
+          ],
+          "models": [
+            "step-audio-2-mini"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "fleurs"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "runtime",
+          "statement": "llama.cpp runs Qwen2.5-Omni, Qwen3-Omni and Ultravox 0.5 for audio (and image) input only, with no speech output. Run that way they become the audio-in LLM stage of a cascade and still need a TTS.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-multimodal"
+          ],
+          "models": [
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct",
+            "ultravox-v0-5-llama-3-2-1b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "stages": [
+            "llm",
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "how_it_works",
+          "statement": "Ultravox feeds a Whisper encoder through an adapter into a frozen LLM, so audio goes in and text comes out with no separate ASR step.",
+          "evidence": "verified",
+          "sources": [
+            "github-fixie-ai-ultravox"
+          ],
+          "models": [
+            "ultravox-v0-5-llama-3-2-1b",
+            "ultravox-v0-7-glm-4-6"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "stages": [
+            "asr",
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "accuracy",
+          "statement": "Ultravox's size sets its reasoning: Big Bench Audio is 39.14 for v0.5 on Llama 3.2 1B against 91.80 for v0.7 on GLM 4.6 without reasoning (97.00 with). CoVoST2 en-de is 14.21 for v0.5 against 35.44 for v0.7.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-fixie-ai-ultravox-v0-5-llama-3-2-1b",
+            "hf-fixie-ai-ultravox-v0-7-glm-4-6"
+          ],
+          "models": [
+            "ultravox-v0-5-llama-3-2-1b",
+            "ultravox-v0-7-glm-4-6"
+          ],
+          "metrics": [
+            "score",
+            "bleu"
+          ],
+          "benchmarks": [
+            "covost2"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "languages",
+          "statement": "Gemma 3n and the Gemma 4 edge models take speech for recognition and translation in clips of up to 30 s. Google publishes no per-language WER: Gemma 3n has none, and Gemma 4 gives a single FLEURS figure printed as 0.09 (E2B) and 0.08 (E4B) without a language list, plus CoVoST 33.47 and 35.54 with the metric unnamed.",
+          "evidence": "makers_claim",
+          "sources": [
+            "google-gemma-4-model-card",
+            "hf-google-gemma-4-e2b-it",
+            "google-blog-gemma-3n-dev-guide"
+          ],
+          "models": [
+            "gemma-3n-e2b",
+            "gemma-3n-e4b",
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "stages": [
+            "asr"
+          ],
+          "benchmarks": [
+            "fleurs",
+            "covost2"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "runtime",
+          "statement": "Support for the audio and vision inputs of Gemma 3n and Gemma 4 differs between runtimes.",
+          "evidence": "verified",
+          "sources": [
+            "google-gemma-4-model-card",
+            "google-blog-gemma-3n-dev-guide"
+          ],
+          "models": [
+            "gemma-3n-e2b",
+            "gemma-3n-e4b",
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "how_it_works",
+          "statement": "Phi-4-multimodal builds on Phi-4-mini with a speech encoder and a 460M speech LoRA.",
+          "evidence": "verified",
+          "sources": [
+            "hf-microsoft-phi-4-multimodal-instruct"
+          ],
+          "models": [
+            "phi-4-multimodal-instruct",
+            "phi-4-mini-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "accuracy",
+          "statement": "Phi-4-multimodal's Open ASR English average WER is 6.02 and its multilingual average 4.41 over German, French, Italian, Spanish and Portuguese, per the leaderboard paper.",
+          "evidence": "independent",
+          "sources": [
+            "arxiv-2510-06961v4"
+          ],
+          "models": [
+            "phi-4-multimodal-instruct"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard",
+            "open-asr-leaderboard-multilingual"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 32
+          },
+          "aspect": "risk",
+          "statement": "Phi-4-multimodal is best on standard American English; accents, noise and fast speech reduce its accuracy. Its card warns that it can try to infer sensitive attributes from a voice if asked.",
+          "evidence": "verified",
+          "sources": [
+            "hf-microsoft-phi-4-multimodal-instruct"
+          ],
+          "models": [
+            "phi-4-multimodal-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 33
+          },
+          "aspect": "overview",
+          "statement": "Voxtral Mini 3B transcribes with language detection in 8 languages, answers questions about audio, summarizes, and makes function calls from spoken requests.",
+          "evidence": "verified",
+          "sources": [
+            "hf-mistralai-voxtral-mini-3b-2507"
+          ],
+          "models": [
+            "voxtral-mini-3b-2507"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 34
+          },
+          "aspect": "latency",
+          "statement": "Voxtral Mini 3B's encoder works on 30 s chunks and pads short audio to a multiple of 30 s, so short commands are not cheap.",
+          "evidence": "verified",
+          "sources": [
+            "hf-mistralai-voxtral-mini-3b-2507"
+          ],
+          "models": [
+            "voxtral-mini-3b-2507"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 35
+          },
+          "aspect": "languages",
+          "statement": "Arabic is in the Voxtral paper's tables with 25.4% WER on FLEURS for Voxtral Mini 3B.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2507-13264"
+          ],
+          "models": [
+            "voxtral-mini-3b-2507"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "fleurs"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 36
+          },
+          "aspect": "streaming",
+          "statement": "Voxtral Mini 4B Realtime is a streaming recognizer rather than a conversational model: a causal encoder and a sliding-window LLM.",
+          "evidence": "verified",
+          "sources": [
+            "hf-mistralai-voxtral-mini-4b-realtime-2602"
+          ],
+          "models": [
+            "voxtral-mini-4b-realtime-2602"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 37
+          },
+          "aspect": "accuracy",
+          "statement": "At 480 ms delay Voxtral Mini 4B Realtime's FLEURS average WER is 8.72%, against 5.90% for Mistral's API-only offline Voxtral Transcribe 2.0.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-mistralai-voxtral-mini-4b-realtime-2602",
+            "mistral-voxtral-transcribe-2"
+          ],
+          "models": [
+            "voxtral-mini-4b-realtime-2602"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "fleurs"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 38
+          },
+          "aspect": "accuracy",
+          "statement": "Qwen2.5-Omni-7B's makers report LibriSpeech WER 1.8 (clean) and 3.4 (other), VoiceBench 74.12 and MMAU 65.6.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-qwenlm-qwen2-5-omni"
+          ],
+          "models": [
+            "qwen2-5-omni-7b"
+          ],
+          "metrics": [
+            "wer",
+            "score"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean",
+            "librispeech-test-other",
+            "voicebench",
+            "mmau"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 39
+          },
+          "aspect": "accuracy",
+          "statement": "Qwen3-Omni-30B-A3B's makers report LibriSpeech WER 1.22 (clean) and 2.48 (other), VoiceBench 85.5 and MMAU 77.5 (v05.15.25).",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-qwenlm-qwen3-omni"
+          ],
+          "models": [
+            "qwen3-omni-30b-a3b-instruct"
+          ],
+          "metrics": [
+            "wer",
+            "score"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean",
+            "librispeech-test-other",
+            "voicebench",
+            "mmau"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 40
+          },
+          "aspect": "accuracy",
+          "statement": "Kimi-Audio-7B-Instruct's makers report LibriSpeech WER 1.28 (clean) and 2.42 (other) and VoiceBench 76.93.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-moonshotai-kimi-audio"
+          ],
+          "models": [
+            "kimi-audio-7b-instruct"
+          ],
+          "metrics": [
+            "wer",
+            "score"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean",
+            "librispeech-test-other",
+            "voicebench"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 41
+          },
+          "aspect": "accuracy",
+          "statement": "StepFun's table gives Kimi-Audio-7B-Instruct an MMAU score of 69.6.",
+          "evidence": "independent",
+          "note": "StepFun, a competitor, ran it.",
+          "sources": [
+            "github-stepfun-ai-step-audio2"
+          ],
+          "models": [
+            "kimi-audio-7b-instruct"
+          ],
+          "metrics": [
+            "score"
+          ],
+          "benchmarks": [
+            "mmau"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 42
+          },
+          "aspect": "accuracy",
+          "statement": "Step-Audio 2 mini's makers report LibriSpeech WER 1.33 (clean) and 2.86 (other) and MMAU 73.2.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-stepfun-ai-step-audio2"
+          ],
+          "models": [
+            "step-audio-2-mini"
+          ],
+          "metrics": [
+            "wer",
+            "score"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean",
+            "librispeech-test-other",
+            "mmau"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 43
+          },
+          "aspect": "accuracy",
+          "statement": "Ultravox v0.7 on GLM 4.6 reports LibriSpeech WER 2.28 (split not stated) and VoiceBench 87.05 without reasoning.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-fixie-ai-ultravox-v0-7-glm-4-6"
+          ],
+          "models": [
+            "ultravox-v0-7-glm-4-6"
+          ],
+          "metrics": [
+            "wer",
+            "score"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean",
+            "voicebench"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 44
+          },
+          "aspect": "accuracy",
+          "statement": "Voxtral Mini 3B's makers report LibriSpeech WER 1.86 (clean) and 4.04 (other).",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2507-13264"
+          ],
+          "models": [
+            "voxtral-mini-3b-2507"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean",
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 45
+          },
+          "aspect": "method",
+          "statement": "These audio benchmark tables are the makers' own, each on its own harness and normalization, so small gaps between Qwen2.5-Omni, Qwen3-Omni, Kimi-Audio, Step-Audio 2 mini, Ultravox v0.7 and Voxtral Mini 3B mean little.",
+          "evidence": "estimate",
+          "note": "This collection's reading: the harnesses and text normalization differ between makers.",
+          "models": [
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct",
+            "kimi-audio-7b-instruct",
+            "step-audio-2-mini",
+            "ultravox-v0-7-glm-4-6",
+            "voxtral-mini-3b-2507"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 46
+          },
+          "aspect": "risk",
+          "statement": "LibriSpeech is read English audiobook speech, while Qwen2.5-Omni, Qwen3-Omni, Kimi-Audio, Step-Audio 2 mini, Ultravox v0.7 and Voxtral Mini 3B are all tuned mainly for Chinese and English, and none publishes figures in noise or on a CPU.",
+          "evidence": "verified",
+          "sources": [
+            "github-qwenlm-qwen2-5-omni",
+            "github-qwenlm-qwen3-omni",
+            "github-moonshotai-kimi-audio",
+            "github-stepfun-ai-step-audio2",
+            "hf-fixie-ai-ultravox-v0-7-glm-4-6",
+            "arxiv-2507-13264"
+          ],
+          "models": [
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct",
+            "kimi-audio-7b-instruct",
+            "step-audio-2-mini",
+            "ultravox-v0-7-glm-4-6",
+            "voxtral-mini-3b-2507"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean",
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 47
+          },
+          "aspect": "hardware",
+          "statement": "On an ARM board with an NPU, Gemma 4 E2B is the only model of this topic with board evidence: 8 tokens/s decode and 7.8 s to the first token on a Raspberry Pi 5 CPU with LiteRT-LM, and 17.8 tokens/s for its text model on the RK3588 NPU in RKLLM, whose demo also runs the audio encoder.",
+          "evidence": "makers_claim",
+          "sources": [
+            "google-litert-lm-gemma-4",
+            "github-airockchip-rknn-llm"
+          ],
+          "models": [
+            "gemma-4-e2b"
+          ],
+          "runtimes": [
+            "litert-lm",
+            "rknn"
+          ],
+          "hardware": [
+            "raspberry-pi-5",
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 48
+          },
+          "aspect": "recommendation",
+          "statement": "Gemma 4 E2B's 7.8 s first token is too slow for a live reply; a dedicated streaming recognizer remains the safer path for live transcription on an ARM board.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the Raspberry Pi 5 figure from LiteRT-LM.",
+          "models": [
+            "gemma-4-e2b"
+          ],
+          "stages": [
+            "asr"
+          ],
+          "hardware": [
+            "raspberry-pi-5"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 49
+          },
+          "aspect": "hardware",
+          "statement": "On a laptop CPU, Ultravox v0.5 and Voxtral Mini 3B run as GGUF in llama.cpp, and Qwen2.5-Omni and Qwen3-Omni do too for input only. No CPU latency is published for any of them.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-multimodal"
+          ],
+          "models": [
+            "ultravox-v0-5-llama-3-2-1b",
+            "voxtral-mini-3b-2507",
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 50
+          },
+          "aspect": "hardware",
+          "statement": "On the makers' figures, Moshi (about 24 GB in PyTorch bf16), Voxtral Mini 4B Realtime (at least 16 GB) and the 4-bit Qwen2.5-Omni builds (about 11.6-11.8 GB) fit a single large consumer or workstation GPU. Qwen3-Omni at BF16 (78.85 GB) and Ultravox v0.7 do not.",
+          "evidence": "estimate",
+          "note": "Worked out here from the makers' memory figures.",
+          "models": [
+            "moshiko",
+            "voxtral-mini-4b-realtime-2602",
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct",
+            "ultravox-v0-7-glm-4-6"
+          ],
+          "metrics": [
+            "vram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 51
+          },
+          "aspect": "comparison",
+          "statement": "Full-duplex and omni models reach their lowest published latencies only on data-centre GPUs; on CPUs and boards a cascade is the only path with published evidence.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the published figures.",
+          "models": [
+            "moshiko",
+            "qwen3-omni-30b-a3b-instruct"
+          ],
+          "architectures": [
+            "full-duplex-codec-lm",
+            "thinker-talker"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 52
+          },
+          "aspect": "open_question",
+          "statement": "No measured voice-turn latency exists for any omni model; Qwen3-Omni's 234 ms and Moshi's 160 ms are theoretical, and Moshi's 200 ms is for an L4.",
+          "evidence": "open_question",
+          "models": [
+            "qwen3-omni-30b-a3b-instruct",
+            "moshiko"
+          ],
+          "hardware": [
+            "nvidia-l4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 53
+          },
+          "aspect": "open_question",
+          "statement": "Tool calling in speech-to-speech models: the research notes found it documented only for Step-Audio 2 (and Moshi's card rules it out), while the data also records tool calling as a capability of Qwen3-Omni; which of Qwen3-Omni's interfaces expose it was not checked.",
+          "evidence": "open_question",
+          "sources": [
+            "github-qwenlm-qwen3-omni"
+          ],
+          "models": [
+            "step-audio-2-mini",
+            "moshiko",
+            "qwen3-omni-30b-a3b-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 54
+          },
+          "aspect": "open_question",
+          "statement": "GPU memory for Kimi-Audio and Step-Audio 2 mini.",
+          "evidence": "open_question",
+          "models": [
+            "kimi-audio-7b-instruct",
+            "step-audio-2-mini"
+          ],
+          "metrics": [
+            "vram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 55
+          },
+          "aspect": "open_question",
+          "statement": "Per-language recognition accuracy of Gemma 3n and Gemma 4, and the languages behind Gemma 4's single FLEURS figure.",
+          "evidence": "open_question",
+          "models": [
+            "gemma-3n-e2b",
+            "gemma-3n-e4b",
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "benchmarks": [
+            "fleurs"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 56
+          },
+          "aspect": "open_question",
+          "statement": "CPU speed of the audio-input models in llama.cpp.",
+          "evidence": "open_question",
+          "models": [
+            "ultravox-v0-5-llama-3-2-1b",
+            "voxtral-mini-3b-2507",
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 57
+          },
+          "aspect": "open_question",
+          "statement": "Which runtimes support Gemma 3n and Gemma 4 audio input.",
+          "evidence": "open_question",
+          "models": [
+            "gemma-3n-e2b",
+            "gemma-3n-e4b",
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ]
+        }
+      ]
+    },
+    {
+      "topic_id": "multimodal-tool-calling",
+      "area": "multimodal",
+      "title": "Tool calling and structured output",
+      "summary": "How open-weight models expose tool calls, how runtimes constrain output to a grammar or JSON schema (llama.cpp's GBNF, vLLM's structured outputs), and what that means for a voice agent that turns speech into commands.",
+      "parent_topic_id": "multimodal",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "overview",
+          "statement": "Each model family uses its own tool-call format, and the runtime has to parse it.",
+          "evidence": "verified",
+          "sources": [
+            "hf-openai-gpt-oss-20b",
+            "github-qwenlm-qwen3-5",
+            "hf-microsoft-phi-4-mini-instruct",
+            "hf-huggingfacetb-smollm3-3b",
+            "hf-liquidai-lfm3-1-7b"
+          ],
+          "stages": [
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "how_it_works",
+          "statement": "gpt-oss uses OpenAI's harmony format, with browsing, Python and function calling built in, and supports Structured Outputs.",
+          "evidence": "verified",
+          "sources": [
+            "hf-openai-gpt-oss-20b",
+            "openai-introducing-gpt-oss"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "how_it_works",
+          "statement": "Qwen3.5 uses the qwen3_coder tool-call parser and the qwen3 reasoning parser in vLLM and SGLang.",
+          "evidence": "verified",
+          "sources": [
+            "github-qwenlm-qwen3-5"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-4b",
+            "qwen3-5-9b"
+          ],
+          "runtimes": [
+            "vllm",
+            "sglang"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "how_it_works",
+          "statement": "Qwen4 takes tools through the chat template and has a reasoning_effort setting of off, low, high or xhigh.",
+          "evidence": "verified",
+          "sources": [
+            "hf-blog-qwen4"
+          ],
+          "models": [
+            "qwen4-35b-a3b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "how_it_works",
+          "statement": "Phi-4-mini takes tools as JSON in the system prompt, inside <|tool|> tokens.",
+          "evidence": "verified",
+          "sources": [
+            "hf-microsoft-phi-4-mini-instruct"
+          ],
+          "models": [
+            "phi-4-mini-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "how_it_works",
+          "statement": "SmolLM3 offers xml_tools (JSON inside <tool_call>) or python_tools (Python calls inside <code>).",
+          "evidence": "verified",
+          "sources": [
+            "hf-huggingfacetb-smollm3-3b"
+          ],
+          "models": [
+            "smollm3-3b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "how_it_works",
+          "statement": "LFM3 writes tool calls as XML blocks (<tool_call>, <function=...>, <parameter=...>) and supports deferred tool loading.",
+          "evidence": "verified",
+          "sources": [
+            "hf-liquidai-lfm3-1-7b"
+          ],
+          "models": [
+            "lfm3-1-7b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "how_it_works",
+          "statement": "Gemma 4's card promises \"native structured tool use\" but gives no format; Gemma 3 has function calling and structured output, per Google's launch post.",
+          "evidence": "verified",
+          "sources": [
+            "google-gemma-4-model-card",
+            "google-blog-gemma-3"
+          ],
+          "models": [
+            "gemma-4-e2b",
+            "gemma-4-e4b",
+            "gemma-3-1b",
+            "gemma-3-4b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "how_it_works",
+          "statement": "With Kimi K3, earlier reasoning_content and tool_calls must be passed back each turn.",
+          "evidence": "verified",
+          "sources": [
+            "hf-moonshotai-kimi-k3"
+          ],
+          "models": [
+            "kimi-k3"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "how_it_works",
+          "statement": "Mistral 5 Nano uses the mistral parser with automatic tool choice.",
+          "evidence": "verified",
+          "sources": [
+            "hf-mistralai-nemochonk-nano"
+          ],
+          "models": [
+            "mistral-5-nano-preview"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "how_it_works",
+          "statement": "Step-Audio 2 has its own step_audio_2 tool-call parser in StepFun's vLLM fork.",
+          "evidence": "verified",
+          "sources": [
+            "github-stepfun-ai-step-audio2"
+          ],
+          "models": [
+            "step-audio-2-mini"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "overview",
+          "statement": "Among the audio models, Voxtral Mini 3B makes function calls from spoken requests, Step-Audio 2 documents tool calls through its parser, and Moshi's card says it cannot call tools.",
+          "evidence": "verified",
+          "sources": [
+            "hf-mistralai-voxtral-mini-3b-2507",
+            "github-stepfun-ai-step-audio2",
+            "hf-kyutai-moshiko-pytorch-bf16"
+          ],
+          "models": [
+            "voxtral-mini-3b-2507",
+            "step-audio-2-mini",
+            "moshiko"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "risk",
+          "statement": "Phi-4-mini's card warns that it can invent function names or URLs, so its calls must be validated.",
+          "evidence": "verified",
+          "sources": [
+            "hf-microsoft-phi-4-mini-instruct"
+          ],
+          "models": [
+            "phi-4-mini-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "accuracy",
+          "statement": "Published BFCL scores for small models: SmolLM3-3B without thinking 92.3 (version not stated), LFM3-1.7B 71.39 (V4), Llama 3.2 3B 67.0 (V2), Qwen3.5-9B 66.1 (V4), Qwen3.5-4B 50.3 (V4), Llama 3.2 1B 25.7 (V2) and Qwen3.5-0.8B 25.3 (V4).",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-huggingfacetb-smollm3-3b",
+            "hf-liquidai-lfm3-1-7b",
+            "hf-meta-llama-3-2-1b-instruct",
+            "hf-qwen-qwen3-5-9b",
+            "hf-qwen-qwen3-5-4b",
+            "hf-qwen-qwen3-5-0-8b"
+          ],
+          "models": [
+            "smollm3-3b",
+            "lfm3-1-7b",
+            "llama-3-2-3b",
+            "qwen3-5-9b",
+            "qwen3-5-4b",
+            "llama-3-2-1b",
+            "qwen3-5-0-8b"
+          ],
+          "metrics": [
+            "score"
+          ],
+          "benchmarks": [
+            "bfcl"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "method",
+          "statement": "BFCL versions differ between the makers' tables (V2, V4 or not stated), so these numbers rank models only loosely.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the versions named in the tables.",
+          "benchmarks": [
+            "bfcl"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "quantization",
+          "statement": "Quantization moves tool-call scores: Meta's 4-bit SpinQuant build lowers BFCL V2 from 25.7 to 15.9 (Llama 3.2 1B) and from 67.0 to 60.1 (Llama 3.2 3B), while QLoRA keeps more (23.7 and 63.5).",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-meta-llama-3-2-1b-instruct"
+          ],
+          "models": [
+            "llama-3-2-1b",
+            "llama-3-2-3b"
+          ],
+          "quantizations": [
+            "int4"
+          ],
+          "benchmarks": [
+            "bfcl"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "accuracy",
+          "statement": "Gemma 4 gives no IFEval or BFCL score.",
+          "evidence": "verified",
+          "sources": [
+            "google-gemma-4-model-card"
+          ],
+          "models": [
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "benchmarks": [
+            "ifeval",
+            "bfcl"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "how_it_works",
+          "statement": "GBNF is llama.cpp's grammar format for constraining output, for example to valid JSON. It works in the CLI, completion and server tools.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-grammars"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "how_it_works",
+          "statement": "llama.cpp converts a subset of JSON Schema to GBNF. It can be passed as json_schema to completion endpoints, as response_format to /chat/completions, or with --json / -j on the command line.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-grammars"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "risk",
+          "statement": "In llama.cpp's JSON Schema converter, additionalProperties defaults to false, nested $refs are broken, and properties cannot be mixed with anyOf/oneOf.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-grammars"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "risk",
+          "statement": "In llama.cpp's JSON Schema converter, minimum/maximum work only for integers, and there is no uniqueItems, not or if/then/else.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-grammars"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "risk",
+          "statement": "llama.cpp's JSON Schema converter skips unsupported features silently, so a schema can look enforced when part of it is not.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-grammars"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "runtime",
+          "statement": "llama-server --jinja supports OpenAI-style tool calls, with native handlers for Llama 3.x, Hermes/Qwen 2.5, Mistral Nemo, DeepSeek R1, GPT-OSS (Harmony) and others, and a Generic fallback for unrecognized templates that uses more tokens. Parallel tool calls are off by default (parallel_tool_calls: true turns them on).",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-function-calling"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "runtime",
+          "statement": "llama.cpp's function-calling document does not list Qwen3.5, Qwen4, Gemma 4, LFM3 or SmolLM3 among the native handlers; their calls may go through the generic handler or through handlers the document has not caught up with.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-function-calling"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-4b",
+            "qwen3-5-9b",
+            "qwen4-35b-a3b",
+            "gemma-4-e2b",
+            "gemma-4-e4b",
+            "lfm3-1-7b",
+            "smollm3-3b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "how_it_works",
+          "statement": "vLLM v0.34.0 constrains output by choice, regex, json, grammar or structural_tag, passed in extra_body={\"structured_outputs\": ...} or response_format. The backends are xgrammar and guidance, with auto as the default.",
+          "evidence": "verified",
+          "sources": [
+            "vllm-docs-structured-outputs"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "runtime",
+          "statement": "vLLM removed the old guided_* fields in v0.12.0, and LM Format Enforcer is deprecated.",
+          "evidence": "verified",
+          "sources": [
+            "vllm-docs-structured-outputs"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "risk",
+          "statement": "In vLLM, structured output can be switched off with reasoning models unless reasoning is parsed out, and grammars that include tool-call boundaries need the real special-token ids.",
+          "evidence": "verified",
+          "sources": [
+            "vllm-docs-structured-outputs"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "how_it_works",
+          "statement": "In vLLM v0.33.0, tool_choice \"required\" and a named function use structured outputs, so a parsable call is guaranteed, though not a good one; Mistral's official format is an exception.",
+          "evidence": "verified",
+          "sources": [
+            "vllm-docs-tool-calling"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "risk",
+          "statement": "In vLLM, tool_choice auto parses calls from free text unless strict mode (strict: true or --tool-strict-level) is on, so arguments can be malformed.",
+          "evidence": "verified",
+          "sources": [
+            "vllm-docs-tool-calling"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "runtime",
+          "statement": "vLLM's tool-call parsers include openai (gpt-oss), llama3_json (Llama 3.x, no parallel calls), llama4_pythonic, mistral, kimi_k2 and deepseek_v31. No parser is listed for Phi-4-mini or LFM.",
+          "evidence": "verified",
+          "sources": [
+            "vllm-docs-tool-calling"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "llama-3-2-1b",
+            "llama-3-2-3b",
+            "llama-4-scout-17b-16e-instruct",
+            "mistral-5-nano-preview",
+            "phi-4-mini-instruct",
+            "lfm3-1-7b"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "risk",
+          "statement": "A voice command passes through the recognizer before the language model sees it, so the model's input already carries recognition errors, missing punctuation and, for some recognizers, output that still needs inverse text normalization, as Canary-180M-Flash's profile notes.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-canary-180m-flash"
+          ],
+          "models": [
+            "canary-180m-flash"
+          ],
+          "stages": [
+            "asr",
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 32
+          },
+          "aspect": "recommendation",
+          "statement": "Constrain the output: on a device, reliable tool calls come from the runtime constraining output to a schema more than from a model's BFCL score. A 1B model with a GBNF or JSON-schema grammar produces valid JSON every time; what the grammar cannot fix is a wrong choice of function or argument value.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the llama.cpp and vLLM documentation above.",
+          "runtimes": [
+            "llama-cpp",
+            "vllm"
+          ],
+          "stages": [
+            "llm"
+          ],
+          "benchmarks": [
+            "bfcl"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 33
+          },
+          "aspect": "recommendation",
+          "statement": "Use enumerations where the set is closed: device names, rooms or modes written as an enum or choice constraint turn a misheard word into the nearest allowed value or a rejection, instead of a call to something that does not exist. This matters most for models that invent names, as Phi-4-mini's card warns.",
+          "evidence": "estimate",
+          "note": "This collection's reading.",
+          "models": [
+            "phi-4-mini-instruct"
+          ],
+          "stages": [
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 34
+          },
+          "aspect": "recommendation",
+          "statement": "Keep the schema inside llama.cpp's converter subset, and because llama.cpp skips unsupported JSON Schema features silently, validate the call again after decoding.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the converter's limits.",
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 35
+          },
+          "aspect": "latency",
+          "statement": "Thinking modes add tokens before the call, and the Qwen3.5 and SmolLM3 cards show that thinking also changes instruction-following scores: SmolLM3 IFEval 76.7 without thinking and 71.2 with; Qwen3.5-0.8B 52.1 without and 44.0 with.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-huggingfacetb-smollm3-3b",
+            "hf-qwen-qwen3-5-0-8b"
+          ],
+          "models": [
+            "smollm3-3b",
+            "qwen3-5-0-8b"
+          ],
+          "benchmarks": [
+            "ifeval"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 36
+          },
+          "aspect": "recommendation",
+          "statement": "For short voice commands, thinking off is the faster starting point.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the thinking-mode figures.",
+          "stages": [
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 37
+          },
+          "aspect": "recommendation",
+          "statement": "micro-root uses its own decoder rather than llama.cpp, so the same idea applies there by masking logits to the tokens a grammar allows, which needs a token-level grammar matcher in the engine.",
+          "evidence": "estimate",
+          "note": "This collection's reading.",
+          "runtimes": [
+            "micro-root"
+          ],
+          "stages": [
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 38
+          },
+          "aspect": "comparison",
+          "statement": "Voxtral Mini 3B and Step-Audio 2 take speech in and emit calls directly, which removes the transcript hand-off but also removes the chance to inspect or correct the transcript; neither publishes a CPU path fast enough for a board.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the two model pages.",
+          "models": [
+            "voxtral-mini-3b-2507",
+            "step-audio-2-mini"
+          ],
+          "stages": [
+            "asr",
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 39
+          },
+          "aspect": "open_question",
+          "statement": "Which llama.cpp handler parses tool calls for Qwen3.5, Qwen4, Gemma 4, LFM3 and SmolLM3.",
+          "evidence": "open_question",
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen4-35b-a3b",
+            "gemma-4-e2b",
+            "lfm3-1-7b",
+            "smollm3-3b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 40
+          },
+          "aspect": "open_question",
+          "statement": "Gemma 4's tool-call format and score.",
+          "evidence": "open_question",
+          "models": [
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 41
+          },
+          "aspect": "open_question",
+          "statement": "Which BFCL version SmolLM3's 92.3 uses.",
+          "evidence": "open_question",
+          "models": [
+            "smollm3-3b"
+          ],
+          "benchmarks": [
+            "bfcl"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 42
+          },
+          "aspect": "open_question",
+          "statement": "Tool-call accuracy when the input is a recognizer's transcript rather than typed text; no source here measures it.",
+          "evidence": "open_question",
+          "stages": [
+            "asr",
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 43
+          },
+          "aspect": "open_question",
+          "statement": "Whether grammar-constrained decoding slows decoding measurably on CPU boards; no figure was found.",
+          "evidence": "open_question"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "name": "Speech and Language Model Model",
   "version": "27.01.01.1",
   "author": "Exergy ∞ LLC",
-  "description": "Open-weight models for speech recognition, speech translation, voice interaction and language: who made each one, its architecture and size, what it takes in and gives out, its languages and limits, its licence, the weights and quantizations that exist and who publishes them, the runtimes that run it, and its results, each marked as published by the makers, measured independently, measured on micro-root, or estimated here. A model's profile in models/ is generated from this record.",
+  "description": "Open-weight models for speech recognition, speech translation, voice interaction and language: who made each one, its architecture and size, what it takes in and gives out, its languages and limits, its licence, the weights and quantizations that exist and who publishes them, the runtimes that run it, and its results, each marked as published by the makers, measured independently, measured on micro-root, or estimated here. These are the twelve parts of a model's profile.",
   "entities": [
     {
       "name": "model",

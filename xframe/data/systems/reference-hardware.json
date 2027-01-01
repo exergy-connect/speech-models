@@ -1,0 +1,19 @@
+{
+  "hardware": [
+    {
+      "hardware_id": "laptop-x86-8-thread-16gb",
+      "name": "Laptop with an 8-thread x86 CPU and 16 GB of RAM",
+      "kind": "cpu",
+      "memory_mb": 16000,
+      "micro_root": false,
+      "note": "A class of machine for the laptop reference stack, not a measured machine; no usable GPU."
+    },
+    {
+      "hardware_id": "desktop-gpu-16-24gb",
+      "name": "Desktop with one consumer GPU of 16-24 GB",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "note": "A class of machine for the single-GPU reference stack, not a measured machine; its stage figures come from NVIDIA GPUs (RTX 4090, H100), and the stack names no GPU vendor."
+    }
+  ]
+}

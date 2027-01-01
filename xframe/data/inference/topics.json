@@ -1,0 +1,3240 @@
+{
+  "topic": [
+    {
+      "topic_id": "inference",
+      "area": "inference",
+      "title": "Inference",
+      "summary": "How the models in the collection are run: runtimes and hardware back ends, the GGUF files that exist for the core speech recognizers, and the quantization methods that shrink them.",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "overview",
+          "statement": "The inference area covers the deployment landscape (ggml and llama.cpp, whisper.cpp, NeMo-Speech.cpp, transcribe.cpp, ONNX Runtime and sherpa-onnx, NVIDIA's TensorRT, Riva and NIM, CPU-only use, the browser and NPUs, with a table of which runtime runs which ASR family), the official and community GGUF files of each core ASR model with their measured WER cost and micro-root's own Q8_0 Canary file, and quantization methods with the accuracy loss that is reported.",
+          "evidence": "recommendation",
+          "note": "Describes how this collection organizes its inference material."
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "risk",
+          "statement": "A converted or quantized model file is not the checkpoint the model card describes, and a figure measured on one runtime does not transfer to another.",
+          "evidence": "estimate",
+          "note": "This collection's reading, drawn from the examples in the benchmarks overview."
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "method",
+          "statement": "Official (maker-published) and community conversions are kept apart, as the status field of each weights record does (official, community, micro_root).",
+          "evidence": "recommendation"
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "open_question",
+          "statement": "The main open gaps in the inference area are whether micro-root's and transcribe.cpp's Canary GGUF layouts match, whether sherpa-onnx has Qwen3-ASR or RKNN builds of the core models, and the missing accuracy figures for Rockchip's NPU quantizations.",
+          "evidence": "open_question",
+          "models": [
+            "canary-1b-v2",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "micro-root",
+            "transcribe-cpp",
+            "sherpa-onnx",
+            "rknn"
+          ]
+        }
+      ]
+    },
+    {
+      "topic_id": "inference-runtimes",
+      "area": "inference",
+      "title": "Runtimes and hardware back ends",
+      "summary": "The deployment landscape for the speech and language models: which runtimes exist, what hardware they reach (CPU, GPU, browser, NPUs), and which of the core speech recognizers each one runs.",
+      "parent_topic_id": "inference",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "runtime",
+          "statement": "In llama.cpp (libmtmd), audio goes in through a separate mmproj GGUF next to the decoder GGUF.",
+          "evidence": "verified",
+          "sources": [
+            "llama-cpp-docs-multimodal"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "runtime",
+          "statement": "ggml-org publishes pre-quantized audio models for llama.cpp: Ultravox 0.5 (1B, 8B), Voxtral Mini 3B 2507, Qwen3-ASR 0.6B and 1.7B, Qwen2.5-Omni 3B/7B, Qwen3-Omni 30B-A3B and Gemma 4 E2B/E4B.",
+          "evidence": "verified",
+          "sources": [
+            "llama-cpp-docs-multimodal"
+          ],
+          "models": [
+            "ultravox-v0-5-llama-3-2-1b",
+            "voxtral-mini-3b-2507",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b",
+            "qwen2-5-omni-7b",
+            "qwen3-omni-30b-a3b-instruct",
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "runtime",
+          "statement": "Qwen2-Audio and SeaLLM-Audio work in llama.cpp, but ggml-org ships no pre-quantized files for them because results were poor. The llama.cpp multimodal docs warn of heavy development and breaking changes.",
+          "evidence": "verified",
+          "sources": [
+            "llama-cpp-docs-multimodal"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "runtime",
+          "statement": "llama.cpp has no FastConformer (Canary or Parakeet) recognizer: its only Parakeet encoder is inside Nemotron 3 Nano Omni, and Whisper-style encoders appear only inside other audio LLMs. llama.cpp does not run Whisper, Parakeet, Canary or Nemotron ASR.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-multimodal",
+            "github-ggml-org-llama-cpp-prs"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "nemotron-speech-streaming-en-0.6b",
+            "whisper-large-v3-turbo"
+          ],
+          "architectures": [
+            "fastconformer-aed",
+            "fastconformer-tdt",
+            "fastconformer-cache-aware"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "open_question",
+          "statement": "Ollama's audio page names only Gemma 4 E2B; no documented Whisper or Parakeet support in Ollama was found.",
+          "evidence": "open_question",
+          "sources": [
+            "ollama-docs-audio"
+          ],
+          "models": [
+            "gemma-4-e2b"
+          ],
+          "runtimes": [
+            "ollama"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "runtime",
+          "statement": "whisper.cpp runs Whisper only, with integer quantization.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp"
+          ],
+          "runtimes": [
+            "whisper-cpp"
+          ],
+          "quantizations": [
+            "q8_0",
+            "q5_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "hardware",
+          "statement": "whisper.cpp back ends: CPU SIMD, CUDA, Vulkan, Metal, ROCm, an OpenVINO encoder, a Core ML or ANEForge encoder on Apple, Ryzen AI and Ascend NPUs, and WebAssembly.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp"
+          ],
+          "runtimes": [
+            "whisper-cpp",
+            "openvino",
+            "coreml"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "runtime",
+          "statement": "whisper.cpp bundles Silero VAD v6.2.0 as ggml.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp"
+          ],
+          "models": [
+            "silero-vad-v6"
+          ],
+          "runtimes": [
+            "whisper-cpp"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "runtime",
+          "statement": "NeMo-Speech.cpp is NVIDIA's official local runtime: C++ on ggml, with code under Apache-2.0.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "runtime",
+          "statement": "NVIDIA publishes Q8_0 GGUFs for NeMo-Speech.cpp in its own model repositories: Parakeet TDT 0.6B v3, Nemotron Speech Streaming EN and Nemotron 3.5 ASR Streaming; Nemotron 3.5 is NeMo-Speech.cpp's default model.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-asr-models"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "runtime",
+          "statement": "Canary-1B v2 is not on NeMo-Speech.cpp's model list; only Canary 1B and 1B-flash are, through user conversion and offline only.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-asr-models"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "canary-1b-flash"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "streaming",
+          "statement": "NeMo-Speech.cpp rejects streaming requests for Parakeet TDT v3.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-asr-models"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "latency",
+          "statement": "NeMo-Speech.cpp runs Nemotron Speech Streaming EN at 160 ms chunks in Q8_0 in 2.3 ms per chunk on an RTX 4090 and 27.0 ms per chunk on an i7-11700K with 8 threads.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-benchmark"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "nvidia-rtx-4090",
+            "intel-i7-11700k-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "runtime",
+          "statement": "transcribe.cpp (community) is the GGUF route for non-Whisper ASR: Canary (180m-flash, 1b, 1b-flash, 1b-v2), Parakeet CTC/RNNT/TDT, Nemotron streaming, Moonshine, SenseVoice, Qwen3-ASR, Voxtral and more, on Metal, Vulkan, CUDA and CPU.",
+          "evidence": "verified",
+          "sources": [
+            "github-handy-computer-transcribe-cpp"
+          ],
+          "models": [
+            "canary-180m-flash",
+            "canary-1b-flash",
+            "canary-1b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "nemotron-speech-streaming-en-0.6b",
+            "moonshine-base",
+            "sensevoice-small",
+            "qwen3-asr-0.6b",
+            "voxtral-mini-3b-2507"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "deployment",
+          "statement": "transcribe.cpp limits Canary-1B-v2 input to about 400 s per call.",
+          "evidence": "verified",
+          "sources": [
+            "transcribe-cpp-docs-canary"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "runtime",
+          "statement": "ONNX Runtime execution providers with no status label: CPU, CUDA, TensorRT, OpenVINO, DirectML, QNN, NNAPI, XNNPACK and WebGPU; CoreML and Rockchip RKNPU are marked preview.",
+          "evidence": "verified",
+          "sources": [
+            "onnxruntime-docs-execution-providers"
+          ],
+          "runtimes": [
+            "onnx-runtime",
+            "tensorrt",
+            "openvino",
+            "coreml",
+            "rknn"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "runtime",
+          "statement": "ONNX Runtime Web runs on WASM, WebGPU and WebNN. WASM covers all operators; WebGPU and WebNN cover only a subset, which may force fallbacks.",
+          "evidence": "verified",
+          "sources": [
+            "onnxruntime-docs-web"
+          ],
+          "runtimes": [
+            "onnx-runtime"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "runtime",
+          "statement": "sherpa-onnx offers streaming and offline ASR, VAD, TTS and diarization, from WebAssembly up to Android and iOS, with RKNN, QNN, Ascend, Axera and Intel NPU support.",
+          "evidence": "verified",
+          "sources": [
+            "github-k2-fsa-sherpa-onnx"
+          ],
+          "runtimes": [
+            "sherpa-onnx",
+            "rknn"
+          ],
+          "stages": [
+            "asr",
+            "vad",
+            "tts",
+            "diarization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "runtime",
+          "statement": "sherpa-onnx's NeMo models include Parakeet TDT 0.6B v3 int8 (encoder weights 583 MB, 25 languages), Parakeet TDT 0.6B v2 and canary-180m-flash (en, de, es, fr); Canary-1B-v2 is not documented.",
+          "evidence": "verified",
+          "sources": [
+            "sherpa-onnx-docs-nemo-transducer",
+            "sherpa-onnx-docs-nemo-canary"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "parakeet-tdt-0.6b-v2",
+            "canary-180m-flash",
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ],
+          "quantizations": [
+            "int8"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "streaming",
+          "statement": "sherpa-onnx publishes 560 ms int8 streaming packages of both Nemotron streaming models.",
+          "evidence": "verified",
+          "sources": [
+            "sherpa-onnx-nemo-index"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ],
+          "quantizations": [
+            "int8"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "streaming",
+          "statement": "For Parakeet, sherpa-onnx offers only VAD-based \"simulated streaming\".",
+          "evidence": "verified",
+          "sources": [
+            "sherpa-onnx-nemo-transducer"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "parakeet-tdt-0.6b-v2"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "runtime",
+          "statement": "onnx-asr (istupakov) publishes FP32, fp16 and int8 ONNX exports of Canary v2, Parakeet v2 and v3, and Qwen3-ASR-0.6B. No ONNX export published by NVIDIA was found.",
+          "evidence": "verified",
+          "sources": [
+            "github-istupakov-onnx-asr-models",
+            "hf-istupakov-onnx-files"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "parakeet-tdt-0.6b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "qwen3-asr-0.6b"
+          ],
+          "runtimes": [
+            "onnx-asr",
+            "onnx-runtime"
+          ],
+          "quantizations": [
+            "fp32",
+            "fp16",
+            "int8"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "runtime",
+          "statement": "Transformers.js runs ONNX in the browser: WASM defaults to q8 and WebGPU to fp32, with fp16 and q4 also available. Its audio models include Whisper, Moonshine, Parakeet, Wav2Vec2, Voxtral and Cohere ASR.",
+          "evidence": "verified",
+          "sources": [
+            "github-huggingface-transformers-js"
+          ],
+          "architectures": [
+            "wav2vec2-ctc"
+          ],
+          "runtimes": [
+            "transformers-js"
+          ],
+          "quantizations": [
+            "fp32",
+            "fp16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "runtime",
+          "statement": "TensorRT 11.x builds GPU-specific engines from ONNX or Torch-TensorRT and has Jetson builds.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-tensorrt"
+          ],
+          "runtimes": [
+            "tensorrt"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "runtime",
+          "statement": "TensorRT recipes for Nemotron 3.5 exist in FP16 only; the TensorRT Edge-LLM recipe is experimental and runs at batch 1.",
+          "evidence": "verified",
+          "sources": [
+            "nvidia-tensorrt-model-connect-nemotron",
+            "nvidia-tensorrt-edge-llm-nemotron35"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "runtimes": [
+            "tensorrt"
+          ],
+          "quantizations": [
+            "fp16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "runtime",
+          "statement": "TensorRT-LLM lists Whisper and several audio-input multimodal LLMs, but no Canary or Parakeet.",
+          "evidence": "verified",
+          "sources": [
+            "tensorrt-llm-docs-supported-models"
+          ],
+          "runtimes": [
+            "tensorrt-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "runtime",
+          "statement": "The Riva 2.26 SDK is embedded-only (Jetson Thor), with Parakeet CTC/RNNT, Nemotron ASR and Magpie TTS; in Riva 2.19, Canary and Whisper were data-center only.",
+          "evidence": "verified",
+          "sources": [
+            "nvidia-riva-support-matrix"
+          ],
+          "runtimes": [
+            "riva"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "runtime",
+          "statement": "NVIDIA NIM speech serves Parakeet CTC (streaming and offline), Parakeet TDT English (offline), Parakeet RNNT multilingual (streaming and offline), Whisper Large v3 (offline), Canary 1B (offline), Nemotron ASR Streaming (streaming only) and Nemotron Transcribe (offline).",
+          "evidence": "verified",
+          "sources": [
+            "nvidia-nim-speech-asr-models"
+          ],
+          "models": [
+            "whisper-large-v3"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "runtime",
+          "statement": "The NIM ASR support matrix updated 2026-11-30 lists Parakeet 0.6b TDT English and multi (offline FP16), Nemotron ASR Streaming en-US (streaming INT8), \"Canary 1b Multilingual\" (offline, version not stated) and Whisper large-v3 but not turbo; Nemotron 3.5 is not listed.",
+          "evidence": "verified",
+          "sources": [
+            "nvidia-nim-asr-support-matrix"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "nemotron-speech-streaming-en-0.6b",
+            "whisper-large-v3"
+          ],
+          "quantizations": [
+            "fp16",
+            "int8"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "runtime",
+          "statement": "NeMo is the reference runtime for Canary, Parakeet and Nemotron in native CUDA with PyTorch.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "runtimes": [
+            "nemo",
+            "pytorch"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "runtime",
+          "statement": "Transformers implements Parakeet CTC/RNNT/TDT, Canary-1B-v2 and Qwen3-ASR.",
+          "evidence": "verified",
+          "sources": [
+            "hf-transformers-doc-parakeet",
+            "hf-transformers-doc-canary",
+            "hf-transformers-doc-qwen3-asr"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "canary-1b-v2",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "transformers"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 32
+          },
+          "aspect": "runtime",
+          "statement": "vLLM serves Whisper, Canary-1B-v2, Qwen3-ASR, Voxtral and Granite Speech; Parakeet TDT runs only through a third-party plugin. vLLM's realtime WebSocket endpoint serves Qwen3-ASR 0.6B and Voxtral Realtime.",
+          "evidence": "verified",
+          "sources": [
+            "vllm-docs-supported-models"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "qwen3-asr-0.6b",
+            "voxtral-mini-4b-realtime-2602",
+            "granite-speech-3-3-2b"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 33
+          },
+          "aspect": "runtime",
+          "statement": "CTranslate2 and faster-whisper run Whisper on CPU or CUDA with INT8.",
+          "evidence": "verified",
+          "sources": [
+            "github-opennmt-ctranslate2",
+            "github-systran-faster-whisper"
+          ],
+          "runtimes": [
+            "ctranslate2",
+            "faster-whisper"
+          ],
+          "quantizations": [
+            "int8"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 34
+          },
+          "aspect": "memory",
+          "statement": "In faster-whisper's own benchmark of Whisper large-v2 on 13 minutes of audio on an RTX 3070 Ti with beam 5, fp16 took 1m03s with 4525 MB VRAM, int8 took 59s with 2926 MB, and int8 at batch 8 took 16s with 4500 MB.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-systran-faster-whisper"
+          ],
+          "runtimes": [
+            "faster-whisper"
+          ],
+          "metrics": [
+            "vram_mb"
+          ],
+          "quantizations": [
+            "fp16",
+            "int8"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 35
+          },
+          "aspect": "hardware",
+          "statement": "In faster-whisper's own benchmark of Whisper small on an i7-12700K with 8 threads and 13 minutes of audio, faster-whisper int8 took 1m42s with 1477 MB RAM and whisper.cpp fp32 took 2m05s with 1049 MB.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-systran-faster-whisper"
+          ],
+          "models": [
+            "whisper-small"
+          ],
+          "runtimes": [
+            "faster-whisper",
+            "whisper-cpp"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ],
+          "quantizations": [
+            "int8",
+            "fp32"
+          ],
+          "hardware": [
+            "intel-i7-12700k"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 36
+          },
+          "aspect": "comparison",
+          "statement": "transcribe.cpp ran the same 11.0 s clip through all eight core ASR models on its CPU backend at Q8_0 on an AMD Ryzen 7 PRO 4750U on 2026-09-14; this is the only comparison found with identical audio and hardware for all eight.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-parakeet-tdt-0.6b-v2",
+            "transcribe-cpp-parakeet-tdt-0.6b-v3",
+            "transcribe-cpp-nemotron-speech-streaming-en-0.6b",
+            "transcribe-cpp-nemotron-3.5-asr-streaming-0.6b",
+            "transcribe-cpp-canary-1b-v2",
+            "transcribe-cpp-qwen3-asr-0.6b",
+            "transcribe-cpp-qwen3-asr-1.7b",
+            "transcribe-cpp-whisper-large-v3-turbo"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b",
+            "canary-1b-v2",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b",
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 37
+          },
+          "aspect": "latency",
+          "statement": "On transcribe.cpp's CPU backend at Q8_0 on an AMD Ryzen 7 PRO 4750U, Parakeet TDT 0.6B v2 transcribed the 11.0 s clip in 696 ms, 15.8x real time.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-parakeet-tdt-0.6b-v2"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms",
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 38
+          },
+          "aspect": "latency",
+          "statement": "On transcribe.cpp's CPU backend at Q8_0 on an AMD Ryzen 7 PRO 4750U, Parakeet TDT 0.6B v3 transcribed the 11.0 s clip in 729 ms, 15.1x real time.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-parakeet-tdt-0.6b-v3"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms",
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 39
+          },
+          "aspect": "latency",
+          "statement": "On transcribe.cpp's CPU backend at Q8_0 on an AMD Ryzen 7 PRO 4750U, Nemotron Speech Streaming EN 0.6B (run offline) transcribed the 11.0 s clip in 743 ms, 14.8x real time.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-nemotron-speech-streaming-en-0.6b"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms",
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 40
+          },
+          "aspect": "latency",
+          "statement": "On transcribe.cpp's CPU backend at Q8_0 on an AMD Ryzen 7 PRO 4750U, Nemotron 3.5 ASR Streaming 0.6B transcribed the 11.0 s clip in 951 ms, 11.6x real time.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms",
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 41
+          },
+          "aspect": "latency",
+          "statement": "On transcribe.cpp's CPU backend at Q8_0 on an AMD Ryzen 7 PRO 4750U, Canary-1B v2 transcribed the 11.0 s clip in 1.15 s, 9.5x real time.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms",
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 42
+          },
+          "aspect": "latency",
+          "statement": "On transcribe.cpp's CPU backend at Q8_0 on an AMD Ryzen 7 PRO 4750U, Qwen3-ASR-0.6B transcribed the 11.0 s clip in 1.86 s, 5.9x real time.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-qwen3-asr-0.6b"
+          ],
+          "models": [
+            "qwen3-asr-0.6b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms",
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 43
+          },
+          "aspect": "latency",
+          "statement": "On transcribe.cpp's CPU backend at Q8_0 on an AMD Ryzen 7 PRO 4750U, Qwen3-ASR-1.7B transcribed the 11.0 s clip in 4.10 s, 2.7x real time.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-qwen3-asr-1.7b"
+          ],
+          "models": [
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms",
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 44
+          },
+          "aspect": "latency",
+          "statement": "On transcribe.cpp's CPU backend at Q8_0 on an AMD Ryzen 7 PRO 4750U, Whisper large-v3-turbo transcribed the 11.0 s clip in 9.85 s, 1.1x real time.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-whisper-large-v3-turbo"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms",
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 45
+          },
+          "aspect": "hardware",
+          "statement": "micro-root's CPU paths: on the T480 (AVX2), Canary, Qwen3-ASR with AVX2 8-bit dot products, and Whisper; on the Orange Pi 5B, Qwen3-ASR with SDOT. The AVX2 path is needed for Whisper tiny.en drafting for Qwen3-ASR.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-llm-readme"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "qwen3-asr-0.6b",
+            "whisper-tiny-en"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "hardware": [
+            "t480-cpu",
+            "orange-pi-5b-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 46
+          },
+          "aspect": "latency",
+          "statement": "micro-root runs Canary Q8_0 on a 4.225 s English clip (median, model load excluded) in 1,130.5 ms on the T480's i7-8650U CPU and 488 ms with the prepacked MX150 build.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-t480-canary"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "metrics": [
+            "final_ms"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "t480-cpu",
+            "mx150"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 47
+          },
+          "aspect": "deployment",
+          "statement": "whisper.cpp has a WebAssembly build.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp"
+          ],
+          "runtimes": [
+            "whisper-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 48
+          },
+          "aspect": "deployment",
+          "statement": "sherpa-onnx has WebAssembly demos: Zipformer and Paraformer streaming, SenseVoice, Whisper tiny.en, Moonshine tiny, Silero VAD, Piper and Matcha TTS.",
+          "evidence": "verified",
+          "sources": [
+            "github-k2-fsa-sherpa-onnx"
+          ],
+          "models": [
+            "sensevoice-small",
+            "whisper-tiny-en",
+            "moonshine-tiny",
+            "silero-vad-v6"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 49
+          },
+          "aspect": "deployment",
+          "statement": "Transformers.js runs on WASM or WebGPU, and onnx-community publishes Whisper large-v3-turbo for it.",
+          "evidence": "verified",
+          "sources": [
+            "github-huggingface-transformers-js",
+            "hf-onnx-community-whisper-large-v3-turbo"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "transformers-js"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 50
+          },
+          "aspect": "deployment",
+          "statement": "ExecuTorch has experimental WebAssembly and WebGPU backends.",
+          "evidence": "verified",
+          "sources": [
+            "github-pytorch-executorch"
+          ],
+          "runtimes": [
+            "executorch"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 51
+          },
+          "aspect": "deployment",
+          "statement": "micro-root's Piper TTS runs in the browser through piper-wasm.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-llm-readme"
+          ],
+          "runtimes": [
+            "micro-root",
+            "piper"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 52
+          },
+          "aspect": "deployment",
+          "statement": "ONNX Runtime Web's WebGPU operator subset is limited.",
+          "evidence": "verified",
+          "sources": [
+            "onnxruntime-docs-web"
+          ],
+          "runtimes": [
+            "onnx-runtime"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 53
+          },
+          "aspect": "hardware",
+          "statement": "Rockchip's rknn_model_zoo speech examples are all FP16 with fixed-length inputs: wav2vec2 base 960h (20 s), Whisper base (20 s), streaming Zipformer zh-en, YAMNet (3 s) and MMS-TTS English. rknn_model_zoo has nothing for the eight core ASR models.",
+          "evidence": "verified",
+          "sources": [
+            "github-airockchip-rknn-model-zoo"
+          ],
+          "models": [
+            "whisper-base"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "quantizations": [
+            "fp16"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 54
+          },
+          "aspect": "hardware",
+          "statement": "Rockchip reports RTF on one RK3588 NPU core at maximum NPU frequency, excluding pre- and post-processing: wav2vec2 0.095, Whisper base 0.196, Zipformer 0.059 and MMS-TTS 0.108.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-airockchip-rknn-model-zoo"
+          ],
+          "models": [
+            "whisper-base"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 55
+          },
+          "aspect": "hardware",
+          "statement": "sherpa-onnx has RKNN models for the RK3588: streaming Zipformer, SenseVoice and a Paraformer.",
+          "evidence": "verified",
+          "sources": [
+            "sherpa-onnx-docs-rknn"
+          ],
+          "models": [
+            "sensevoice-small"
+          ],
+          "runtimes": [
+            "sherpa-onnx",
+            "rknn"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 56
+          },
+          "aspect": "hardware",
+          "statement": "RKNN-LLM runs Gemma 4 E2B with an RKNN audio encoder.",
+          "evidence": "verified",
+          "sources": [
+            "github-airockchip-rknn-llm"
+          ],
+          "models": [
+            "gemma-4-e2b"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 57
+          },
+          "aspect": "hardware",
+          "statement": "On the RK3588, micro-root runs Canary's encoder products, cross-attention keys and values, and subsampling in INT8 on the NPU, which takes 70% of feed-forward and head rows while the Cortex-A76 cores take the rest. Whisper medium runs its large FP16 projections on the NPU. Qwen3-ASR uses FP16 products in the LoRA engine, because an exact INT8 convolution tile was slower than the CPU.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-llm-readme"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "whisper-medium",
+            "qwen3-asr-0.6b"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "quantizations": [
+            "int8",
+            "fp16"
+          ],
+          "hardware": [
+            "rk3588-npu",
+            "rk3588-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 58
+          },
+          "aspect": "hardware",
+          "statement": "WhisperKit runs Whisper in Core ML, including a 626 MB compressed large-v3 turbo.",
+          "evidence": "verified",
+          "sources": [
+            "github-argmaxinc-whisperkit"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "coreml"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 59
+          },
+          "aspect": "hardware",
+          "statement": "FluidAudio runs Parakeet TDT v3, Silero VAD, Sortformer and Kokoro on the Apple Neural Engine.",
+          "evidence": "verified",
+          "sources": [
+            "github-fluidinference-fluidaudio"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "silero-vad-v6",
+            "diar-streaming-sortformer-4spk-v2-1",
+            "kokoro-82m"
+          ],
+          "runtimes": [
+            "coreml"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 60
+          },
+          "aspect": "hardware",
+          "statement": "whisper.cpp can use Core ML or ANEForge encoders on Apple hardware.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp"
+          ],
+          "runtimes": [
+            "whisper-cpp",
+            "coreml"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 61
+          },
+          "aspect": "hardware",
+          "statement": "mlx-audio runs on the Apple GPU through MLX rather than the Neural Engine, and covers Whisper turbo, Qwen3-ASR (8-bit), Parakeet v2 and v3, Canary and both Nemotron streaming models; parakeet-mlx defaults to mlx-community/parakeet-tdt-0.6b-v3.",
+          "evidence": "verified",
+          "sources": [
+            "github-blaizzy-mlx-audio",
+            "github-ml-explore-mlx",
+            "github-senstella-parakeet-mlx"
+          ],
+          "models": [
+            "whisper-large-v3-turbo",
+            "qwen3-asr-0.6b",
+            "parakeet-tdt-0.6b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "canary-1b-v2",
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "runtimes": [
+            "mlx"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 62
+          },
+          "aspect": "hardware",
+          "statement": "Qualcomm publishes Whisper-Small as QNN context binaries and precompiled QNN ONNX (float).",
+          "evidence": "verified",
+          "sources": [
+            "hf-qualcomm-whisper-small"
+          ],
+          "models": [
+            "whisper-small"
+          ],
+          "runtimes": [
+            "onnx-runtime"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 63
+          },
+          "aspect": "latency",
+          "statement": "On Snapdragon X Elite, Qualcomm's Whisper-Small encoder takes 118 ms and its decoder 10.4 ms per token.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-qualcomm-whisper-small"
+          ],
+          "models": [
+            "whisper-small"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 64
+          },
+          "aspect": "runtime",
+          "statement": "sherpa-onnx, the ONNX Runtime QNN execution provider and ExecuTorch's Qualcomm backend are other routes to Qualcomm NPUs.",
+          "evidence": "verified",
+          "sources": [
+            "github-k2-fsa-sherpa-onnx",
+            "onnxruntime-docs-execution-providers",
+            "github-pytorch-executorch"
+          ],
+          "runtimes": [
+            "sherpa-onnx",
+            "onnx-runtime",
+            "executorch"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 65
+          },
+          "aspect": "runtime",
+          "statement": "Intel NPUs are reached through OpenVINO and OpenVINO GenAI's Whisper pipeline.",
+          "evidence": "verified",
+          "sources": [
+            "github-openvinotoolkit-openvino",
+            "github-openvinotoolkit-openvino-genai"
+          ],
+          "runtimes": [
+            "openvino"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 66
+          },
+          "aspect": "runtime",
+          "statement": "Runtimes for Canary-1B-v2: NeMo, Transformers and vLLM document it; NeMo-Speech.cpp does not (only Canary 1B and 1B-flash); llama.cpp, whisper.cpp, Transformers.js, Core ML and RKNN were not found to run it; sherpa-onnx documents only canary-180m-flash; transcribe.cpp and MLX (mlx-audio) run it through community code; micro-root runs it with its own code.",
+          "evidence": "verified",
+          "note": "From the runtime-by-family table: documented by the runtime or the model's maker, community code, plugin, or not found in the notes.",
+          "sources": [
+            "github-nvidia-nemo-speech",
+            "github-nvidia-nemo-speech-cpp-asr-models",
+            "hf-transformers-doc-canary",
+            "vllm-docs-supported-models",
+            "github-handy-computer-transcribe-cpp",
+            "sherpa-onnx-docs-nemo-canary",
+            "github-blaizzy-mlx-audio",
+            "micro-root-llm-readme"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "nemo",
+            "nemo-speech-cpp",
+            "transformers",
+            "vllm",
+            "llama-cpp",
+            "whisper-cpp",
+            "transcribe-cpp",
+            "sherpa-onnx",
+            "transformers-js",
+            "mlx",
+            "coreml",
+            "rknn",
+            "micro-root"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 67
+          },
+          "aspect": "runtime",
+          "statement": "Runtimes for Parakeet TDT 0.6B v3: NeMo, NeMo-Speech.cpp (offline), Transformers, sherpa-onnx (int8) and Transformers.js (the Parakeet family) document it; vLLM runs it through a plugin; transcribe.cpp, MLX (mlx-audio) and Core ML (FluidAudio) run it through community code; llama.cpp, whisper.cpp, RKNN and micro-root were not found to run it.",
+          "evidence": "verified",
+          "note": "From the runtime-by-family table: documented by the runtime or the model's maker, community code, plugin, or not found in the notes.",
+          "sources": [
+            "github-nvidia-nemo-speech",
+            "github-nvidia-nemo-speech-cpp-asr-models",
+            "hf-transformers-doc-parakeet",
+            "vllm-docs-supported-models",
+            "github-handy-computer-transcribe-cpp",
+            "sherpa-onnx-docs-nemo-transducer",
+            "github-huggingface-transformers-js",
+            "github-blaizzy-mlx-audio",
+            "github-fluidinference-fluidaudio"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "runtimes": [
+            "nemo",
+            "nemo-speech-cpp",
+            "transformers",
+            "vllm",
+            "llama-cpp",
+            "whisper-cpp",
+            "transcribe-cpp",
+            "sherpa-onnx",
+            "transformers-js",
+            "mlx",
+            "coreml",
+            "rknn",
+            "micro-root"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 68
+          },
+          "aspect": "runtime",
+          "statement": "Runtimes for Nemotron streaming ASR: NeMo, NeMo-Speech.cpp and sherpa-onnx (560 ms int8 packages) document the Nemotron streaming models; vLLM runs Nemotron 3.5 through a plugin; transcribe.cpp and MLX (mlx-audio) run them through community code; Transformers, llama.cpp, whisper.cpp, Transformers.js, Core ML, RKNN and micro-root were not found to run them.",
+          "evidence": "verified",
+          "note": "From the runtime-by-family table: documented by the runtime or the model's maker, community code, plugin, or not found in the notes.",
+          "sources": [
+            "github-nvidia-nemo-speech",
+            "github-nvidia-nemo-speech-cpp-asr-models",
+            "vllm-docs-supported-models",
+            "github-handy-computer-transcribe-cpp",
+            "sherpa-onnx-nemo-index",
+            "github-blaizzy-mlx-audio"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "runtimes": [
+            "nemo",
+            "nemo-speech-cpp",
+            "transformers",
+            "vllm",
+            "llama-cpp",
+            "whisper-cpp",
+            "transcribe-cpp",
+            "sherpa-onnx",
+            "transformers-js",
+            "mlx",
+            "coreml",
+            "rknn",
+            "micro-root"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 69
+          },
+          "aspect": "runtime",
+          "statement": "Runtimes for Whisper: Transformers, vLLM, whisper.cpp, sherpa-onnx, Transformers.js, RKNN (Whisper base, in rknn_model_zoo) and micro-root (Whisper medium and tiny.en) run Whisper; transcribe.cpp, MLX (mlx-audio) and Core ML (WhisperKit) run it through community code; NeMo and llama.cpp were not found to run it, and NeMo-Speech.cpp support was not recorded.",
+          "evidence": "verified",
+          "note": "From the runtime-by-family table: documented by the runtime or the model's maker, community code, plugin, or not found in the notes.",
+          "sources": [
+            "vllm-docs-supported-models",
+            "github-ggml-org-whisper-cpp",
+            "github-handy-computer-transcribe-cpp",
+            "github-k2-fsa-sherpa-onnx",
+            "github-huggingface-transformers-js",
+            "github-blaizzy-mlx-audio",
+            "github-argmaxinc-whisperkit",
+            "github-airockchip-rknn-model-zoo",
+            "micro-root-llm-readme"
+          ],
+          "models": [
+            "whisper-large-v3-turbo",
+            "whisper-base",
+            "whisper-medium",
+            "whisper-tiny-en"
+          ],
+          "runtimes": [
+            "nemo",
+            "nemo-speech-cpp",
+            "transformers",
+            "vllm",
+            "llama-cpp",
+            "whisper-cpp",
+            "transcribe-cpp",
+            "sherpa-onnx",
+            "transformers-js",
+            "mlx",
+            "coreml",
+            "rknn",
+            "micro-root"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 70
+          },
+          "aspect": "runtime",
+          "statement": "Runtimes for Qwen3-ASR: Transformers, vLLM (including its realtime endpoint), llama.cpp and micro-root (its own code) run Qwen3-ASR, and sherpa-onnx lists it; transcribe.cpp and MLX (mlx-audio) run it through community code; NeMo, whisper.cpp, Transformers.js, Core ML and RKNN were not found to run it, and NeMo-Speech.cpp support was not recorded.",
+          "evidence": "verified",
+          "note": "From the runtime-by-family table: documented by the runtime or the model's maker, community code, plugin, or not found in the notes.",
+          "sources": [
+            "hf-transformers-doc-qwen3-asr",
+            "vllm-docs-supported-models",
+            "llama-cpp-docs-multimodal",
+            "github-handy-computer-transcribe-cpp",
+            "github-blaizzy-mlx-audio",
+            "micro-root-llm-readme"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "nemo",
+            "nemo-speech-cpp",
+            "transformers",
+            "vllm",
+            "llama-cpp",
+            "whisper-cpp",
+            "transcribe-cpp",
+            "sherpa-onnx",
+            "transformers-js",
+            "mlx",
+            "coreml",
+            "rknn",
+            "micro-root"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 71
+          },
+          "aspect": "open_question",
+          "statement": "Two reads of sherpa-onnx disagree on the Nemotron streaming models: its NeMo index lists 560 ms int8 packages of both, while the model docs read for the runtime survey showed streaming Nemotron only in third-party app descriptions. The runtime table follows the index.",
+          "evidence": "open_question",
+          "sources": [
+            "sherpa-onnx-nemo-index"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 72
+          },
+          "aspect": "open_question",
+          "statement": "Whether sherpa-onnx has Qwen3-ASR, or any RKNN build of the core ASR models; the sherpa-onnx pre-trained models page was read only up to 100,000 characters.",
+          "evidence": "open_question",
+          "sources": [
+            "sherpa-onnx-docs-pretrained-models"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "sherpa-onnx",
+            "rknn"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 73
+          },
+          "aspect": "open_question",
+          "statement": "Which Canary version the NIM profile \"Canary 1b Multilingual\" is.",
+          "evidence": "open_question",
+          "sources": [
+            "nvidia-nim-asr-support-matrix"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 74
+          },
+          "aspect": "open_question",
+          "statement": "Whether NeMo-Speech.cpp's converter accepts the Canary-1B v2 checkpoint.",
+          "evidence": "open_question",
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ]
+        }
+      ]
+    },
+    {
+      "topic_id": "inference-gguf",
+      "area": "inference",
+      "title": "GGUF files for the core speech recognizers",
+      "summary": "The GGUF and ggml files that exist for the core speech-recognition models, official against community, the measured WER cost of each quantization level, and why micro-root's own Canary Q8_0 file is not interchangeable with the others.",
+      "parent_topic_id": "inference",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "deployment",
+          "statement": "Canary-1B v2 has no official GGUF from its maker; its community GGUFs are transcribe.cpp's (F32 to Q4_K_M) and micro-root's own Q8_0 file.",
+          "evidence": "verified",
+          "sources": [
+            "github-transcribe-cpp",
+            "micro-root-canary-readme"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp",
+            "micro-root"
+          ],
+          "quantizations": [
+            "fp32",
+            "q4_k_m",
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "deployment",
+          "statement": "Parakeet TDT 0.6B v3 has an official NVIDIA GGUF, parakeet-tdt-0.6b-v3.q8_0.gguf, 714 MB, for NeMo-Speech.cpp, and a community GGUF from transcribe.cpp.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0.6b-v3-files",
+            "github-transcribe-cpp",
+            "github-nvidia-nemo-speech-cpp"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp",
+            "transcribe-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "deployment",
+          "statement": "Parakeet TDT 0.6B v2 has no official GGUF that was found, and a community GGUF from transcribe.cpp.",
+          "evidence": "verified",
+          "sources": [
+            "github-transcribe-cpp"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "deployment",
+          "statement": "Nemotron Speech Streaming EN 0.6B has an official NVIDIA GGUF, nemotron-speech-streaming-en-0.6b.q8_0.gguf, 700 MB, for NeMo-Speech.cpp, and a community GGUF from transcribe.cpp.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-nemotron-speech-streaming-en-0.6b-files",
+            "github-transcribe-cpp",
+            "github-nvidia-nemo-speech-cpp"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp",
+            "transcribe-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "deployment",
+          "statement": "Nemotron 3.5 ASR Streaming 0.6B has an official NVIDIA GGUF, nemotron-3.5-asr-streaming-0.6b.q8_0.gguf, 742 MB, for NeMo-Speech.cpp, and a community GGUF from transcribe.cpp.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-nemotron-3.5-asr-streaming-0.6b-files",
+            "github-transcribe-cpp",
+            "github-nvidia-nemo-speech-cpp"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp",
+            "transcribe-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "deployment",
+          "statement": "Whisper large-v3-turbo has ggml-format files (not GGUF) from ggerganov, whisper.cpp's author, for whisper.cpp, and a community GGUF from transcribe.cpp.",
+          "evidence": "verified",
+          "sources": [
+            "hf-ggerganov-whisper-cpp",
+            "github-transcribe-cpp"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "whisper-cpp",
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "deployment",
+          "statement": "Qwen3-ASR-0.6B and Qwen3-ASR-1.7B have GGUFs from ggml-org (llama.cpp's organization), a decoder plus an mmproj file, for llama.cpp, and community GGUFs from transcribe.cpp.",
+          "evidence": "verified",
+          "sources": [
+            "hf-ggml-org-qwen3-asr-gguf",
+            "github-ggml-org-llama-cpp-multimodal",
+            "github-transcribe-cpp"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "llama-cpp",
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "deployment",
+          "statement": "The ggml-org and ggerganov GGUF and ggml files come from the runtime's makers, not the model's makers.",
+          "evidence": "verified",
+          "sources": [
+            "hf-ggerganov-whisper-cpp",
+            "hf-ggml-org-qwen3-asr-gguf"
+          ],
+          "models": [
+            "whisper-large-v3-turbo",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "whisper-cpp",
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "runtime",
+          "statement": "NeMo-Speech.cpp is NVIDIA's official local runtime: C++ on ggml, with code under Apache-2.0.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "quantization",
+          "statement": "NVIDIA's NeMo-Speech.cpp converter writes Q8_0 by default and can also write BF16, F16, Q6_K, Q5_K, Q4_K, NVFP4 and MXFP4; tensors that do not align fall back to F16.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-asr-models"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "quantizations": [
+            "q8_0",
+            "bf16",
+            "fp16",
+            "q6_k",
+            "q5_k_m",
+            "q4_k_m",
+            "nvfp4",
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "quantization",
+          "statement": "In cache-aware RNN-T Q8_0 exports, NeMo-Speech.cpp's converter keeps the pointwise-convolution weights in F16, because quantizing them caused long runs of blank output. GGUFs made before this fix must be regenerated from the .nemo file.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-conversion"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-rnnt"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "quantizations": [
+            "q8_0",
+            "fp16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "runtime",
+          "statement": "Canary-1B v2 is not on NeMo-Speech.cpp's model list; only Canary 1B and 1B-flash are, through user conversion and offline only.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-asr-models"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "canary-1b-flash"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "quantization",
+          "statement": "transcribe.cpp (handy-computer) publishes F32, F16, Q8_0, Q6_K, Q5_K_M and Q4_K_M GGUFs for all eight core ASR models, each page giving LibriSpeech test-clean WER per quantization.",
+          "evidence": "verified",
+          "sources": [
+            "github-transcribe-cpp"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "quantizations": [
+            "fp32",
+            "fp16",
+            "q8_0",
+            "q6_k",
+            "q5_k_m",
+            "q4_k_m"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "quantization",
+          "statement": "In transcribe.cpp's files, Q4_K_M costs at most about 0.2 WER points on LibriSpeech test-clean, except for Qwen3-ASR-1.7B (1.62% to 1.81%).",
+          "evidence": "independent",
+          "note": "Self-reported by the porter.",
+          "sources": [
+            "github-transcribe-cpp",
+            "transcribe-cpp-qwen3-asr-1.7b"
+          ],
+          "models": [
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q4_k_m",
+            "q8_0"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "quantization",
+          "statement": "transcribe.cpp's Canary-1B v2 GGUFs score Q8_0 1.91% (1.14 GB file) and Q4_K_M 1.91% (735 MB file) WER on LibriSpeech test-clean.",
+          "evidence": "independent",
+          "note": "Self-reported by the porter.",
+          "sources": [
+            "transcribe-cpp-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q8_0",
+            "q4_k_m"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "quantization",
+          "statement": "transcribe.cpp's Parakeet TDT 0.6B v3 GGUFs score Q8_0 1.94% and Q4_K_M 1.98% (485 MB file) WER on LibriSpeech test-clean.",
+          "evidence": "independent",
+          "note": "Self-reported by the porter.",
+          "sources": [
+            "transcribe-cpp-parakeet-tdt-0.6b-v3"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q8_0",
+            "q4_k_m"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "quantization",
+          "statement": "transcribe.cpp's Parakeet TDT 0.6B v2 GGUFs score Q8_0 1.69% and Q4_K_M 1.72% WER on LibriSpeech test-clean.",
+          "evidence": "independent",
+          "note": "Self-reported by the porter.",
+          "sources": [
+            "transcribe-cpp-parakeet-tdt-0.6b-v2"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q8_0",
+            "q4_k_m"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "quantization",
+          "statement": "transcribe.cpp's Nemotron Speech Streaming EN 0.6B GGUFs score Q8_0 2.31% and Q4_K_M 2.38% WER on LibriSpeech test-clean.",
+          "evidence": "independent",
+          "note": "Self-reported by the porter.",
+          "sources": [
+            "transcribe-cpp-nemotron-speech-streaming-en-0.6b"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q8_0",
+            "q4_k_m"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "quantization",
+          "statement": "transcribe.cpp's Whisper large-v3-turbo GGUFs score Q8_0 2.01% and Q4_K_M 2.04% (536 MB file) WER on LibriSpeech test-clean.",
+          "evidence": "independent",
+          "note": "Self-reported by the porter.",
+          "sources": [
+            "transcribe-cpp-whisper-large-v3-turbo"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q8_0",
+            "q4_k_m"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "quantization",
+          "statement": "transcribe.cpp's Qwen3-ASR-0.6B GGUFs score Q8_0 2.11% and Q4_K_M 2.26% WER on LibriSpeech test-clean.",
+          "evidence": "independent",
+          "note": "Self-reported by the porter.",
+          "sources": [
+            "transcribe-cpp-qwen3-asr-0.6b"
+          ],
+          "models": [
+            "qwen3-asr-0.6b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q8_0",
+            "q4_k_m"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "quantization",
+          "statement": "transcribe.cpp's Qwen3-ASR-1.7B GGUFs score Q8_0 1.62% and Q4_K_M 1.81% WER on LibriSpeech test-clean.",
+          "evidence": "independent",
+          "note": "Self-reported by the porter.",
+          "sources": [
+            "transcribe-cpp-qwen3-asr-1.7b"
+          ],
+          "models": [
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q8_0",
+            "q4_k_m"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "quantization",
+          "statement": "transcribe.cpp's F16 Canary-1B-v2 file is 1.97 GB and scores 1.92% WER at batch 1.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-docs-canary"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "fp16"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "accuracy",
+          "statement": "For Canary-1B-v2, transcribe.cpp measured 1.92% WER at F32 and 1.91% at Q8_0 with greedy decoding, against the model card's self-reported 2.18%, and puts the gap down to scoring differences.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-docs-canary"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "fp32",
+            "q8_0"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "licence",
+          "statement": "transcribe.cpp's Canary family page calls the Canary-1B v2 weights Apache-2.0, but its own v2 page and NVIDIA say CC-BY-4.0.",
+          "evidence": "verified",
+          "sources": [
+            "transcribe-cpp-canary-1b-v2",
+            "hf-nvidia-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "translation",
+          "statement": "transcribe.cpp's Whisper large-v3-turbo page says both that turbo does and does not translate; Whisper large-v3-turbo does not translate.",
+          "evidence": "verified",
+          "sources": [
+            "transcribe-cpp-whisper-large-v3-turbo",
+            "github-openai-whisper"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "deployment",
+          "statement": "ggerganov publishes ggml-format Whisper large-v3-turbo files for whisper.cpp: f16 1.62 GB, q8_0 874 MB, q5_0 574 MB (547 MiB), and a zipped Core ML encoder of 1.17 GB.",
+          "evidence": "verified",
+          "sources": [
+            "hf-ggerganov-whisper-cpp"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "whisper-cpp",
+            "coreml"
+          ],
+          "quantizations": [
+            "fp16",
+            "q8_0",
+            "q5_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "deployment",
+          "statement": "Running Qwen3-ASR in llama.cpp needs a decoder file plus an mmproj encoder file: at Q8_0 the Qwen3-ASR-0.6B decoder is 805 MB and its mmproj 214 MB, and the Qwen3-ASR-1.7B decoder is 2.17 GB and its mmproj 356 MB.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-multimodal",
+            "hf-ggml-org-qwen3-asr-gguf"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "quantization",
+          "statement": "llama.cpp advises keeping mmproj projectors at bf16 or q8, because their quality sets the quality of the LLM's input.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "bf16",
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "deployment",
+          "statement": "micro-root converts the pinned Canary-1B v2 safetensors with its own numpy-only converter into one Q8_0 GGUF of 1,044,813,184 bytes. Matrices are Q8_0; mel filters, convolutions, norms and biases stay f32; batch-norm is folded into the depthwise kernel.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-canary-readme"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "quantizations": [
+            "q8_0",
+            "fp32"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "deployment",
+          "statement": "micro-root's prepacked MX150 variant of its Canary GGUF is the same size and is tagged canary-mx150-v1, so that a portable loader will not misread it.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-canary-readme"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "hardware": [
+            "mx150"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "runtime",
+          "statement": "micro-root runs its Canary GGUF with its own Zig code, not ggml.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-canary-readme"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "micro-root"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 32
+          },
+          "aspect": "memory",
+          "statement": "micro-root's Canary GGUF is about 95 MB smaller than transcribe.cpp's Q8_0 file (1.14 GB). The likely reason is that micro-root leaves out the auxiliary CTC timestamp model, which NVIDIA says can be removed to save memory.",
+          "evidence": "estimate",
+          "note": "The tensor lists were not compared; this collection's reading of the size gap and NVIDIA's note.",
+          "sources": [
+            "micro-root-canary-readme",
+            "hf-nvidia-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "micro-root",
+            "transcribe-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 33
+          },
+          "aspect": "risk",
+          "statement": "A micro-root Canary GGUF and a transcribe.cpp Canary GGUF should not be assumed interchangeable, and neither runs in llama.cpp, which has no FastConformer support. A GGUF file is a container whose tensors, names and packing are chosen by the converter that wrote it and expected by the runtime that reads it; micro-root's file folds batch-norm into the depthwise kernel, keeps a specific set of tensors in f32, likely omits the timestamp model, has a prepacked variant marked with its own tag, and is read by micro-root's Zig code rather than by ggml.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the verified facts: micro-root's layout and llama.cpp's model list are verified; whether the two Canary layouts match is an open question.",
+          "sources": [
+            "micro-root-canary-readme",
+            "llama-cpp-docs-multimodal"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "runtimes": [
+            "micro-root",
+            "transcribe-cpp",
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 34
+          },
+          "aspect": "recommendation",
+          "statement": "To move a Canary model between runtimes, convert again from the original checkpoint with that runtime's own converter.",
+          "evidence": "recommendation",
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "micro-root",
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 35
+          },
+          "aspect": "deployment",
+          "statement": "In ONNX, istupakov's int8 Canary v2 export is about 1.03 GB and the Parakeet v3 int8 export about 660 MB; sherpa-onnx's Parakeet TDT 0.6B v3 int8 encoder weights are 583 MB.",
+          "evidence": "verified",
+          "sources": [
+            "github-istupakov-onnx-asr-models",
+            "hf-istupakov-onnx-files",
+            "sherpa-onnx-docs-nemo-transducer"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "runtimes": [
+            "onnx-asr",
+            "sherpa-onnx"
+          ],
+          "quantizations": [
+            "int8"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 36
+          },
+          "aspect": "deployment",
+          "statement": "In CTranslate2, faster-whisper maps \"turbo\" to mobiuslabsgmbh/faster-whisper-large-v3-turbo (1.62 GB).",
+          "evidence": "verified",
+          "sources": [
+            "github-systran-faster-whisper",
+            "hf-mobiuslabsgmbh-faster-whisper-large-v3-turbo"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "faster-whisper",
+            "ctranslate2"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 37
+          },
+          "aspect": "deployment",
+          "statement": "In Core ML, WhisperKit publishes a 626 MB compressed Whisper large-v3-turbo build.",
+          "evidence": "verified",
+          "sources": [
+            "github-argmaxinc-whisperkit"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "coreml"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 38
+          },
+          "aspect": "open_question",
+          "statement": "Whether micro-root's and transcribe.cpp's Canary GGUF layouts match, and whether the 95 MB gap between them is the timestamp model.",
+          "evidence": "open_question",
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "micro-root",
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 39
+          },
+          "aspect": "open_question",
+          "statement": "Whether NeMo-Speech.cpp's converter accepts the Canary-1B v2 checkpoint.",
+          "evidence": "open_question",
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 40
+          },
+          "aspect": "open_question",
+          "statement": "WER per GGUF quantization level has been measured only on LibriSpeech test-clean; there are no figures for other languages, noisy audio, or the NVFP4 and MXFP4 outputs of NVIDIA's NeMo-Speech.cpp converter.",
+          "evidence": "open_question",
+          "runtimes": [
+            "transcribe-cpp",
+            "nemo-speech-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "nvfp4",
+            "mxfp4"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        }
+      ]
+    },
+    {
+      "topic_id": "inference-quantization",
+      "area": "inference",
+      "title": "Quantization",
+      "summary": "Quantization methods used for the models in the collection: llama.cpp k-quants and i-quants, quantization-aware training, GPTQ and AWQ, the FP8, MXFP4 and NVFP4 floating-point formats, and NPU quantization on Rockchip, each with the accuracy loss that is reported.",
+      "parent_topic_id": "inference",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "how_it_works",
+          "statement": "llama.cpp quantizes in two steps: convert the model to a high-precision GGUF, then run llama-quantize. Accuracy loss is measured as perplexity or KL divergence, and an importance matrix (imatrix) reduces it.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "how_it_works",
+          "statement": "llama.cpp k-quants (Q2_K to Q6_K) mix quant types per tensor; i-quants (IQ1 to IQ4) came with the importance matrix and are meant for 2- to 4-bit use. Both are documented in the PRs the llama.cpp README links.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "q6_k",
+            "q5_k_m",
+            "q4_k_m",
+            "iq4_xs"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "quantization",
+          "statement": "Bits per weight for Llama-3.1-8B in the llama.cpp README: F16 16.0, Q8_0 8.50, Q4_K_M 4.89, Q4_K_S 4.67, IQ4_XS 4.46, Q3_K_M 4.00 and IQ2_XXS 2.38.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "fp16",
+            "q8_0",
+            "q4_k_m",
+            "iq4_xs"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "quantization",
+          "statement": "The llama.cpp README table shows Llama-3.1-8B text generation speed rising as bits fall, from 29 tokens/s at F16 to 72 at Q4_K_M and about 80 at IQ2_XXS; the README does not name the hardware.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "fp16",
+            "q4_k_m"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "how_it_works",
+          "statement": "Newer llama-quantize options: --target-bpw and --target-size pick a quant type for each tensor to hit a size budget and can score tensors with a measured KL probe, and a PTQ1_0 ternary format was added.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "quantization",
+          "statement": "Multimodal projectors (mmproj) are small, and llama.cpp advises keeping them at bf16 or q8 because their quality sets the quality of the LLM's input. Examples: Qwen3.5-0.8B's mmproj-F16 is 205 MB and Gemma 4 E2B's projector is 987 MB.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-quantize",
+            "hf-unsloth-qwen3-5-0-8b-gguf",
+            "hf-google-gemma-4-qat-gguf"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "gemma-4-e2b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "bf16",
+            "q8_0",
+            "fp16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "quantization",
+          "statement": "Unsloth says its \"Dynamic 2.0\" GGUFs beat other quants, but the pages read give no figures.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-unsloth-qwen3-5-9b-gguf"
+          ],
+          "models": [
+            "qwen3-5-9b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "quantization",
+          "statement": "Unsloth rates its Llama 4 Scout quants from \"Ok\" (1-bit) to \"Best\" (Q4_K_XL), also without figures.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-unsloth-llama-4-scout-gguf"
+          ],
+          "models": [
+            "llama-4-scout-17b-16e-instruct"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "accuracy",
+          "statement": "On the core ASR models, transcribe.cpp's Q4_K_M files cost at most about 0.2 WER points on LibriSpeech test-clean against Q8_0, except Qwen3-ASR-1.7B (1.62% to 1.81%).",
+          "evidence": "independent",
+          "sources": [
+            "github-transcribe-cpp",
+            "transcribe-cpp-qwen3-asr-1.7b"
+          ],
+          "models": [
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q4_k_m",
+            "q8_0"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "quantization",
+          "statement": "NVIDIA's NeMo-Speech.cpp converter keeps the pointwise-convolution weights of cache-aware RNN-T models in F16 in Q8_0 exports, because quantizing them caused long runs of blank output.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-conversion"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-rnnt"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "quantizations": [
+            "q8_0",
+            "fp16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "quantization",
+          "statement": "Gemma 3 QAT (2025-04-18) trains about 5,000 steps with the unquantized model's probabilities as targets; Google reports 54% less perplexity loss at Q4_0, measured with llama.cpp's perplexity tool, and weights-only memory falling from 2 GB to 0.5 GB for 1B and from 8 GB to 2.6 GB for 4B.",
+          "evidence": "makers_claim",
+          "sources": [
+            "google-blog-gemma-3-qat"
+          ],
+          "models": [
+            "gemma-3-1b",
+            "gemma-3-4b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "qat",
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "quantization",
+          "statement": "Gemma 4 QAT (2026-06-05) releases Q4_0 checkpoints and a separate mobile format for E2B and E4B with static activations, per-channel scales, 2-bit quantization of some token-generating parts and compressed embeddings and KV cache, bringing E2B to about 1 GB. Google gives no loss figure, only \"higher quality than PTQ baselines\".",
+          "evidence": "makers_claim",
+          "sources": [
+            "google-blog-gemma-4-qat"
+          ],
+          "models": [
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "quantizations": [
+            "qat",
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "quantization",
+          "statement": "Meta's Llama 3.2 ExecuTorch builds use SpinQuant (rotation plus GPTQ) and QLoRA (QAT plus LoRA, then DPO), with 4-bit groupwise weights (group 32) and 8-bit embeddings and output layer. BFCL V2 falls from 25.7 to 15.9 (1B, SpinQuant) and from 67.0 to 60.1 (3B, SpinQuant); QLoRA kept more (23.7 and 63.5). On a OnePlus 12 CPU, decode is about 2.5 times faster and memory about 40-50% lower.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-meta-llama-3-2-1b-instruct"
+          ],
+          "models": [
+            "llama-3-2-1b",
+            "llama-3-2-3b"
+          ],
+          "runtimes": [
+            "executorch"
+          ],
+          "quantizations": [
+            "qat",
+            "gptq",
+            "int4"
+          ],
+          "benchmarks": [
+            "bfcl"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "quantization",
+          "statement": "Liquid AI's LFM3-1.7B \"QAD-Q4_0\" GGUF is a 1,049.6 MB file; its model card does not explain the method and gives no loss figure.",
+          "evidence": "verified",
+          "sources": [
+            "hf-liquidai-lfm3-1-7b-gguf"
+          ],
+          "models": [
+            "lfm3-1-7b"
+          ],
+          "quantizations": [
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "quantization",
+          "statement": "Kimi K3 was trained with quantization awareness from the SFT stage, to MXFP4 weights and MXFP8 activations; no separate loss figure is given.",
+          "evidence": "verified",
+          "sources": [
+            "hf-moonshotai-kimi-k3"
+          ],
+          "models": [
+            "kimi-k3"
+          ],
+          "quantizations": [
+            "qat",
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "deployment",
+          "statement": "Google publishes the Gemma 3 QAT GGUFs itself: 1B is 1,003.5 MB, and 4B is 3,155.1 MB plus an 851.3 MB projector.",
+          "evidence": "verified",
+          "sources": [
+            "hf-google-gemma-3-1b-it-qat-gguf",
+            "hf-google-gemma-3-4b-it-qat-gguf"
+          ],
+          "models": [
+            "gemma-3-1b",
+            "gemma-3-4b"
+          ],
+          "quantizations": [
+            "qat",
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "deployment",
+          "statement": "The official Gemma 4 Q4_0 GGUFs are 3,349.5 MB (E2B) and 5,154.9 MB (E4B), larger than the effective parameter count suggests because the per-layer embeddings are included.",
+          "evidence": "verified",
+          "sources": [
+            "hf-google-gemma-4-qat-gguf"
+          ],
+          "models": [
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "quantizations": [
+            "q4_0",
+            "qat"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "how_it_works",
+          "statement": "GPTQ is a one-shot, post-training method that quantizes weights to 3-4 bits using approximate second-order information. Its authors report \"negligible\" accuracy loss and 3.25x (A100) and 4.5x (A6000) speed-ups.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2210-17323"
+          ],
+          "quantizations": [
+            "gptq"
+          ],
+          "hardware": [
+            "nvidia-a100"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "how_it_works",
+          "statement": "AWQ keeps 4-bit weights but scales up the roughly 1% of channels that matter most, found from activation statistics, with no backpropagation. Its authors report more than 3x speed-up over HF FP16 on desktop and mobile GPUs.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2306-00978"
+          ],
+          "quantizations": [
+            "awq",
+            "fp16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "accuracy",
+          "statement": "A vendor-affiliated, peer-reviewed study of over 500,000 evaluations of Llama-3.1 models found FP8 W8A8 \"effectively lossless\", INT8 W8A8 losing about 1-3% with tuning, and INT4 weight-only (W4A16, GPTQ-style) competitive with 8-bit. For vLLM, W4A16 is the cheapest for synchronous serving and W8A8 for continuous batching.",
+          "evidence": "independent",
+          "sources": [
+            "arxiv-2411-02355"
+          ],
+          "runtimes": [
+            "vllm"
+          ],
+          "quantizations": [
+            "fp8",
+            "int8",
+            "int4",
+            "gptq"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "how_it_works",
+          "statement": "MXFP4 is the OCP microscaling format: 4-bit E2M1 values that share one power-of-two E8M0 scale per block.",
+          "evidence": "verified",
+          "sources": [
+            "hf-docs-transformers-mxfp4"
+          ],
+          "quantizations": [
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "quantization",
+          "statement": "In gpt-oss only the MoE expert weights are MXFP4; attention, router, embeddings and lm_head stay bf16.",
+          "evidence": "verified",
+          "sources": [
+            "hf-docs-transformers-mxfp4"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "architectures": [
+            "moe-transformer"
+          ],
+          "quantizations": [
+            "mxfp4",
+            "bf16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "accuracy",
+          "statement": "OpenAI trained gpt-oss with MXFP4 experts and ran all its evaluations at that precision, so the published gpt-oss figures already include the quantization and there is no \"full precision\" score to lose against.",
+          "evidence": "verified",
+          "sources": [
+            "hf-openai-gpt-oss-20b"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "quantizations": [
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "memory",
+          "statement": "gpt-oss checkpoints are 12.8 GiB for 20b and 60.8 GiB for 120b; ggml-org's GGUFs keep MXFP4 at 12,109.6 MB and 63,387.3 MB.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2508-10925",
+            "hf-ggml-org-gpt-oss-gguf"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "runtime",
+          "statement": "Transformers runs MXFP4 with Triton kernels on CUDA (compute capability 7.5 and up), on XPU and on CPU; otherwise it dequantizes to bf16, which roughly quadruples expert memory. MXFP4 weights cannot be fine-tuned without dequantizing.",
+          "evidence": "verified",
+          "sources": [
+            "hf-docs-transformers-mxfp4"
+          ],
+          "runtimes": [
+            "transformers"
+          ],
+          "quantizations": [
+            "mxfp4",
+            "bf16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "quantization",
+          "statement": "Other releases with 4- or 8-bit floating-point weights: Mistral 5 Nano ships MXFP4 after MXFP8 pretraining; Kimi K3 ships MXFP4 from QAT; DeepSeek-V4.1-Flash mixes FP8 and BF16, with an FP4 KV cache; LFM3 has FP8 and NVFP4 repositories.",
+          "evidence": "verified",
+          "sources": [
+            "hf-mistralai-nemochonk-nano",
+            "hf-moonshotai-kimi-k3",
+            "hf-deepseek-v4-1-flash",
+            "hf-liquidai-lfm3-1-7b"
+          ],
+          "models": [
+            "mistral-5-nano-preview",
+            "kimi-k3",
+            "deepseek-v4-1-flash",
+            "lfm3-1-7b"
+          ],
+          "quantizations": [
+            "mxfp4",
+            "fp8",
+            "bf16",
+            "nvfp4",
+            "qat"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "quantization",
+          "statement": "NVIDIA's NeMo-Speech.cpp converter can write NVFP4 and MXFP4 GGUFs of its speech models; no WER figures for them were found.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-asr-models"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "quantizations": [
+            "nvfp4",
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "hardware",
+          "statement": "On CPU boards the FP8, MXFP4 and NVFP4 floating-point formats matter less than GGUF integer quants, because llama.cpp's ARM kernels are built around its own Q4/Q8 blocks; the exception is gpt-oss, whose GGUF keeps MXFP4.",
+          "evidence": "estimate",
+          "note": "Hypothesis, not a measurement; no measurement of MXFP4 CPU speed on ARM was found.",
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "fp8",
+            "mxfp4",
+            "nvfp4",
+            "q4_0",
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "quantization",
+          "statement": "RKLLM 2.0.0 added W4A8 and W4A16 on the RK3588, where older versions supported only W8A8. In Rockchip's table, W4A8 roughly matches W4A16 on decode speed and uses the least memory; W8A8 prefills faster but decodes about 25-40% slower.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-airockchip-rknn-llm",
+            "tinycomputers-rk3588-npu"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "quantizations": [
+            "w4a8",
+            "int4",
+            "int8"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "quantization",
+          "statement": "Rockchip's speech examples in rknn_model_zoo are FP16 with fixed-length inputs.",
+          "evidence": "verified",
+          "sources": [
+            "github-airockchip-rknn-model-zoo"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "quantizations": [
+            "fp16"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "quantization",
+          "statement": "micro-root runs Canary's encoder products, cross-attention keys and values, and subsampling in INT8 on the RK3588 NPU, Whisper medium's large projections in FP16, and Qwen3-ASR's products in FP16, because an exact INT8 convolution tile was slower than the CPU.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-llm-readme"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "whisper-medium",
+            "qwen3-asr-0.6b"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "quantizations": [
+            "int8",
+            "fp16"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 32
+          },
+          "aspect": "quantization",
+          "statement": "Rockchip publishes no accuracy loss for its W4A8, W4A16 and W8A8 RKLLM quantizations.",
+          "evidence": "open_question",
+          "note": "Listed in the summary of reported losses; also an open question below.",
+          "sources": [
+            "github-airockchip-rknn-llm"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "quantizations": [
+            "w4a8",
+            "int4",
+            "int8"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 33
+          },
+          "aspect": "open_question",
+          "statement": "What \"QAD\" means in Liquid AI's LFM3-1.7B QAD-Q4_0 GGUF; the model card does not explain it.",
+          "evidence": "open_question",
+          "sources": [
+            "hf-liquidai-lfm3-1-7b-gguf"
+          ],
+          "models": [
+            "lfm3-1-7b"
+          ],
+          "quantizations": [
+            "q4_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 34
+          },
+          "aspect": "open_question",
+          "statement": "No measurement of MXFP4 CPU speed on ARM was found.",
+          "evidence": "open_question",
+          "quantizations": [
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 35
+          },
+          "aspect": "open_question",
+          "statement": "No WER figures were found for NVFP4 or MXFP4 speech-model GGUFs.",
+          "evidence": "open_question",
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "nvfp4",
+            "mxfp4"
+          ]
+        }
+      ]
+    }
+  ]
+}

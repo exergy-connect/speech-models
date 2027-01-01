@@ -26,7 +26,6 @@ on:
       - xframe/**
       - docs/**
       - tools/**
-      - '**.md'
       - .github/workflows/consolidate-and-publish.yml
   workflow_dispatch:
     inputs:
@@ -47,9 +46,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check that the generated pages are current
-        run: python3 tools/build_pages.py --check
-
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
@@ -62,7 +58,7 @@ jobs:
           note: ${{ inputs.note != '' && inputs.note || format('CI consolidate of {0}', github.sha) }}
 
       - name: Check keys, sources and evidence
-        run: python3 tools/check_data.py xframe/data
+        run: python3 tools/check_data.py xframe
 
       - name: Check that the site has its data
         run: test -s docs/data/consolidated_data.js
