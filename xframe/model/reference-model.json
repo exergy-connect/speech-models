@@ -59,6 +59,21 @@
           "required": true
         },
         {
+          "name": "kind",
+          "description": "'public_domain' (no rights kept, e.g. CC0 or the Unlicense), 'permissive' (use with a notice, e.g. MIT, Apache 2.0, BSD), 'creative_commons' (a Creative Commons licence other than CC0), 'copyleft' (changes and derived works stay under the same licence, e.g. GPL, AGPL), 'custom' (a maker's own terms, or a standard licence with extra conditions).",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "public_domain",
+              "permissive",
+              "creative_commons",
+              "copyleft",
+              "custom"
+            ]
+          },
+          "required": true
+        },
+        {
           "name": "url",
           "description": "Licence text.",
           "type": {
