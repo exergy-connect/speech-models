@@ -278,6 +278,26 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
   .mini .card.open .acts { margin: 0; flex-wrap: nowrap; }
   .mini .card.open .acts .say { display: none; }
 }
+/* Study: the topics, findings and records of the study, in the same cards */
+.card.gone { display: none !important; }
+.card:not(.model) .like, .card:not(.model) .acts .heart { display: none !important; }
+body.study #fitsWrap, body.study #langWrap, body.study #likedOnly, body.study #legend { display: none !important; }
+.finding p { margin: .35em 0 0; }
+.finding .aspect { display: inline; color: var(--soft); font-size: .8em; text-transform: uppercase; letter-spacing: .04em; margin-left: .4em; }
+.finding .in-topic { display: inline; margin-left: .4em; }
+.refs { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: .45em; }
+.ref { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: .8em; line-height: 1.3; padding: .12em .6em .12em .35em; border-radius: 99px; background: var(--field); }
+.ref i { width: 9px; height: 9px; border-radius: 2px; background: var(--c); }
+.ref:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ref:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ref.none { cursor: default; color: var(--soft); background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.cols h3 .ref { font-size: 1em; text-transform: none; letter-spacing: 0; font-weight: 600; }
+.tag.ev-verified { background: var(--field); }
+.tag.ev-makers_claim { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.tag.ev-recommendation { background: var(--dark-line); color: #fff; }
+.tag.ev-open_question { background: none; box-shadow: inset 0 0 0 1px var(--soft); }
+.cols ol { margin: .4em 0 0; padding-left: 1.3em; }
+.cols ol li { border-top: 0; padding: .2em 0; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 </style>
 </head>
@@ -292,6 +312,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
     <button data-view="spectrum">Spectrum</button>
     <button data-view="map">Map</button>
     <button data-view="canary" title="What micro-root would gain and lose with another model in place of Canary-1B v2">Adjacent possible</button>
+    <button data-view="study" title="The study: topics and their findings, architectures, runtimes, metrics, quantization, pipeline stages, systems">Study</button>
   </nav>
   <label id="sortWrap" hidden>Sort by
     <select id="sort">
@@ -317,7 +338,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
   <button id="likedOnly" aria-pressed="false" title="Show only the models you liked in this browser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C5.4 14.6 2 11.5 2 7.7 2 4.6 4.4 2.2 7.5 2.2c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.8-3.4 6.9-8.7 11.7L12 20.6z"/></svg>Liked <span id="likedCount"></span></button>
   <div id="find">
     <span id="count" role="status"></span>
-    <input id="q" type="search" placeholder="Model, maker, architecture, language, runtime" aria-label="Search" autocomplete="off">
+    <input id="q" type="search" placeholder="Model, maker, architecture, runtime, topic, finding" aria-label="Search" autocomplete="off">
   </div>
 </header>
 
@@ -337,14 +358,12 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
   </div>
   <a id="src" href="https://github.com/exergy-connect/speech-models#readme">About the data</a>
 </footer>
-<!-- The workflow writes the models to data/ when it publishes. In a checkout there is no data/, so it falls back to the consolidator's own output. -->
+<!-- The consolidator writes the models to data/ (xframe/output links there); on main the workflow commits them. In a checkout, run the consolidator first. -->
 <script src="data/consolidated_data.js"></script>
-<script>if (typeof getConsolidatedData !== 'function') document.write('<script src="../xframe/output/consolidated_data.js"><\/script>');</script>
 <script>
 {
 'use strict';
 const $ = id => document.getElementById(id);
-const REPO = 'https://github.com/exergy-connect/speech-models', BLOB = REPO + '/blob/main/';
 /* Family: a link can show only the models of one family, ?family=<family_id>. The limit comes from the link alone: it is
    not kept in this browser, every address and shared link the page makes carries it, and the page has no control to
    change or lift it. */
@@ -358,7 +377,7 @@ const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const list = v => Array.isArray(v) ? v : [];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const ZMAX = 4, VIEWS = ['timeline', 'orbit', 'grid', 'spectrum', 'map', 'canary'];
+const ZMAX = 4, VIEWS = ['timeline', 'orbit', 'grid', 'spectrum', 'map', 'canary', 'study'];
 // Timeline lanes, by the first of a model's kinds: the data lists its main kind first
 const LANES = ['Speech recognition', 'Voice pipeline', 'Speech output and speech-to-speech', 'Language models', 'Multimodal'];
 const SHORT = ['Recognition', 'Pipeline', 'Speech out', 'Language', 'Multimodal'];
@@ -390,6 +409,7 @@ const METRIC = { wer: ['WER', v => v + '%'], cer: ['CER', v => v + '%'], bleu: [
 const metricText = m => { const f = METRIC[m?.name]; return f ? [f[0], f[1](m.value)] : [m?.name || '', String(m?.value ?? '')]; };
 const words = s => s ? String(s).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : '';
 
+let models = [], study = [], findings = [], tagged = new Map(), modelView = 'timeline';
 let nodes = [], byId = new Map(), schemes = [], axes = [], W = 0, H = 0, world = { w: 0, h: 0 }, decor = {}, D = {};
 let view = 'timeline', sort = 'released', centre = null, query = '', fits = '', language = '', likedOnly = false, shown = '';
 /* Likes stay in this browser only */
@@ -401,7 +421,8 @@ const cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
 /* ================= Model: models to nodes and typed links ================= */
 function build(d) {
   D = { organization: d.organization || {}, family: d.family || {}, architecture: d.architecture || {}, language: d.language || {}, license: d.license || {},
-    benchmark: d.benchmark || {}, hardware: d.hardware || {}, runtime: d.runtime || {}, source: d.source || {}, alternative: d.alternative || {} };
+    benchmark: d.benchmark || {}, hardware: d.hardware || {}, runtime: d.runtime || {}, source: d.source || {}, alternative: d.alternative || {},
+    topic: d.topic || {}, metric: d.metric || {}, quantization: d.quantization || {}, pipeline_stage: d.pipeline_stage || {}, system: d.system || {} };
   const alts = new Map(Object.values(D.alternative).map(a => [a.model_id, a]));
   for (const r of Object.values(d.model || {})) {
     const fam = D.family[r.family_id] || { family_id: r.family_id, name: r.family_id };
@@ -488,6 +509,98 @@ function build(d) {
   for (let i = 0; i < 200; i++) { rc.fillStyle = colour(i / 199); rc.fillRect(i, 0, 1, 1); }
   nodes.sort((a, b) => a.yk - b.yk || a.name.localeCompare(b.name));
   nodes.forEach((n, i) => n.order = i);
+  models = nodes;
+  buildStudy();
+}
+
+/* ================= The study: topics and their findings, and the records they are about ================= */
+// Every finding belongs to a topic and is tagged with the records it is about; each of those records becomes a card in the
+// Study view, and its dossier gathers the findings tagged with it. Models stay in the model views.
+const TYPES = { // type: [name, plural, hue, data table, key, name field]
+  topic: ['Topic', 'Topics', 60, 'topic', 'topic_id', 'title'], architecture: ['Architecture', 'Architectures', 160, 'architecture', 'architecture_id', 'name'],
+  metric: ['Metric', 'Metrics', 25, 'metric', 'metric_id', 'name'], benchmark: ['Benchmark', 'Benchmarks', 90, 'benchmark', 'benchmark_id', 'name'],
+  runtime: ['Runtime', 'Runtimes', 235, 'runtime', 'runtime_id', 'name'], quantization: ['Quantization', 'Quantization schemes', 290, 'quantization', 'quantization_id', 'name'],
+  stage: ['Pipeline stage', 'Pipeline stages', 125, 'pipeline_stage', 'stage_id', 'name'], system: ['System', 'Systems', 340, 'system', 'system_id', 'name'],
+  hardware: ['Hardware', 'Hardware', 205, 'hardware', 'hardware_id', 'name'] };
+const AREAS = [['architectures', 'Architectures', ['architecture']], ['benchmarks', 'Benchmarks', ['metric', 'benchmark']], ['inference', 'Inference', ['runtime', 'quantization']],
+  ['speech', 'Speech', ['stage']], ['multimodal', 'Multimodal', []], ['systems', 'Systems', ['system', 'hardware']], ['models', 'Models and references', []]];
+const AREA_OF = { references: 'models' };
+const TAGS = [['models', 'model'], ['architectures', 'architecture'], ['runtimes', 'runtime'], ['metrics', 'metric'], ['quantizations', 'quantization'],
+  ['stages', 'stage'], ['hardware', 'hardware'], ['benchmarks', 'benchmark']];
+const FEV = { verified: 'Verified', makers_claim: "Makers' claim", independent: 'Independent', micro_root: 'Measured on micro-root', estimate: 'Estimate',
+  recommendation: 'Recommendation', open_question: 'Open question' };
+const refId = (type, id) => type === 'model' ? String(id) : `${type}:${id}`;
+const recordOf = (type, id) => byId.get(refId(type, id)) || null;
+const findingsOf = n => tagged.get(n.id) || [];
+function buildStudy() {
+  study = []; findings = []; tagged = new Map();
+  const add = (key, x) => { if (!tagged.has(key)) tagged.set(key, []); if (!tagged.get(key).includes(x)) tagged.get(key).push(x); };
+  for (const t of Object.values(D.topic)) {
+    const fs = list(t.findings).slice().sort((a, b) => (a.finding_key?.position ?? 0) - (b.finding_key?.position ?? 0));
+    for (const f of fs) {
+      const x = { topic: t, f, pos: f.finding_key?.position ?? 0 };
+      findings.push(x); add(refId('topic', t.topic_id), x);
+      for (const [k, type] of TAGS) for (const id of list(f[k])) add(refId(type, id), x);
+    }
+  }
+  const lanes = AREAS.map(a => a[0]);
+  for (const [type, [label, , hue, table, key, nameField]] of Object.entries(TYPES)) {
+    for (const r of Object.values(D[table] || {})) {
+      const rid = r[key]; if (rid == null) continue;
+      const area = type === 'topic' ? (AREA_OF[r.area] || r.area) : AREAS.find(a => a[2].includes(type))[0];
+      const n = { id: refId(type, rid), rid, type, raw: r, name: r[nameField] || String(rid), lane: Math.max(0, lanes.indexOf(area)), area,
+        colour: `oklch(0.82 0.1 ${hue})`, links: [], kin: [], metric: {}, date: null, kinds: [], params: null };
+      n.summary = type === 'topic' ? r.summary : type === 'metric' ? r.definition : type === 'benchmark' ? (r.audio || r.note) : type === 'hardware' ? r.note : r.summary;
+      n.summary = n.summary || '';
+      study.push(n); byId.set(n.id, n);
+    }
+  }
+  const depth = n => { let k = 0, t = n.raw; while (t?.parent_topic_id && k < 9) { t = D.topic[t.parent_topic_id]; k++; } return k; };
+  const rank = Object.fromEntries(Object.keys(TYPES).map((k, i) => [k, i]));
+  study.sort((a, b) => a.lane - b.lane || rank[a.type] - rank[b.type] || (a.type === 'topic' ? depth(a) - depth(b) : 0) || a.name.localeCompare(b.name));
+  study.forEach((n, i) => n.order = i);
+  for (const n of study) {
+    const fs = findingsOf(n), r = n.raw, k = {};
+    for (const x of fs) k[x.f.evidence] = (k[x.f.evidence] || 0) + 1;
+    const uses = derived(n);
+    n.val = fs.length ? plural(fs.length, 'finding') : '';
+    n.mid = [fs.length && plural(fs.length, 'finding'), ...Object.entries(k).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([e, c]) => `${c} ${FEV[e]?.toLowerCase() || e}`),
+      uses.models.length && plural(uses.models.length, 'model')].filter(Boolean).join(' · ');
+    n.badgeHtml = `<span>${esc(TYPES[n.type][0])}</span>` + (n.type === 'topic' ? `<span>${esc(AREAS[n.lane][1])}</span>` : '');
+    n.search = [n.name, n.rid, n.summary, TYPES[n.type][0], AREAS[n.lane][1], r.note, r.procedure, r.mechanism, ...list(r.steps), ...list(r.risks), ...list(r.recommendations),
+      ...(n.type === 'topic' ? list(r.findings).flatMap(f => [f.statement, f.note]) : [])].filter(Boolean).join(' ').toLowerCase().replace(/[–—]/g, '-');
+  }
+}
+// Records that follow from the data without a finding: the models on an architecture, a runtime's models, a benchmark's results, ...
+function derived(n) {
+  const r = n.raw, out = { models: [], rows: [] };
+  if (n.type === 'architecture') out.models = models.filter(m => m.raw.architecture_id === n.rid);
+  if (n.type === 'runtime') out.models = models.filter(m => list(m.raw.runtimes).some(x => x.runtime_key?.runtime_id === n.rid && x.support !== 'none'));
+  if (n.type === 'quantization') out.models = models.filter(m => list(m.raw.weights).some(w => String(w.precision || '').toLowerCase() === String(n.rid).toLowerCase()));
+  if (n.type === 'stage') out.models = models.filter(m => list(r.kinds).some(k => m.kinds.includes(k)));
+  if (n.type === 'benchmark' || n.type === 'hardware' || n.type === 'metric') {
+    for (const m of models) for (const x of list(m.raw.results))
+      if ((n.type === 'benchmark' && x.benchmark_id === n.rid) || (n.type === 'hardware' && x.hardware_id === n.rid) || (n.type === 'metric' && x.metric?.name === n.rid)) out.rows.push([m, x]);
+    out.models = [...new Set(out.rows.map(([m]) => m))];
+  }
+  if (n.type === 'system') out.models = list(r.components).map(c => c.model_id && recordOf('model', c.model_id)).filter(Boolean);
+  return out;
+}
+function useSet() {             // the Study view shows the study's records; every other view the models
+  const want = view === 'study' ? study : models;
+  document.body.classList.toggle('study', view === 'study');
+  if (nodes === want) return;
+  for (const n of nodes) n.el?.classList.add('gone');
+  nodes = want;
+  for (const n of nodes) n.el?.classList.remove('gone');
+  immersed = null; focus = null; last = null; pinned = false; cam.tz = 1; shown = '';
+}
+// Open any record from anywhere: a model in the model views, everything else in the Study view
+function goTo(n) {
+  if (!n) return;
+  const inStudy = n.type !== 'model';
+  if (inStudy !== (view === 'study')) setView(inStudy ? 'study' : modelView);
+  fillBody(n); open(n); n.title.focus({ preventScroll: true });
 }
 const baseline = () => nodes.find(n => n.alt?.status === 'in_use') || null;
 
@@ -523,6 +636,22 @@ function makeCard(n) {
   n.title.addEventListener('focus', () => { if (n.title.matches(':focus-visible') && !immersed) setFocus(n, true); });
   stage.append(el);
 }
+function makeStudyCard(n) {
+  const el = document.createElement('div');
+  el.className = 'card ' + n.type + ' gone';
+  el.dataset.id = n.id;
+  el.style.setProperty('--c', n.colour);
+  el.innerHTML = `<div class="face" aria-hidden="true"><span>${esc(TYPES[n.type][0])}</span></div><div class="shade"></div><div class="tint"></div><div class="bar"></div><div class="in"><div class="head">
+      <div class="acts"><button data-act="close">${t('Zoom out')}</button><button data-act="share">${t(canShare ? 'Share' : 'Copy link')}</button><span class="say" role="status"></span><button data-act="mini"></button></div>
+      <div class="kind">${esc(TYPES[n.type][0])} · ${esc(AREAS[n.lane][1])}</div>
+      <button class="title" tabindex="-1">${esc(n.name)}</button><span class="val"></span></div>
+    <p class="sum">${esc(n.summary)}</p>
+    <div class="mid"><p>${esc(n.mid)}</p><div class="badges">${n.badgeHtml}</div></div>
+    <div class="body"></div></div>`;
+  n.el = el; n.title = el.querySelector('.title'); n.valEl = el.querySelector('.val'); n.body = el.querySelector('.body'); n.badgeEl = el.querySelector('.badges');
+  n.title.addEventListener('focus', () => { if (n.title.matches(':focus-visible') && !immersed) setFocus(n, true); });
+  stage.append(el);
+}
 function showLike(n) {
   const on = liked.has(n.id);
   n.el.classList.toggle('liked', on);
@@ -548,6 +677,78 @@ const tag = (text, cls = '') => `<span class="tag ${cls}">${esc(text)}</span>`;
 const srcLink = id => { const s = D.source[id]; return s ? (s.link?.url ? ext(s.link.url, s.title) : esc(s.title)) : esc(id || ''); };
 const table = (head, rows) => rows.length ? `<table class="tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>` : '';
 const chips = (all, on, name) => `<div class="chips">${all.map(x => `<span class="${on.includes(x) ? '' : 'no'}">${esc(name(x))}</span>`).join('')}</div>`;
+const refBtn = (type, id, note) => { const n = recordOf(type, id);
+  return n ? `<button class="ref" data-go="${esc(n.id)}" title="${esc(TYPES[n.type]?.[0] || 'Model')}"><i style="--c:${n.colour}"></i>${esc(n.name)}${note ? ` <small>${esc(note)}</small>` : ''}</button>` : `<span class="ref none">${esc(id)}</span>`; };
+const srcLine = id => { const s = D.source[id]; if (!s) return esc(id);
+  return (s.link?.url ? ext(s.link.url, s.title) : esc(s.title)) + (s.verified === false ? ' <em>(second-hand, not read)</em>' : ''); };
+function findingHtml(x, inTopic) {
+  const f = x.f, refs = TAGS.flatMap(([k, type]) => list(f[k]).map(id => refBtn(type, id))).join(''), srcs = list(f.sources).map(srcLine).join('; ');
+  return `<li class="finding">${tag(FEV[f.evidence] || words(f.evidence), 'ev-' + f.evidence)}<small class="aspect">${esc(words(f.aspect))}</small>` +
+    (inTopic ? '' : `<span class="in-topic">${refBtn('topic', x.topic.topic_id)}</span>`) + `<p>${esc(f.statement)}</p>` +
+    (f.note ? `<small>${esc(f.note)}</small>` : '') + (srcs ? `<small>${list(f.sources).length > 1 ? 'Sources' : 'Source'}: ${srcs}</small>` : '') +
+    (refs ? `<div class="refs">${refs}</div>` : '') + '</li>';
+}
+// Findings tagged with a record, grouped under their topics in the topics' own order
+function findingsBlock(xs, title = 'Findings') {
+  if (!xs.length) return '';
+  const by = new Map();
+  for (const x of xs) { if (!by.has(x.topic)) by.set(x.topic, []); by.get(x.topic).push(x); }
+  const topics = [...by.keys()].sort((a, b) => (recordOf('topic', a.topic_id)?.order ?? 0) - (recordOf('topic', b.topic_id)?.order ?? 0));
+  return `<section><h2>${esc(title)}</h2>${topics.map(t => `<h3>${refBtn('topic', t.topic_id)}</h3><ul>${by.get(t).sort((a, b) => a.pos - b.pos).map(x => findingHtml(x, true)).join('')}</ul>`).join('')}</section>`;
+}
+const srcSection = ids => section(t('Sources'), list(ids).map(id => D.source[id]).filter(Boolean).map(s => srcLine(s.source_id) +
+  `<small>${esc([s.published?.author, s.published?.date && fmtDate(s.published.date), words(s.kind), s.verified ? (s.link?.accessed ? `read ${fmtDate(s.link.accessed)}` : '') : ''].filter(Boolean).join(', '))}</small>`));
+const refList = (title, ns, note) => section(title, ns.map(m => goBtn(m, note ? note(m) : '')));
+function fillStudy(n) {
+  const r = n.raw, d = derived(n), fs = findingsOf(n), k = {};
+  for (const x of fs) k[x.f.evidence] = (k[x.f.evidence] || 0) + 1;
+  const facts = [[TYPES[n.type][0], AREAS[n.lane][1]], fs.length && [String(fs.length), plural(fs.length, 'Finding').replace(/^\d+ /, '')],
+    ...Object.entries(k).sort((a, b) => b[1] - a[1]).map(([e, c]) => [String(c), FEV[e] || e]), d.models.length && [String(d.models.length), plural(d.models.length, 'Model').replace(/^\d+ /, '')]]
+    .filter(Boolean).map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  let left = '', mid = '', right = '';
+  const p = x => x ? `<p>${esc(x)}</p>` : '';
+  if (n.type === 'topic') {
+    const kids = study.filter(m => m.type === 'topic' && m.raw.parent_topic_id === n.rid);
+    left = block('About', p(r.summary) + (r.verified ? `<small>Last checked against its sources on ${esc(fmtDate(r.verified))}.</small>` : '')) +
+      (r.parent_topic_id ? block('Part of', refBtn('topic', r.parent_topic_id)) : '') + refList('Subtopics', kids) + srcSection(r.sources);
+    mid = fs.length ? `<section><h2>Findings</h2><ul>${fs.slice().sort((a, b) => a.pos - b.pos).map(x => findingHtml(x, true)).join('')}</ul></section>` : block('Findings', '<p>None yet.</p>');
+    const recs = new Map();
+    for (const x of fs) for (const [kk, type] of TAGS) for (const id of list(x.f[kk])) { const m = recordOf(type, id); if (m) recs.set(m.id, m); }
+    right = refList('What the findings are about', [...recs.values()].sort((a, b) => (a.type === 'model') - (b.type === 'model') || a.name.localeCompare(b.name)), m => TYPES[m.type]?.[0] || 'Model');
+  } else {
+    const rows = [];
+    if (n.type === 'architecture') rows.push(['Kind', GROUP[r.group] || words(r.group)], ['Live audio', STREAM[r.streaming] || words(r.streaming)]);
+    if (n.type === 'metric') rows.push(['Unit', r.unit], ['Better', words(r.better)]);
+    if (n.type === 'benchmark') rows.push(['Kind', words(r.kind)], ['Audio', r.audio]);
+    if (n.type === 'runtime') rows.push(['Kind', words(r.kind)], ['Formats', list(r.formats).map(x => String(x).toUpperCase()).join(', ')], ['Hardware', list(r.hardware).map(h => HW[h] || h).join(', ')]);
+    if (n.type === 'quantization') rows.push(['Scheme', words(r.scheme)], ['Bits per weight', r.bits]);
+    if (n.type === 'stage') rows.push(['Place in the pipeline', r.position], ['Kinds of model', list(r.kinds).map(k => KIND[k] || words(k)).join(', ')]);
+    if (n.type === 'hardware') rows.push(['Kind', words(r.kind)], ['Memory', r.memory_mb != null ? fmtMb(r.memory_mb) : ''], ['micro-root target', r.micro_root ? 'Yes' : 'No']);
+    if (n.type === 'system') rows.push(['Status', r.status === 'micro_root' ? 'What micro-root runs' : 'Reference stack'], ['Memory', r.budget?.memory_mb != null ? fmtMb(r.budget.memory_mb) : ''],
+      ['End of speech to first audio', r.budget?.first_audio_ms != null ? r.budget.first_audio_ms + ' ms' : ''], ['Evidence', FEV[r.budget?.evidence] || '']);
+    const info = table(['', ''], rows.filter(([, v]) => v != null && v !== '').map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`));
+    left = block('About', p(n.summary) + (n.type === 'metric' ? '' : p(r.mechanism)) + info + (r.url ? `<small>${ext(r.url, 'Home page')}</small>` : '') +
+      (n.type === 'system' && r.hardware_id ? `<small>Runs on ${refBtn('hardware', r.hardware_id)}</small>` : '') + (n.type === 'system' && r.budget?.note ? `<small>${esc(r.budget.note)}</small>` : '') +
+      (r.topic_id ? `<small>Explained in ${refBtn('topic', r.topic_id)}</small>` : ''));
+    if (n.type === 'metric') left += block('How to measure it', p(r.procedure) + (list(r.steps).length ? `<ol>${list(r.steps).map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''));
+    if (n.type === 'system') {
+      left += section('Risks', list(r.risks).map(x => `<p>${esc(x)}</p>`)) + section('Recommendations', list(r.recommendations).map(x => `<p>${esc(x)}</p>`));
+      mid += block('Stage by stage', table(['Stage', 'Model and runtime', 'Memory', 'Figure'], list(r.components).slice().sort((a, b) => (a.component_key?.position ?? 0) - (b.component_key?.position ?? 0)).map(c =>
+        `<tr><td>${refBtn('stage', c.stage_id)}</td><td>${c.model_id ? refBtn('model', c.model_id) : '–'}${c.runtime_id ? ' ' + refBtn('runtime', c.runtime_id) : ''}${c.note ? `<small>${esc(c.note)}</small>` : ''}</td>` +
+        `<td class="num">${esc(c.footprint?.memory_mb != null ? fmtMb(c.footprint.memory_mb) : '–')}</td><td>${esc(c.footprint?.figure || '')}${c.footprint?.evidence ? ' ' + tag(FEV[c.footprint.evidence] || c.footprint.evidence, 'ev-' + c.footprint.evidence) : ''}${c.source_id ? `<small>${srcLine(c.source_id)}</small>` : ''}</td></tr>`)));
+    }
+    if (n.type === 'stage') mid += refList('Systems that use it', study.filter(m => m.type === 'system' && list(m.raw.components).some(c => c.stage_id === n.rid)));
+    if (n.type === 'hardware') mid += refList('Systems on it', study.filter(m => m.type === 'system' && m.raw.hardware_id === n.rid));
+    mid += findingsBlock(fs);
+    if (d.rows.length) right += block(n.type === 'metric' ? 'Figures recorded' : 'Results', table(['Model', 'Metric', 'Value'], d.rows.map(([m, x]) => {
+      const [kk, v] = metricText(x.metric);
+      return `<tr><td>${refBtn('model', m.id)}<small>${esc([x.benchmark_id && n.type !== 'benchmark' && (D.benchmark[x.benchmark_id]?.name || x.benchmark_id), x.hardware_id && n.type !== 'hardware' && (D.hardware[x.hardware_id]?.name || x.hardware_id), x.metric?.setup].filter(Boolean).join(' · '))}</small></td><td>${esc(kk)}</td><td class="num">${esc(v)}<small>${esc(EVIDENCE[x.evidence] || x.evidence)}</small></td></tr>`;
+    })));
+    else right += refList(n.type === 'system' ? 'Models in it' : n.type === 'stage' ? 'Models of these kinds' : 'Models', d.models);
+    right += srcSection(r.sources);
+  }
+  n.body.innerHTML = `<div class="facts">${facts}</div><div class="cols">${n.summary ? `<p class="lead">${esc(n.summary)}</p>` : ''}<div>${left}</div><div>${mid}</div><div>${right}</div></div>`;
+}
 // What another model would change in micro-root, set against Canary-1B v2 as micro-root runs it
 function compareHtml(n) {
   const a = n.alt, b = baseline();
@@ -569,6 +770,7 @@ function compareHtml(n) {
 function fillBody(n, force) {
   if (n.filled && !force) return;
   n.filled = true;
+  if (n.type !== 'model') return fillStudy(n);
   const r = n.raw, ab = r.about || {}, bd = r.build || {}, langs = list(r.languages);
   const facts = [[fmtParams(n.params), 'Parameters'], [fmtDate(n.date), 'Released'], [fmtMb(n.weightsMb ?? n.smallestMb), 'Smallest weights'],
     langs.length && [String(langs.length), plural(langs.length, 'Language').replace(/^\d+ /, '')], [n.licence.name, 'Licence'],
@@ -578,7 +780,7 @@ function fillBody(n, force) {
     `<small>${esc([n.group, n.family.name && `${n.family.name} family`, n.date && `released ${fmtDate(n.date)}`].filter(Boolean).join(' · '))}</small>` +
     `<small>${[ab.card && ext(ab.card, 'Model card'), ab.paper && ext(ab.paper, 'Paper'), n.family.url && ext(n.family.url, 'Family')].filter(Boolean).join(' · ')}</small>` +
     (ab.verified ? `<small>Last checked against its sources on ${esc(fmtDate(ab.verified))}.</small>` : ''));
-  const a = n.arch, archHtml = block('Architecture', `<p>${a.page ? ext(BLOB + a.page, a.name) : esc(a.name)}</p>` +
+  const a = n.arch, archHtml = block('Architecture', `<p>${refBtn('architecture', a.architecture_id)}</p>` +
     `<small>${esc([GROUP[a.group], a.streaming && STREAM[a.streaming]].filter(Boolean).join(' · '))}</small>${a.summary ? `<small>${esc(a.summary)}</small>` : ''}`);
   const size = section('Parameters', [[bd.parameters_m, 'In all'], [bd.encoder_m, 'Encoder'], [bd.decoder_m, 'Decoder or language model']]
     .filter(([v]) => v != null).map(([v, k]) => `${esc(fmtParams(v))}<small>${esc(k)}</small>`));
@@ -610,7 +812,7 @@ function fillBody(n, force) {
   const related = section(t('Linked'), n.links.map(l => goBtn(l.to, `${l.rel} ${n.name}`.replace(/ as .*$/, '')))) +
     section('Shares runtimes', n.kin.slice().sort((a, b) => b.via.length - a.via.length).slice(0, 6).map(k => goBtn(k.to, k.via.slice(0, 3).join(', '))));
   const three = compareHtml(n) + section('Known limitations', list(r.limitations).map(x => `<p>${esc(x)}</p>`)) +
-    section('Deployment recommendations', list(r.recommendations).map(x => `<p>${esc(x)}</p>`)) + related +
+    section('Deployment recommendations', list(r.recommendations).map(x => `<p>${esc(x)}</p>`)) + findingsBlock(findingsOf(n)) + related +
     section(t('Sources'), list(r.sources).map(id => D.source[id]).filter(Boolean).map(s => (s.link?.url ? ext(s.link.url, s.title) : esc(s.title)) +
       `<small>${esc([s.published?.author, s.published?.date && fmtDate(s.published.date), words(s.kind), s.verified ? (s.link?.accessed ? `read ${fmtDate(s.link.accessed)}` : '') : 'cited second-hand, not read'].filter(Boolean).join(', '))}</small>`)) +
     section('Contributions', list(r.contributions).map(c => `${esc(c.contributor || 'anonymous')}<small>${esc([fmtDate(c.date), words(c.change), c.note].filter(Boolean).join(' · '))}</small>`));
@@ -778,7 +980,27 @@ const layouts = {
     return { w: W, h: H };
   },
 };
+// The study: one band per area, topics first, then the records the area is about, in rows that wrap
+layouts.study = () => {
+  const lanes = AREAS.map((_, i) => nodes.filter(n => n.lane === i)), used = lanes.map((l, i) => [l, i]).filter(([l]) => l.length);
+  const HEAD = 24, PAD = 12;
+  let best;
+  for (const cwWant of [210, 190, 170, 150, 132, 116]) for (const rh of [40, 36, 32, 28, 25]) {
+    const cols = Math.max(1, Math.floor((W - 2 * PAD) / cwWant)), h = used.reduce((s, [l]) => s + HEAD + Math.ceil(l.length / cols) * rh, 8);
+    if (!best || (h <= H && (best.h > H || cwWant * rh > best.cwWant * best.rh)) || (best.h > H && h < best.h)) best = { cwWant, rh, cols, h };
+  }
+  const { rh, cols } = best, cw = (W - 2 * PAD) / cols, bands = [];
+  let y = 6;
+  for (const [l, i] of used) {
+    bands.push({ y, label: AREAS[i][1], count: l.length });
+    l.forEach((n, k) => Object.assign(n, { x: PAD + cw * (k % cols + .5), y: y + HEAD + rh * (Math.floor(k / cols) + .5), w: cw - 6, h: rh - 5 }));
+    y += HEAD + Math.ceil(l.length / cols) * rh;
+  }
+  decor = { bands };
+  return { w: W, h: Math.max(H, y + 10) };
+};
 const valText = n => {
+  if (n.type !== 'model') return n.val || '';
   if (view === 'canary') { const f = n.alt?.fit; return f?.latency_ms != null ? `${f.latency_ms} ms${f.evidence === 'micro_root' ? '' : ' est.'}` : n.alt ? '–' : ''; }
   const v = n.metric[sort];
   if (sort === 'released') return n.date ? fmtDate(n.date).replace(/^\d+ /, '') : 'Undated';
@@ -786,9 +1008,11 @@ const valText = n => {
   return sort === 'parameters' ? fmtParams(v) : sort === 'weights' ? fmtMb(v) : sort === 'wer' ? v + '%' : sort === 'rtfx' ? v + '×' : String(v);
 };
 const HINT = {
+  study: 'The study: topics with their findings, and the architectures, runtimes, metrics, quantization, pipeline stages, systems and hardware they are about. Click to open.',
   canary: 'Left: Canary-1B v2 as micro-root runs it. Across: time for a 2 s command on the Orange Pi 5B. Up: weights to load. Click a model to compare.',
 };
 function arrange() {
+  useSet();
   W = stage.clientWidth; H = stage.clientHeight;
   if (!nodes.length || !W || !H) return;
   const dpr = Math.min(2, devicePixelRatio || 1);
@@ -799,17 +1023,17 @@ function arrange() {
   }
   world = layouts[view]();
   const ranked = view === 'grid' || view === 'spectrum', top = Math.max(1e-9, ...nodes.map(n => n.metric[sort]).filter(v => v != null));
-  stage.className = view + (ranked || view === 'canary' ? ' showval' : '');
+  stage.className = view + (ranked || view === 'canary' || view === 'study' ? ' showval' : '');
   $('sortWrap').hidden = !ranked; $('axes').hidden = view !== 'map';
-  const roams = view === 'map' && (world.h > H + 1 || world.w > W + 1);
+  const roams = (view === 'map' || view === 'study') && (world.h > H + 1 || world.w > W + 1);
   $('hint').textContent = HINT[view] || `Point to preview, ${roams ? 'scroll or drag to move' : 'scroll to zoom in'}, click to open. Colour shows the parameter count.`;
   if (view === 'map') { $('down').value = axes[0].scheme_id; $('across').value = axes[1].scheme_id; }
-  const badges = view === 'canary' ? altBadges : kindBadges;
+  const badges = n => n.type !== 'model' ? n.badgeHtml : view === 'canary' ? altBadges(n) : kindBadges(n);
   if (shown !== view) { shown = view; for (const n of nodes) n.badgeEl.innerHTML = badges(n); }
   for (const n of nodes) {
     n.valEl.textContent = valText(n);
     const v = n.metric[sort];
-    n.el.style.setProperty('--v', sort === 'released' || view === 'canary' ? 1 : v == null ? 0 : ASC.has(sort) ? clamp(1 - v / top, .04, 1) : v / top);
+    n.el.style.setProperty('--v', sort === 'released' || view === 'canary' || view === 'study' ? 1 : v == null ? 0 : ASC.has(sort) ? clamp(1 - v / top, .04, 1) : v / top);
   }
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
   mark(); bound(); wake();
@@ -838,7 +1062,8 @@ const fitsIn = (n, f = fits) => !f || (n.smallestMb != null && n.smallestMb <= F
 function mark() {
   const near = focus && new Set(focus.links.map(l => l.to)), lead = focus || last || nodes[0];
   for (const n of nodes) {
-    n.off = (!!query && !n.search.includes(query)) || !fitsIn(n) || (!!language && !list(n.raw.languages).includes(language))
+    n.off = n.type !== 'model' ? !!query && !n.search.includes(query)
+      : (!!query && !n.search.includes(query)) || !fitsIn(n) || (!!language && !list(n.raw.languages).includes(language))
       || (likedOnly && !liked.has(n.id)) || (view === 'canary' && !n.alt);
     n.el.classList.toggle('focus', n === focus);
     n.el.classList.toggle('dim', !!focus && n !== focus && !near.has(n) && !n.off);
@@ -957,6 +1182,11 @@ function draw(G) {
     ctx.stroke();
   }
   if (view === 'canary' && decor.canary) { drawCanary(X, Y, text); ctx = under; }
+  if (view === 'study' && decor.bands) decor.bands.forEach((b, i) => {
+    if (i) { ctx.strokeStyle = lineC; ctx.beginPath(); ctx.moveTo(0, Y(b.y)); ctx.lineTo(W, Y(b.y)); ctx.stroke(); }
+    const s = `${b.label} (${b.count})`, w = ctx.measureText(s).width;
+    ctx.fillStyle = bgC; ctx.fillRect(8, Y(b.y) + 3, w + 10, 17); text(s, 13, Y(b.y) + 12);
+  });
   for (const n of nodes) for (const l of n.links) {
     if (n.order > l.to.order) continue;
     const m = l.to, on = focus && (n === focus || m === focus);
@@ -1140,7 +1370,7 @@ stage.addEventListener('click', e => {
   if (p?.moved || !nodes.length) return;
   calm();
   const go = e.target.closest('[data-go]'), act = e.target.closest('[data-act]')?.dataset.act, n = cardAt(e);
-  if (go) { const to = byId.get(go.dataset.go); isOpen() ? open(to) : setFocus(to, true); to.title.focus({ preventScroll: true }); return; }
+  if (go) { const to = byId.get(go.dataset.go); if (!to) return; if (isOpen() || (to.type !== 'model') !== (view === 'study')) goTo(to); else { setFocus(to, true); to.title.focus({ preventScroll: true }); } return; }
   if (act === 'close') return close();
   if (act === 'mini') return minimize(!document.body.classList.contains('mini'));
   if (act === 'share' && n) return copyLink(n);
@@ -1164,7 +1394,7 @@ stage.addEventListener('wheel', e => {
     const max = body.scrollHeight - body.clientHeight;
     if (!(dy > 0 && body.scrollTop >= max - 1 && fresh)) { body.scrollTop += dy; return; }
   }
-  if (view === 'map' && !isOpen() && !e.ctrlKey && (world.h > H + 1 || world.w > W + 1)) { // larger than the window: scroll it
+  if ((view === 'map' || view === 'study') && !isOpen() && !e.ctrlKey && (world.h > H + 1 || world.w > W + 1)) { // larger than the window: scroll it
     const dx = e.deltaX * (dy / e.deltaY || 1);
     if (e.shiftKey && !dx) cam.tx -= dy; else { cam.tx -= dx; cam.ty -= dy; }
     bound(); wake(); return;
@@ -1211,9 +1441,13 @@ addEventListener('keydown', e => {
 
 function setView(v) {
   if (!VIEWS.includes(v) || (v === 'map' && schemes.length < 2)) return;
-  if (v === 'orbit' && v !== view && (focus || last)) centre = focus || last;
+  const f = focus || last;
+  if (v === 'orbit' && v !== view && f?.type === 'model') centre = f;
+  if (v !== 'study') modelView = v;
+  const keep = immersed && isOpen() && (immersed.type !== 'model') === (v === 'study');
   view = v;
-  if (immersed && isOpen()) { arrange(); centreOn(immersed); } else { cam.tz = 1; arrange(); }
+  if (keep) { arrange(); centreOn(immersed); } else { cam.tz = 1; arrange(); }
+  if ($('q').value) search($('q').value); // the count is of the cards this view shows
   sync();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => setView(b.dataset.view));
@@ -1227,7 +1461,7 @@ function search(s) {
   query = s.trim().toLowerCase().replace(/[–—]/g, '-'); // a typed hyphen also finds a dash
   mark(); wake(); sync();
   const hits = nodes.filter(n => !n.off).length;
-  $('count').textContent = query || fits || language || likedOnly ? (hits ? plural(hits, 'match', 'matches') : likedOnly && !liked.size ? 'No liked models yet' : 'No matches') : '';
+  $('count').textContent = query || (view !== 'study' && (fits || language || likedOnly)) ? (hits ? plural(hits, 'match', 'matches') : likedOnly && !liked.size ? 'No liked models yet' : 'No matches') : '';
 }
 $('q').addEventListener('input', e => search(e.target.value));
 $('fits').onchange = e => { fits = e.target.value; search($('q').value); };
@@ -1261,7 +1495,7 @@ const address = () => {
 function shareLink(n) {
   const p = new URLSearchParams({ open: n.id });
   if (FAMILY != null) p.set('family', FAMILY);
-  if (view === 'canary') p.set('view', 'canary');
+  if (view === 'canary' || n.type !== 'model') p.set('view', n.type !== 'model' ? 'study' : 'canary');
   return location.href.split(/[?#]/)[0] + '?' + p;
 }
 async function copyLink(n) {
@@ -1294,11 +1528,14 @@ function fromAddress() {
   const p = new URLSearchParams(location.search);
   view = VIEWS.includes(p.get('view')) ? p.get('view') : 'timeline';
   if (view === 'map' && schemes.length < 2) view = 'timeline';
+  const wanted = byId.get(p.get('open'));   // the record to open decides between the Study view and the model views
+  if (wanted && (wanted.type !== 'model') !== (view === 'study')) view = wanted.type !== 'model' ? 'study' : 'timeline';
+  if (view !== 'study') modelView = view;
   axes = ['down', 'across'].map((k, i) => schemes.find(s => s.scheme_id === p.get(k)) || (i ? schemes.at(-1) : schemes[0]));
   if (axes[0] === axes[1]) axes = [schemes[0], schemes.at(-1)];
   sort = [...$('sort').options].some(o => o.value === p.get('sort')) ? p.get('sort') : 'released';
   $('sort').value = sort;
-  centre = byId.get(p.get('centre')) || centre;
+  const c = byId.get(p.get('centre')); if (c?.type === 'model') centre = c;
   fits = FITS[p.get('fits')] ? p.get('fits') : ''; $('fits').value = fits;
   language = [...$('lang').options].some(o => o.value && o.value === p.get('lang')) ? p.get('lang') : ''; $('lang').value = language;
   showLikedOnly(p.get('liked') === '1');
@@ -1315,7 +1552,8 @@ addEventListener('popstate', () => nodes.length && fromAddress());
 // A page that shows this one in a frame, as the phone page of a micro-root screen may, talks to it with postMessage:
 // { speech: 'ready' } from here once the models are drawn, { speech: 'show', shows } from there, and
 // { speech: 'shows', shows, told } from here with what this page shows now, `told` when it was the answer to a `show`.
-// `shows` has any of view, down, across, liked (model ids), liked_only and open ({ id } or null). The first `show`
+// `shows` has any of view, down, across, liked (model ids), liked_only and open ({ id } or null; a model id, or a record of
+// the study as type:id, e.g. topic:speech, which opens in the Study view). The first `show`
 // begins the pairing: until then this page tells nothing, and from then on the likes are the other screen's and are
 // not kept in this browser.
 let pair = null, told = false, telling = 0;
@@ -1326,8 +1564,8 @@ function tell() { if (pair && !told && !telling) telling = setTimeout(answer, 0,
 function show(s) {
   if (Array.isArray(s.liked)) {
     const was = liked;
-    liked = new Set(s.liked.filter(id => byId.has(id)));
-    for (const n of nodes) if (was.has(n.id) !== liked.has(n.id)) showLike(n);
+    liked = new Set(s.liked.filter(id => byId.get(id)?.type === 'model'));
+    for (const n of models) if (was.has(n.id) !== liked.has(n.id)) showLike(n);
     countLiked();
   }
   if (typeof s.liked_only === 'boolean') showLikedOnly(s.liked_only);
@@ -1338,7 +1576,7 @@ function show(s) {
   if (VIEWS.includes(s.view) && s.view !== view) setView(s.view); else if (turned) arrange();
   if (s.open === null && isOpen()) close();
   const n = s.open && byId.get(s.open.id);
-  if (n) { fillBody(n); if (!isOpen() || immersed !== n) open(n); }
+  if (n && (!isOpen() || immersed !== n)) goTo(n);
   return true;
 }
 if (parent !== self) addEventListener('message', e => {
@@ -1363,8 +1601,41 @@ const brief = n => ({ model_id: n.id, name: n.name, maker: n.group, family: n.fa
   english_wer: n.wer, rtfx: n.rtfx, micro_root: n.alt ? n.alt.status : null, liked: liked.has(n.id), shown: !n.off, url: pageUrl(n) });
 function modelOf(id) {
   const n = byId.get(String(id ?? ''));
-  if (!n) throw new Error(`No model "${id}". Call find_models for model ids.`);
+  if (!n || n.type !== 'model') throw new Error(`No model "${id}". Call find_models for model ids.`);
   return n;
+}
+const RECORD_TYPES = Object.keys(TYPES).filter(k => k !== 'topic');
+function studyOf(type, id) {
+  if (!TYPES[type]) throw new Error(`Unknown record type "${type}". Use one of: ${Object.keys(TYPES).join(', ')}.`);
+  const n = recordOf(type, id);
+  if (!n) throw new Error(`No ${type} "${id}". Call get_page_state for the study's records.`);
+  return n;
+}
+const findingText = x => ({ topic_id: x.topic.topic_id, topic: x.topic.title, position: x.pos, aspect: x.f.aspect, evidence: x.f.evidence, evidence_text: FEV[x.f.evidence] || x.f.evidence,
+  statement: x.f.statement, note: x.f.note || null, sources: list(x.f.sources).map(srcOf).filter(Boolean),
+  about: Object.fromEntries(TAGS.map(([k]) => [k, list(x.f[k])]).filter(([, v]) => v.length)) });
+function topicText(n) {
+  const r = n.raw;
+  return { topic_id: n.rid, area: r.area, title: r.title, summary: r.summary, parent_topic_id: r.parent_topic_id || null, last_verified: r.verified || null,
+    subtopics: study.filter(m => m.type === 'topic' && m.raw.parent_topic_id === n.rid).map(m => m.rid),
+    findings: findingsOf(n).slice().sort((a, b) => a.pos - b.pos).map(findingText), sources: list(r.sources).map(srcOf).filter(Boolean), url: shareLink(n) };
+}
+function recordText(n) {
+  if (n.type === 'topic') return topicText(n);
+  const { findings: _, ...fields } = n.raw, d = derived(n);
+  return { type: n.type, id: n.rid, name: n.name, fields, models: d.models.map(m => m.id),
+    results: d.rows.map(([m, x]) => ({ model_id: m.id, benchmark: x.benchmark_id || null, hardware: x.hardware_id || null, metric: x.metric?.name, value: x.metric?.value, setup: x.metric?.setup || null, evidence: x.evidence })),
+    findings: findingsOf(n).map(findingText), url: shareLink(n) };
+}
+function findFindings(a = {}) {
+  const q = String(a.text || '').trim().toLowerCase();
+  if (a.evidence && !FEV[a.evidence]) throw new Error(`Unknown evidence "${a.evidence}". Use one of: ${Object.keys(FEV).join(', ')}.`);
+  const has = (x, k, id) => !id || list(x.f[k]).includes(id);
+  const hits = findings.filter(x => (!q || `${x.f.statement} ${x.f.note || ''} ${x.topic.title}`.toLowerCase().includes(q)) && (!a.topic || x.topic.topic_id === a.topic)
+    && (!a.evidence || x.f.evidence === a.evidence) && has(x, 'models', a.model_id) && has(x, 'architectures', a.architecture_id) && has(x, 'runtimes', a.runtime_id)
+    && has(x, 'stages', a.stage_id) && has(x, 'metrics', a.metric_id));
+  const limit = clamp(Math.floor(a.limit ?? 30), 1, Math.max(1, findings.length));
+  return { count: hits.length, findings: hits.slice(0, limit).map(findingText) };
 }
 function pageState() {
   const on = nodes.filter(n => !n.off);
@@ -1375,7 +1646,10 @@ function pageState() {
     search: query, fits: fits || null, fits_options: Object.fromEntries(Object.entries(FITS).map(([k, [name, mb]]) => [k, `${name}: smallest weights up to ${mb} MB`])),
     language: language || null, languages: Object.fromEntries([...$('lang').options].filter(o => o.value).map(o => [o.value, o.text])),
     kinds: KIND, liked_only: likedOnly, liked: [...liked],
-    open_model: isOpen() ? immersed.id : null, focused_model: focus?.id || null, zoom: Math.round(cam.tz * 100) / 100,
+    open_model: isOpen() && immersed.type === 'model' ? immersed.id : null, focused_model: focus?.type === 'model' ? focus.id : null, zoom: Math.round(cam.tz * 100) / 100,
+    open_record: isOpen() && immersed.type !== 'model' ? { type: immersed.type, id: immersed.rid } : null,
+    study: { topics: study.filter(n => n.type === 'topic').map(n => ({ topic_id: n.rid, area: n.raw.area, title: n.name, findings: findingsOf(n).length })),
+      records: Object.fromEntries(RECORD_TYPES.map(k => [k, study.filter(n => n.type === k).map(n => n.rid)])), findings: findings.length, evidence: FEV },
     only_family: FAMILY, // set by the page's link; no tool changes it
     shown_count: on.length, total_count: nodes.length, shown: on.slice(0, 40).map(n => n.id),
     url: location.href,
@@ -1384,12 +1658,12 @@ function pageState() {
 function findModels(a = {}) {
   const q = String(a.text || '').trim().toLowerCase().replace(/[–—]/g, '-');
   if (a.fits && !FITS[a.fits]) throw new Error(`Unknown fits "${a.fits}". Use one of: ${Object.keys(FITS).join(', ')}.`);
-  let hits = nodes.filter(n => (!q || n.search.includes(q)) && (!a.kind || n.kinds.includes(a.kind)) && (!a.language || list(n.raw.languages).includes(a.language))
+  let hits = models.filter(n => (!q || n.search.includes(q)) && (!a.kind || n.kinds.includes(a.kind)) && (!a.language || list(n.raw.languages).includes(a.language))
     && fitsIn(n, a.fits || '') && (a.max_parameters_m == null || (n.params != null && n.params <= a.max_parameters_m))
     && (!a.streaming || n.raw.build?.streaming === a.streaming) && (a.license_commercial == null || n.licence.commercial === !!a.license_commercial)
     && (!a.liked_only || liked.has(n.id)));
   if (a.sort && SORTS[a.sort]) { const s = sort; sort = a.sort; hits = sorted().filter(n => hits.includes(n)); sort = s; }
-  const limit = clamp(Math.floor(a.limit ?? 20), 1, Math.max(1, nodes.length));
+  const limit = clamp(Math.floor(a.limit ?? 20), 1, Math.max(1, models.length));
   return { count: hits.length, models: hits.slice(0, limit).map(brief) };
 }
 const srcOf = id => D.source[id] && { source_id: id, title: D.source[id].title, url: D.source[id].link?.url || null, kind: D.source[id].kind, verified: D.source[id].verified !== false };
@@ -1400,7 +1674,7 @@ function modelText(n) {
   const r = n.raw, ab = r.about || {}, a = n.arch;
   return {
     ...brief(n), summary: n.summary, provenance: ab.provenance || null, card: ab.card || null, paper: ab.paper || null, last_verified: ab.verified || null,
-    architecture: { architecture_id: a.architecture_id, name: a.name, group: a.group || null, streaming: a.streaming || null, summary: a.summary || null, page: a.page ? BLOB + a.page : null },
+    architecture: { architecture_id: a.architecture_id, name: a.name, group: a.group || null, streaming: a.streaming || null, summary: a.summary || null, topic_id: a.topic_id || null },
     build: r.build || {}, inputs: list(r.inputs), outputs: list(r.outputs), capabilities: list(r.capabilities),
     language_names: list(r.languages).map(l => D.language[l]?.name || l), license: { license_id: n.licence.license_id, name: n.licence.name, commercial: n.licence.commercial ?? null, url: n.licence.url || null, note: n.licence.note || null },
     limitations: list(r.limitations), recommendations: list(r.recommendations),
@@ -1413,6 +1687,7 @@ function modelText(n) {
     shares_runtimes: n.kin.map(k => ({ model_id: k.to.id, name: k.to.name, via: k.via })),
     sources: list(r.sources).map(srcOf).filter(Boolean),
     contributions: list(r.contributions).map(c => ({ contributor: c.contributor || 'anonymous', date: c.date, change: c.change, note: c.note || null })),
+    findings: findingsOf(n).map(findingText),
     note: 'Each result says whose figure it is: published by the makers or a leaderboard, measured independently, measured on micro-root\'s boards, or estimated in this collection. Rankings change with hardware, quantization, language, audio and runtime.',
   };
 }
@@ -1440,7 +1715,24 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { model_id: modelArg }, required: ['model_id'] },
     annotations: { readOnlyHint: true, untrustedContentHint: true },
     run: a => { const n = modelOf(a.model_id), b = baseline(); return { model: brief(n), alternative: altText(n.alt) || null, considered: !!n.alt, baseline: b ? { model: brief(b), alternative: altText(b.alt) } : null }; } },
-  { name: 'set_view', description: 'Switch the view, as the tabs do: timeline (lanes by kind, by release date, coloured by parameter count), orbit (models around a centre), grid, spectrum (a sorted list), map (two facets crossed) or canary (the adjacent possible: the models micro-root could use in place of Canary-1B v2). Sort applies to grid and spectrum; down and across to map; centre to orbit.',
+  { name: 'get_topic', description: 'A topic of the study with its findings in order: each finding\'s statement, aspect, kind of evidence (verified, makers\' claim, independent, measured on micro-root, estimate, recommendation, open question), note, sources and the records it is about. Does not change the page.',
+    inputSchema: { type: 'object', properties: { topic_id: { type: 'string', description: 'A topic_id from get_page_state "study.topics", e.g. "speech-realtime-pipeline".' } }, required: ['topic_id'] },
+    annotations: { readOnlyHint: true, untrustedContentHint: true }, run: a => topicText(studyOf('topic', a.topic_id)) },
+  { name: 'find_findings', description: 'Look up findings of the study without changing the page. All criteria are optional and combine.',
+    inputSchema: { type: 'object', properties: {
+      text: { type: 'string', description: 'Words to find in the statement, its note or its topic\'s title.' },
+      topic: { type: 'string', description: 'Only findings of this topic_id.' },
+      evidence: { type: 'string', enum: Object.keys(FEV) },
+      model_id: { type: 'string' }, architecture_id: { type: 'string' }, runtime_id: { type: 'string' }, stage_id: { type: 'string' }, metric_id: { type: 'string' },
+      limit: { type: 'integer', minimum: 1, description: 'Most findings to return (default 30).' } } },
+    annotations: { readOnlyHint: true, untrustedContentHint: true }, run: findFindings },
+  { name: 'get_record', description: 'A record of the study (architecture, runtime, metric, quantization, stage, system, hardware, benchmark or topic) with its fields, the models it concerns and every finding tagged with it. Does not change the page.',
+    inputSchema: { type: 'object', properties: { type: { type: 'string', enum: Object.keys(TYPES) }, id: { type: 'string' } }, required: ['type', 'id'] },
+    annotations: { readOnlyHint: true, untrustedContentHint: true }, run: a => recordText(studyOf(a.type, a.id)) },
+  { name: 'open_record', description: 'Open a record of the study full screen in the Study view, as clicking its card or a reference to it does.',
+    inputSchema: { type: 'object', properties: { type: { type: 'string', enum: Object.keys(TYPES) }, id: { type: 'string' } }, required: ['type', 'id'] },
+    run: a => after(() => goTo(studyOf(a.type, a.id))) },
+  { name: 'set_view', description: 'Switch the view, as the tabs do: timeline (lanes by kind, by release date, coloured by parameter count), orbit (models around a centre), grid, spectrum (a sorted list), map (two facets crossed), canary (the adjacent possible: the models micro-root could use in place of Canary-1B v2) or study (the topics, findings and records of the study). Sort applies to grid and spectrum; down and across to map; centre to orbit.',
     inputSchema: { type: 'object', properties: { view: { type: 'string', enum: VIEWS }, sort: { type: 'string', enum: Object.keys(SORTS) },
       down: { type: 'string', description: 'Map facet down the side, from get_page_state "map_facets", e.g. "kind".' }, across: { type: 'string', description: 'Map facet across the top, e.g. "size".' },
       centre: { ...modelArg, description: 'Orbit around this model_id.' } }, required: ['view'] },
@@ -1459,7 +1751,7 @@ const TOOLS = [
       if (middle) centre = middle;
       arrange();
     }) },
-  { name: 'search', description: 'Type into the search box: models that do not match fade out. An empty text clears it.',
+  { name: 'search', description: 'Type into the search box: models that do not match fade out; in the Study view, topics (titles and findings) and records that do not match. An empty text clears it.',
     inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
     run: a => after(() => { $('q').value = String(a.text ?? ''); search($('q').value); }) },
   { name: 'set_fits_filter', description: 'Choose in the Fits menu: models whose smallest published weights are larger fade out. Omit fits, or pass an empty string, for Anywhere.',
@@ -1476,15 +1768,15 @@ const TOOLS = [
     run: a => { const n = modelOf(a.model_id); if (liked.has(n.id) !== !!a.liked) like(n); return { model_id: n.id, liked: liked.has(n.id), liked_count: liked.size }; } },
   { name: 'open_model', description: 'Open a model\'s profile full screen for the person to read, optionally with the header compact.',
     inputSchema: { type: 'object', properties: { model_id: modelArg, compact: { type: 'boolean', description: 'Minimize the header to leave more room for the profile.' } }, required: ['model_id'] },
-    run: a => after(() => { const n = modelOf(a.model_id); fillBody(n); open(n); if (a.compact != null) minimize(!!a.compact); }) },
+    run: a => after(() => { const n = modelOf(a.model_id); goTo(n); if (a.compact != null) minimize(!!a.compact); }) },
   { name: 'close_model', description: 'Close the open profile and zoom back out, as Zoom out does.',
     inputSchema: { type: 'object', properties: {} }, run: () => after(() => { if (isOpen()) close(); }) },
   { name: 'focus_model', description: 'Point at a model in the current view: it is highlighted with its links, and the view moves to it when zoomed in.',
     inputSchema: { type: 'object', properties: { model_id: modelArg }, required: ['model_id'] },
-    run: a => after(() => { const n = modelOf(a.model_id); setFocus(n, true); if (cam.tz > 1.02) centreOn(n); wake(); }) },
+    run: a => after(() => { const n = modelOf(a.model_id); if (view === 'study') setView(modelView); setFocus(n, true); if (cam.tz > 1.02) centreOn(n); wake(); }) },
   { name: 'get_share_link', description: 'The link to a model\'s profile, as Share or Copy link gives it, for the person to send to someone. Does not copy or change anything.',
     inputSchema: { type: 'object', properties: { model_id: { ...modelArg, description: 'The model (default: the open one).' } } },
-    annotations: { readOnlyHint: true }, run: a => { const n = a.model_id ? modelOf(a.model_id) : isOpen() ? immersed : null; if (!n) throw new Error('No model is open. Pass a model_id.'); return { model_id: n.id, url: shareLink(n) }; } },
+    annotations: { readOnlyHint: true }, run: a => { const n = a.model_id ? modelOf(a.model_id) : isOpen() && immersed.type === 'model' ? immersed : null; if (!n) throw new Error('No model is open. Pass a model_id.'); return { model_id: n.id, url: shareLink(n) }; } },
   { name: 'set_zoom', description: 'Zoom the view, as the slider does: 1 shows everything, 4 is closest.',
     inputSchema: { type: 'object', properties: { zoom: { type: 'number', minimum: 1, maximum: ZMAX } }, required: ['zoom'] },
     run: a => after(() => zoomTo(Number(a.zoom))) },
@@ -1524,7 +1816,7 @@ function onlyFamily(d) {
 /* ================= Start ================= */
 (async () => {
   try {
-    if (typeof getConsolidatedData !== 'function') throw new Error('data/consolidated_data.js did not load');
+    if (typeof getConsolidatedData !== 'function') throw new Error('data/consolidated_data.js did not load: run the consolidator (AGENTS.md) in a checkout');
     const data = (await getConsolidatedData()).data;
     if (!onlyFamily(data)) return;
     build(data);
@@ -1532,6 +1824,7 @@ function onlyFamily(d) {
     hiddenLikes = [...liked].filter(id => !byId.has(id)); // liked in this browser but not shown under this link: kept
     liked = new Set([...liked].filter(id => byId.has(id)));
     nodes.forEach(makeCard);
+    study.forEach(makeStudyCard);
     countLiked();
     let mini = false; try { mini = !!localStorage.getItem('mini'); } catch { /* storage blocked */ }
     minimize(mini);

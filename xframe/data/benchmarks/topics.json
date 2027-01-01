@@ -1,0 +1,1300 @@
+{
+  "topic": [
+    {
+      "topic_id": "benchmarks",
+      "area": "benchmarks",
+      "title": "Benchmarks",
+      "summary": "The evaluation method and the recorded results for the models in the collection, the four kinds of evidence that are kept apart, and why a single ranking of the models does not hold across setups.",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "overview",
+          "statement": "The benchmarks area holds a reproducible method for comparing ASR models on identical audio and hardware and for recording the results in the data, written by hand, and two result views generated from the model data: figures published by the models' makers, leaderboards and third parties, and figures measured on micro-root's own boards together with this collection's estimates.",
+          "evidence": "recommendation",
+          "note": "Describes how this collection organizes its benchmark material."
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "method",
+          "statement": "Every result in the data carries an evidence value, and results of different kinds are never mixed in one ranking: published (the makers' own figure, or a leaderboard's), independent (measured by a third party, such as a runtime's porter or another lab), micro_root (measured on micro-root's hardware) and estimate (worked out in this collection, to be replaced by a measurement).",
+          "evidence": "recommendation"
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "method",
+          "statement": "A quantized or converted model file is not the checkpoint the model card describes, so each result in the data also records its precision and runtime.",
+          "evidence": "recommendation"
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "accuracy",
+          "statement": "For Canary-1B-v2 on LibriSpeech test-clean, transcribe.cpp measured 1.92% WER at F32 and 1.91% at Q8_0 with greedy decoding, against the model card's self-reported 2.18%, and puts the gap down to scoring differences.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-docs-canary"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "fp32",
+            "q8_0"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "comparison",
+          "statement": "A benchmark figure holds for one test set version, one text normalizer, one precision, one runtime and one piece of hardware; change any of them and the order of models can change.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the examples from the sources that follow."
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "comparison",
+          "statement": "On 20 May 2026 the Open ASR Leaderboard dropped TED-LIUM and LibriSpeech from its default English average and added cleaned and new sets.",
+          "evidence": "verified",
+          "sources": [
+            "hf-open-asr-leaderboard-versions"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard",
+            "tedlium",
+            "librispeech-test-clean",
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "comparison",
+          "statement": "The Open ASR Leaderboard English averages that model cards quote (Canary-1B-v2 7.15, Parakeet TDT 0.6B v3 6.34, Parakeet TDT 0.6B v2 6.05, Whisper large-v3-turbo 7.83, Qwen3-ASR-0.6B 6.42, Qwen3-ASR-1.7B 5.76) come from the older eight-set average or from Hub eval metadata, and should not be compared with current leaderboard averages.",
+          "evidence": "verified",
+          "sources": [
+            "hf-open-asr-leaderboard-versions"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "parakeet-tdt-0.6b-v2",
+            "whisper-large-v3-turbo",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "hardware",
+          "statement": "The Open ASR Leaderboard paper measured on an A100 80GB at batch 64; the December 2026 leaderboard code runs on one H200, with different datasets in the English set.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2510-06961",
+            "github-huggingface-open-asr-leaderboard",
+            "open-asr-leaderboard-submit-utils"
+          ],
+          "metrics": [
+            "rtfx"
+          ],
+          "hardware": [
+            "nvidia-a100"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "comparison",
+          "statement": "Published RTFx ranges from 3,380 for Parakeet TDT 0.6B v2 (batch 128, A100-class GPU) to 166 for Qwen3-ASR-0.6B, measured in different setups, and says little about single-stream use on a CPU.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0.6b-v2",
+            "hf-qwen-qwen3-asr-0.6b"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2",
+            "qwen3-asr-0.6b"
+          ],
+          "metrics": [
+            "rtfx"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "runtime",
+          "statement": "On one laptop CPU with transcribe.cpp and Q8_0, an 11.0 s clip took 696 ms on Parakeet TDT 0.6B v2 and 9.85 s on Whisper large-v3-turbo. That order reflects transcribe.cpp's CPU kernels as much as the two models.",
+          "evidence": "independent",
+          "note": "The second sentence is this collection's reading.",
+          "sources": [
+            "transcribe-cpp-parakeet-tdt-0.6b-v2",
+            "transcribe-cpp-whisper-large-v3-turbo"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2",
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "amd-ryzen-7-pro-4750u-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "quantization",
+          "statement": "In transcribe.cpp's GGUF files, Q4_K_M costs at most about 0.2 WER points on LibriSpeech test-clean for most core ASR models, but Qwen3-ASR-1.7B goes from 1.62% to 1.81%.",
+          "evidence": "independent",
+          "sources": [
+            "github-transcribe-cpp",
+            "transcribe-cpp-qwen3-asr-1.7b"
+          ],
+          "models": [
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "quantizations": [
+            "q4_k_m",
+            "q8_0"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "streaming",
+          "statement": "Shortening Nemotron Speech Streaming EN 0.6B's chunk from 1.12 s to 0.08 s raises its average WER from 6.93% to 8.43%, but its WER on AMI meeting audio from 11.73% to 18.29%.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-nemotron-speech-streaming-en-0.6b"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "ami"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "noise",
+          "statement": "Whisper overtook LibriSpeech-trained models only below about 10 dB SNR of pub noise.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2212-04356"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "streaming",
+          "statement": "Qwen3-ASR-0.6B's WER on LibriSpeech test-other goes from 4.55% offline to 6.27% streaming.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "languages",
+          "statement": "The Open ASR Leaderboard multilingual track scores each model only on the languages it supports: Parakeet TDT 0.6B v3 on 6 and Qwen3-ASR-1.7B on 8.",
+          "evidence": "verified",
+          "sources": [
+            "github-huggingface-open-asr-leaderboard"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "qwen3-asr-1.7b"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard-multilingual"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "method",
+          "statement": "The Open ASR Leaderboard text normalizer comes from Whisper's normalizer, which Whisper's authors warn may be tuned to Whisper's output style.",
+          "evidence": "verified",
+          "sources": [
+            "open-asr-leaderboard-normalizer",
+            "arxiv-2212-04356"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "hardware",
+          "statement": "Rockchip's NPU figures in rknn_model_zoo assume maximum NPU frequency and exclude pre- and post-processing.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-airockchip-rknn-model-zoo"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "open_question",
+          "statement": "The current Open ASR Leaderboard rows could not be read: the results CSV would not load and the leaderboard Space renders no table for the fetcher.",
+          "evidence": "open_question",
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "open_question",
+          "statement": "Which datasets make up the current Open ASR Leaderboard English average is not known here; the leaderboard Space computes it from a version-specific list that was not read.",
+          "evidence": "open_question",
+          "sources": [
+            "hf-space-open-asr-leaderboard-app"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        }
+      ]
+    },
+    {
+      "topic_id": "benchmarks-methodology",
+      "area": "benchmarks",
+      "title": "Benchmarking methodology for speech recognition",
+      "summary": "A reproducible method for comparing ASR models on identical audio inputs and identical hardware, covering accuracy, speed, streaming latency and stability, memory, noise and vocabulary, and how to record the results in the data.",
+      "parent_topic_id": "benchmarks",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "method",
+          "statement": "The published reference method for WER and CER is the Open ASR Leaderboard's normalizer and scoring.",
+          "evidence": "verified",
+          "sources": [
+            "open-asr-leaderboard-normalizer"
+          ],
+          "metrics": [
+            "wer",
+            "cer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "method",
+          "statement": "RTFx has a published definition in the Open ASR Leaderboard, and Rockchip's rknn_model_zoo reports RTF.",
+          "evidence": "verified",
+          "sources": [
+            "open-asr-leaderboard-normalizer",
+            "github-airockchip-rknn-model-zoo"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "metrics": [
+            "rtfx",
+            "rtf"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "method",
+          "statement": "The published reference method for noise robustness is Whisper's SNR protocol, with added white and pub noise.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2212-04356"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "method",
+          "statement": "The published reference methods for names and key words are the Individual Word Error Rate on Earnings-22 and the entity sets on the Open ASR Leaderboard.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2203-15591",
+            "github-huggingface-open-asr-leaderboard"
+          ],
+          "metrics": [
+            "keyword_error_rate"
+          ],
+          "benchmarks": [
+            "earnings22",
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "method",
+          "statement": "Peak RAM is measured with the documented getrusage system call, as the maximum resident set size.",
+          "evidence": "verified",
+          "sources": [
+            "man7-getrusage"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "method",
+          "statement": "No published reference method was found for first-partial latency, final latency, CPU and GPU utilization, or keyword error rate on an application's own list, and no published sampling method for peak VRAM; the definitions used for them here are this collection's.",
+          "evidence": "estimate",
+          "note": "Reflects the sources read for the methodology page.",
+          "metrics": [
+            "first_partial_ms",
+            "final_ms",
+            "cpu_utilization",
+            "keyword_error_rate",
+            "vram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "method",
+          "statement": "For interim transcript stability only the approach of Shangguan et al. was read, not their exact formula.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2006-01416"
+          ],
+          "metrics": [
+            "revision_rate"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "method",
+          "statement": "A reproducible ASR comparison pins dataset revisions (the Open ASR Leaderboard uses commit SHAs), the container image for each model family and the runtime version, and stores the raw hypotheses so that scores can be recomputed when the normalizer changes.",
+          "evidence": "verified",
+          "sources": [
+            "open-asr-leaderboard-submit-utils",
+            "github-huggingface-open-asr-leaderboard"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "method",
+          "statement": "Use the same pre- and post-processing for every dataset, as the ESB benchmark does.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2210-13352"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "method",
+          "statement": "Resample all benchmark audio once to 16 kHz mono PCM, which the reference models read: Silero VAD takes 8 or 16 kHz, Smart Turn takes 16 kHz mono, and transcribe.cpp's Canary takes 16 kHz mono.",
+          "evidence": "verified",
+          "sources": [
+            "github-snakers4-silero-vad",
+            "github-pipecat-ai-smart-turn",
+            "transcribe-cpp-docs-canary"
+          ],
+          "models": [
+            "silero-vad-v6",
+            "smart-turn-v3-2",
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "stages": [
+            "capture",
+            "vad",
+            "turn_detection",
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "method",
+          "statement": "Record the benchmark setup: CPU model and thread count, GPU or NPU and driver, clock or frequency settings, precision and runtime version. Rockchip's figures, for example, assume maximum NPU frequency.",
+          "evidence": "recommendation",
+          "sources": [
+            "github-airockchip-rknn-model-zoo"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "hardware": [
+            "rk3588-npu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "method",
+          "statement": "Run warm-up steps before timing; the Open ASR Leaderboard forces 10 when torch.compile is used. Leave model load time out of RTFx and report it separately.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2510-06961",
+            "github-huggingface-open-asr-leaderboard"
+          ],
+          "metrics": [
+            "rtfx",
+            "load_s"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "method",
+          "statement": "For English, the Open ASR Leaderboard normalizer lower-cases; removes non-speech tags and symbols; removes filler words (uh, um, hmm ...); expands contractions; turns spelled-out numbers into digits; uses US spelling; collapses spaced acronyms (\"b b c\" becomes \"bbc\"); and maps name variants.",
+          "evidence": "verified",
+          "sources": [
+            "open-asr-leaderboard-normalizer"
+          ],
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "method",
+          "statement": "For other languages, the Open ASR Leaderboard normalizer lower-cases and strips punctuation, with diacritic removal optional.",
+          "evidence": "verified",
+          "sources": [
+            "open-asr-leaderboard-normalizer"
+          ],
+          "metrics": [
+            "wer",
+            "cer"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "risk",
+          "statement": "The Open ASR Leaderboard normalizer comes from Whisper's normalizer, which Whisper's authors warn may be tuned to Whisper's output style.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2212-04356",
+            "open-asr-leaderboard-normalizer"
+          ],
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "method",
+          "statement": "Score WER in percent per dataset and use CER for Chinese (zh) and Korean (ko), as the Open ASR Leaderboard does; an average is the unweighted mean of per-dataset WERs.",
+          "evidence": "verified",
+          "sources": [
+            "open-asr-leaderboard-normalizer",
+            "hf-space-open-asr-leaderboard-app"
+          ],
+          "metrics": [
+            "wer",
+            "cer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "languages",
+          "statement": "Report WER for each language separately, not only the average.",
+          "evidence": "recommendation",
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "languages",
+          "statement": "Multilingual test sets: FLEURS covers 102 languages of parallel read speech, MLS 8 languages of audiobooks, and Common Voice is crowdsourced, so a Common Voice result should give the release.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2205-12446",
+            "arxiv-2012-03411",
+            "arxiv-1912-06670"
+          ],
+          "benchmarks": [
+            "fleurs",
+            "mls",
+            "common-voice"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "languages",
+          "statement": "The Open ASR Leaderboard multilingual track covers only the languages each model supports (Parakeet TDT 0.6B v3 on 6, Qwen3-ASR-1.7B on 8), so compare two models only on the languages both cover.",
+          "evidence": "verified",
+          "sources": [
+            "github-huggingface-open-asr-leaderboard"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "qwen3-asr-1.7b"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard-multilingual"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "method",
+          "statement": "RTFx is total audio seconds divided by total transcription seconds, pooled over the splits.",
+          "evidence": "verified",
+          "sources": [
+            "open-asr-leaderboard-normalizer",
+            "hf-space-open-asr-leaderboard-app"
+          ],
+          "metrics": [
+            "rtfx"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "method",
+          "statement": "RTF is 1/RTFx, as Rockchip's rknn_model_zoo reports it.",
+          "evidence": "verified",
+          "sources": [
+            "github-airockchip-rknn-model-zoo"
+          ],
+          "runtimes": [
+            "rknn"
+          ],
+          "metrics": [
+            "rtf"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "method",
+          "statement": "Always give the batch size with an RTFx figure.",
+          "evidence": "recommendation",
+          "metrics": [
+            "rtfx"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "hardware",
+          "statement": "Open ASR Leaderboard RTFx is measured at large batches (64 in the paper) on data-center GPUs, so it says little about batch-1 latency on a laptop or board.",
+          "evidence": "verified",
+          "note": "Verified that batch size and GPU are part of the leaderboard setup; what that means for batch-1 latency is this collection's reading.",
+          "sources": [
+            "arxiv-2510-06961"
+          ],
+          "metrics": [
+            "rtfx"
+          ],
+          "hardware": [
+            "nvidia-a100"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "latency",
+          "statement": "First-partial latency is the time from the first audio sample sent to the first non-empty partial transcript, reported with the look-ahead or chunk setting, as the cache-aware streaming paper reports latency per look-ahead.",
+          "evidence": "recommendation",
+          "note": "This collection's definition; no source gives a reference method.",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "first_partial_ms"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "latency",
+          "statement": "Qwen3-ASR calls first-partial latency time to first token and reports 92 ms at best.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "metrics": [
+            "first_partial_ms"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "latency",
+          "statement": "Final latency is the time from the end of speech, taken from the reference timestamp or the VAD end point, to the final transcript of the utterance, and includes VAD and end-of-turn delays.",
+          "evidence": "recommendation",
+          "note": "This collection's definition; no source gives a reference method.",
+          "metrics": [
+            "final_ms"
+          ],
+          "stages": [
+            "vad",
+            "turn_detection",
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "latency",
+          "statement": "faster-whisper's default VAD setting drops only silences over 2 s.",
+          "evidence": "verified",
+          "sources": [
+            "github-systran-faster-whisper"
+          ],
+          "runtimes": [
+            "faster-whisper"
+          ],
+          "metrics": [
+            "final_ms"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "latency",
+          "statement": "Smart Turn runs about 65 ms after silence in its cloud test.",
+          "evidence": "verified",
+          "sources": [
+            "github-pipecat-ai-smart-turn"
+          ],
+          "models": [
+            "smart-turn-v3-2"
+          ],
+          "metrics": [
+            "final_ms"
+          ],
+          "stages": [
+            "turn_detection"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "latency",
+          "statement": "Whisper-Streaming's reported 3.3 s latency is a final latency of this kind.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2307-14743"
+          ],
+          "metrics": [
+            "final_ms"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "stability",
+          "statement": "Interim transcript stability is measured by logging every partial hypothesis with a timestamp and counting how many previously shown words change later, at word and segment level, following Shangguan et al., who show that quality gains can come at a cost in stability.",
+          "evidence": "verified",
+          "note": "Verified for the approach; the exact formula was not read.",
+          "sources": [
+            "arxiv-2006-01416"
+          ],
+          "metrics": [
+            "revision_rate"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "latency",
+          "statement": "Measure latency at batch 1 with real-time audio pacing (audio sent no faster than real time), and RTFx separately: the two answer different questions.",
+          "evidence": "estimate",
+          "note": "Hypothesis, drawn from the different setups in which RTFx and latency are reported.",
+          "metrics": [
+            "first_partial_ms",
+            "final_ms",
+            "rtfx"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 32
+          },
+          "aspect": "memory",
+          "statement": "Peak RAM is the maximum resident set size: getrusage gives ru_maxrss in KiB. For child processes getrusage reports the largest child, not the process tree, so measure the process that runs the model.",
+          "evidence": "verified",
+          "sources": [
+            "man7-getrusage"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 33
+          },
+          "aspect": "memory",
+          "statement": "Measure peak VRAM by sampling the device's memory use during the whole run, for example through NVML; faster-whisper reports this figure as \"VRAM Usage\".",
+          "evidence": "recommendation",
+          "note": "No source on the exact sampling method was read.",
+          "sources": [
+            "github-systran-faster-whisper"
+          ],
+          "runtimes": [
+            "faster-whisper"
+          ],
+          "metrics": [
+            "vram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 34
+          },
+          "aspect": "method",
+          "statement": "Measure CPU and GPU utilization by sampling at fixed intervals, for example 100 ms, giving both the mean and the peak, and record thread counts.",
+          "evidence": "recommendation",
+          "note": "The 100 ms interval is a suggestion, not from a source.",
+          "metrics": [
+            "cpu_utilization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 35
+          },
+          "aspect": "hardware",
+          "statement": "faster-whisper's CPU benchmark figures use 8 threads.",
+          "evidence": "verified",
+          "sources": [
+            "github-systran-faster-whisper"
+          ],
+          "runtimes": [
+            "faster-whisper"
+          ],
+          "metrics": [
+            "cpu_utilization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 36
+          },
+          "aspect": "noise",
+          "statement": "Whisper's noise protocol adds white noise and pub noise (from the Audio Degradation Toolbox) to LibriSpeech test-clean at SNRs from 40 dB down to -10 dB, computing SNR from each clip's signal power, and plots WER against SNR. Whisper overtook LibriSpeech-trained models below about 10 dB SNR of pub noise.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2212-04356"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 37
+          },
+          "aspect": "noise",
+          "statement": "MUSAN provides music, twelve-language speech, and technical and non-technical noises under a Creative Commons licence.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-1510-08484"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 38
+          },
+          "aspect": "noise",
+          "statement": "Mix MUSAN's noise categories into test audio at fixed SNRs, for example 20, 10, 5, 0 and -5 dB, with a fixed random seed.",
+          "evidence": "recommendation",
+          "note": "The SNR grid and seed are a suggestion, not from a source.",
+          "sources": [
+            "arxiv-1510-08484"
+          ],
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 39
+          },
+          "aspect": "noise",
+          "statement": "The Open ASR Leaderboard's English set now includes URGENT 2024 real noisy speech, in noisy and clean variants.",
+          "evidence": "verified",
+          "sources": [
+            "open-asr-leaderboard-submit-utils"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 40
+          },
+          "aspect": "accuracy",
+          "statement": "Earnings-22 holds 119 hours of accented earnings calls and proposes Individual Word Error Rate, to follow how particular key words are recognized.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2203-15591"
+          ],
+          "metrics": [
+            "keyword_error_rate"
+          ],
+          "benchmarks": [
+            "earnings22"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 41
+          },
+          "aspect": "accuracy",
+          "statement": "SPGISpeech references are fully formatted, with numbers and abbreviations, so SPGISpeech tests formatting once normalization is removed.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2104-02014"
+          ],
+          "metrics": [
+            "keyword_error_rate"
+          ],
+          "benchmarks": [
+            "spgispeech"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 42
+          },
+          "aspect": "accuracy",
+          "statement": "The Open ASR Leaderboard entity set Voice Arena Entity holds 931 recordings of 133 entity-dense sentences (names, addresses, brands, technical terms, dates, amounts, codes, emails, URLs) in 7 accents.",
+          "evidence": "verified",
+          "sources": [
+            "github-huggingface-open-asr-leaderboard"
+          ],
+          "metrics": [
+            "keyword_error_rate"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 43
+          },
+          "aspect": "accuracy",
+          "statement": "The Open ASR Leaderboard entity set VoiceCodeBench holds 300 workplace recordings, scored by exact entity match (CTEM) with a pinned LLM judge.",
+          "evidence": "verified",
+          "sources": [
+            "github-huggingface-open-asr-leaderboard"
+          ],
+          "metrics": [
+            "keyword_error_rate"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 44
+          },
+          "aspect": "accuracy",
+          "statement": "Report entity and formatting results apart from WER: the normalizer turns number words into digits, which can hide formatting errors.",
+          "evidence": "recommendation",
+          "metrics": [
+            "keyword_error_rate",
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 45
+          },
+          "aspect": "accuracy",
+          "statement": "Also measure keyword error rate on a list of the names and terms the application needs.",
+          "evidence": "recommendation",
+          "note": "A suggestion; no standard reference was read.",
+          "metrics": [
+            "keyword_error_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 46
+          },
+          "aspect": "method",
+          "statement": "Step 1 of the ASR benchmarking procedure. Prepare the audio: download the chosen test sets at pinned revisions, convert every file once to 16 kHz mono 16-bit PCM WAV and keep the converted files, so every model reads the same files; for noise tests, mix noise into copies at the chosen SNRs with a fixed seed and keep those files too.",
+          "evidence": "recommendation",
+          "metrics": [
+            "wer",
+            "cer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 47
+          },
+          "aspect": "method",
+          "statement": "Step 2 of the ASR benchmarking procedure. Prepare references: keep the raw reference text and, separately, the normalized reference produced by the Open ASR normalizer; for the entity and formatting checks, keep the unnormalized reference as well.",
+          "evidence": "recommendation",
+          "metrics": [
+            "wer",
+            "cer",
+            "keyword_error_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 48
+          },
+          "aspect": "method",
+          "statement": "Step 3 of the ASR benchmarking procedure. Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+          "evidence": "recommendation"
+        },
+        {
+          "finding_key": {
+            "position": 49
+          },
+          "aspect": "method",
+          "statement": "Step 4 of the ASR benchmarking procedure. Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+          "evidence": "recommendation",
+          "metrics": [
+            "load_s"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 50
+          },
+          "aspect": "method",
+          "statement": "Step 5 of the ASR benchmarking procedure. Offline pass, for accuracy and RTFx: transcribe every file at a stated batch size, record total audio seconds and total transcription seconds, and save each raw hypothesis with its file id.",
+          "evidence": "recommendation",
+          "metrics": [
+            "wer",
+            "cer",
+            "rtfx"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 51
+          },
+          "aspect": "method",
+          "statement": "Step 6 of the ASR benchmarking procedure. Streaming pass, for latency and stability: for models that stream, play each file into the model in real time, in chunks of the stated size, at batch 1; log every partial hypothesis with a wall-clock timestamp; record the time of the first non-empty partial and of the final transcript, and the reference (or VAD) end-of-speech time.",
+          "evidence": "recommendation",
+          "metrics": [
+            "first_partial_ms",
+            "final_ms",
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 52
+          },
+          "aspect": "method",
+          "statement": "Step 7 of the ASR benchmarking procedure. Sample resources: during both passes sample RSS, device memory and CPU/GPU utilization at a fixed interval, and keep ru_maxrss of the model process.",
+          "evidence": "recommendation",
+          "metrics": [
+            "peak_ram_mb",
+            "vram_mb",
+            "cpu_utilization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 53
+          },
+          "aspect": "method",
+          "statement": "Step 8 of the ASR benchmarking procedure. Score: normalize hypotheses and compute WER per dataset and language (CER for zh and ko), the unweighted mean, RTFx, first-partial and final latency (median and a high percentile), revised-word counts from the partial logs, and keyword or entity error rates.",
+          "evidence": "recommendation",
+          "metrics": [
+            "wer",
+            "cer",
+            "rtfx",
+            "first_partial_ms",
+            "final_ms",
+            "revision_rate",
+            "keyword_error_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 54
+          },
+          "aspect": "method",
+          "statement": "Step 9 of the ASR benchmarking procedure. Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run.",
+          "evidence": "recommendation"
+        },
+        {
+          "finding_key": {
+            "position": 55
+          },
+          "aspect": "method",
+          "statement": "Each benchmark figure is recorded as one model_result in the model's results array, with metric.name (wer and cer in percent, rtfx in seconds of audio per second, rtf, first_partial_ms, final_ms, peak_ram_mb, vram_mb; the schema also has bleu, comet, load_s and score), metric.value, and metric.setup giving the conditions: precision, runtime, cores or threads, batch size, chunk size, clip length and normalization.",
+          "evidence": "recommendation"
+        },
+        {
+          "finding_key": {
+            "position": 56
+          },
+          "aspect": "method",
+          "statement": "A model_result also records benchmark_id (the test set, for example librispeech-test-clean, fleurs or earnings22, omitted for a micro-root fixture), hardware_id (for example t480-cpu or orange-pi-5b-npu), evidence (published for makers or a leaderboard, independent for a third party, micro_root for micro-root's boards, estimate for figures worked out here), source_id and a note with caveats.",
+          "evidence": "recommendation"
+        },
+        {
+          "finding_key": {
+            "position": 57
+          },
+          "aspect": "method",
+          "statement": "Published and measured figures go in separate result rows, never in one averaged value, and the generated result pages keep them apart.",
+          "evidence": "recommendation"
+        },
+        {
+          "finding_key": {
+            "position": 58
+          },
+          "aspect": "open_question",
+          "statement": "What the Open ASR Leaderboard's \"transcription time\" leaves out; the leaderboard paper does not say.",
+          "evidence": "open_question",
+          "sources": [
+            "arxiv-2510-06961"
+          ],
+          "metrics": [
+            "rtfx"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 59
+          },
+          "aspect": "open_question",
+          "statement": "How faster-whisper samples its \"VRAM Usage\" figure.",
+          "evidence": "open_question",
+          "sources": [
+            "github-systran-faster-whisper"
+          ],
+          "runtimes": [
+            "faster-whisper"
+          ],
+          "metrics": [
+            "vram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 60
+          },
+          "aspect": "open_question",
+          "statement": "The exact formula of Shangguan et al.'s stability metric.",
+          "evidence": "open_question",
+          "sources": [
+            "arxiv-2006-01416"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 61
+          },
+          "aspect": "open_question",
+          "statement": "CHiME-style far-field data was not read for the benchmarking methodology.",
+          "evidence": "open_question"
+        }
+      ]
+    }
+  ]
+}

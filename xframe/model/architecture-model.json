@@ -2,7 +2,7 @@
   "name": "Architecture Model",
   "version": "27.01.01.1",
   "author": "Exergy ∞ LLC",
-  "description": "The designs models are built on, as a reader needs them to judge latency, accuracy, memory and the stability of interim transcripts. Each architecture has a longer page in architectures/.",
+  "description": "The designs models are built on, as a reader needs them to judge latency, accuracy, memory and the stability of interim transcripts. Each architecture points at the topic whose findings explain it.",
   "entities": [
     {
       "name": "architecture",
@@ -67,10 +67,15 @@
           "required": true
         },
         {
-          "name": "page",
-          "description": "Path of its page in this repository, e.g. 'architectures/transducer.md'.",
+          "name": "topic_id",
+          "description": "The topic that explains the architecture.",
           "type": {
-            "primitive": "string"
+            "primitive": "string",
+            "foreignKeys": [
+              {
+                "entity": "topic"
+              }
+            ]
           },
           "required": false
         },

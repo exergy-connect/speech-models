@@ -1,0 +1,414 @@
+{
+  "system": [
+    {
+      "system_id": "reference-arm-npu-board",
+      "name": "Embedded ARM board with an NPU",
+      "status": "reference",
+      "hardware_id": "orange-pi-5b-npu",
+      "summary": "A cascaded voice assistant for an RK3588-class board such as micro-root's Orange Pi 5B (four Cortex-A76 and four Cortex-A55 cores, a 6 TOPS NPU, a few GB of RAM): Silero VAD v6, Canary-1B v2 as micro-root runs it, Smart Turn v3.2, Qwen3.5-0.8B on the NPU through RKLLM and Piper.",
+      "budget": {
+        "memory_mb": 2960,
+        "first_audio_ms": 1400,
+        "evidence": "estimate",
+        "note": "Memory is the sum of the stage figures, before KV cache, audio buffers and runtime overhead. First audio from the end of speech: a 200 ms VAD trigger, about 60-95 ms for Smart Turn, 118 ms for the recognizer, about 190 ms to prefill a 128-token prompt and about 240 ms to decode the first ten tokens, then about 540 ms for Piper to render a first sentence of 1.5 s, near the 1,500 ms target of a third-party guide. The prompt, reply and sentence lengths are assumptions, Piper's figure is from a Raspberry Pi 4, and the stages were never measured together."
+      },
+      "components": [
+        {
+          "component_key": {
+            "position": 1
+          },
+          "stage_id": "vad",
+          "model_id": "silero-vad-v6",
+          "footprint": {
+            "memory_mb": 2.2,
+            "figure": "2.2 MB ONNX; 32 ms frames at 16 kHz",
+            "evidence": "verified"
+          },
+          "source_id": "github-snakers4-silero-vad-utils",
+          "note": "MIT."
+        },
+        {
+          "component_key": {
+            "position": 2
+          },
+          "stage_id": "asr",
+          "model_id": "canary-1b-v2",
+          "runtime_id": "micro-root",
+          "footprint": {
+            "memory_mb": 2051.4,
+            "figure": "118 ms for a 2.0 s command with the NPU, 245 ms on four fast CPU cores; 2,051.4 MB peak with the NPU weights and 4-bit decoder, work buffers not counted",
+            "evidence": "micro_root"
+          },
+          "source_id": "micro-root-orange-pi-canary",
+          "note": "As micro-root runs it (micro-root-recognizer). Canary is offline, so live text during speech comes from micro-root's preview scheme (every 384 ms after a 624 ms start), not from the model."
+        },
+        {
+          "component_key": {
+            "position": 3
+          },
+          "stage_id": "turn_detection",
+          "model_id": "smart-turn-v3-2",
+          "footprint": {
+            "memory_mb": 8.68,
+            "figure": "8.68 MB ONNX int8; v3.0 int8 takes 59.8 ms on one Arm vCPU (AWS c8g.medium)",
+            "evidence": "makers_claim"
+          },
+          "source_id": "blog-daily-smart-turn-v3",
+          "note": "Smart Turn v3.2 int8, BSD-2-Clause; the figure is for v3.0."
+        },
+        {
+          "component_key": {
+            "position": 4
+          },
+          "stage_id": "llm",
+          "model_id": "qwen3-5-0-8b",
+          "runtime_id": "rknn",
+          "footprint": {
+            "memory_mb": 832.5,
+            "figure": "794 MiB peak; 41.9 tokens/s decode and 677.32 tokens/s prefill on the RK3588 NPU with RKLLM, W4A8",
+            "evidence": "makers_claim"
+          },
+          "source_id": "github-airockchip-rknn-llm",
+          "note": "Rockchip's figure, at maximum clocks on an unnamed board; 794 MiB is 832.5 MB. The NPU path runs only through Rockchip's closed runtime librkllmrt."
+        },
+        {
+          "component_key": {
+            "position": 5
+          },
+          "stage_id": "tts",
+          "model_id": "piper-en-us-lessac-medium",
+          "footprint": {
+            "memory_mb": 63.2,
+            "figure": "63.2 MB ONNX; RTF 0.357 on a Raspberry Pi 4 with 4 threads",
+            "evidence": "independent"
+          },
+          "source_id": "sherpa-onnx-docs-vits",
+          "note": "Measured on a Raspberry Pi 4, not an RK3588."
+        }
+      ],
+      "risks": [
+        "The NPU path for the LLM runs only through Rockchip's closed runtime librkllmrt.",
+        "micro-root runs Qwen3.5-0.8B with its own decoder from a 563 MB Q4_0 GGUF, but has no published aarch64 speed for it.",
+        "Canary-1B v2 is offline, so live text during speech comes only from micro-root's preview scheme.",
+        "Rockchip's RKLLM figures were taken at maximum clocks on an unnamed board, and the Piper figure is from a Raspberry Pi 4, not an RK3588.",
+        "Smart Turn v3.2 scores 94.26% in English but 79-86% in Vietnamese, Marathi, Bengali and Chinese, and publishes no figures in noise.",
+        "No source in this collection measures recognition of names, numbers or technical terms, and Canary-1B v2 is not recommended for isolated words or incomplete sentences.",
+        "Every stage figure comes from one runtime on one machine, so the same model can rank differently under another runtime, quantization, thread count or clock."
+      ],
+      "recommendations": [
+        "Start with a cascade on every kind of hardware below a data-centre GPU: it is the only architecture with published CPU and board evidence at every stage.",
+        "Spend effort on the end-of-turn wait and the LLM's first token before the recognizer: they are the largest terms in both published budgets.",
+        "On an RK3588 board, use the NPU for the recognizer's encoder and for the LLM, keep the VAD and turn model on the CPU, and use Piper for speech until Kokoro is measured on the board.",
+        "LLMs with higher published tool-call scores that still fit the board are LFM3-1.7B (BFCL V4 71.39, 1,049.6 MB, free commercial use only below USD 10 million revenue) and Gemma 4 E2B (17.8 tokens/s and 1,625 MiB on the NPU).",
+        "Moonshine Small Streaming is a streaming English recognizer for this board class, and SenseVoice-Small on the NPU covers Chinese, Cantonese, Japanese and Korean.",
+        "Constrain every tool call with a grammar or JSON schema, with closed lists for device and room names.",
+        "Measure the assembled pipeline on the target microphone, room and languages, including noise at 5 dB and 0 dB SNR, before choosing between models whose published figures differ by less than a point."
+      ],
+      "sources": [
+        "github-snakers4-silero-vad-utils",
+        "micro-root-orange-pi-canary",
+        "micro-root-recognizer",
+        "micro-root-t480-canary",
+        "micro-root-qwen-readme",
+        "blog-daily-smart-turn-v3",
+        "hf-smart-turn-v3-2-cpu-benchmark",
+        "github-airockchip-rknn-llm",
+        "sherpa-onnx-docs-vits",
+        "primer-voice-ai-and-voice-agents",
+        "github-moonshine-ai-moonshine-vs-whisper",
+        "k2-fsa-sherpa-rknn-models",
+        "github-modelscope-funasr-model-license",
+        "hf-liquidai-lfm3-1-7b",
+        "liquid-docs-model-license",
+        "hf-nvidia-canary-1b-v2"
+      ]
+    },
+    {
+      "system_id": "reference-laptop-cpu",
+      "name": "Laptop CPU",
+      "status": "reference",
+      "hardware_id": "laptop-x86-8-thread-16gb",
+      "summary": "A cascaded voice assistant for a laptop with an 8-thread x86 CPU, 16 GB of RAM and no usable GPU: Silero VAD v6, Nemotron Speech Streaming EN 0.6B in NeMo-Speech.cpp, Smart Turn v3.2, Qwen3.5-4B or SmolLM3-3B and Kokoro-82M or Piper.",
+      "budget": {
+        "memory_mb": 3400,
+        "evidence": "estimate",
+        "note": "Sum of the stage figures with Qwen3.5-4B, before KV cache and buffers. Qwen3.5-9B (5.4 GB Q4_0) fits instead when replies need more reasoning. No first-audio time is worked out, as there is no laptop decode figure for the LLM."
+      },
+      "components": [
+        {
+          "component_key": {
+            "position": 1
+          },
+          "stage_id": "vad",
+          "model_id": "silero-vad-v6",
+          "footprint": {
+            "memory_mb": 2.2,
+            "figure": "2.2 MB; v5 takes 189 µs per chunk on one desktop thread",
+            "evidence": "makers_claim"
+          },
+          "source_id": "github-snakers4-silero-vad-wiki-performance"
+        },
+        {
+          "component_key": {
+            "position": 2
+          },
+          "stage_id": "asr",
+          "model_id": "nemotron-speech-streaming-en-0.6b",
+          "runtime_id": "nemo-speech-cpp",
+          "footprint": {
+            "memory_mb": 700,
+            "figure": "700 MB Q8_0; 27.0 ms compute per 160 ms chunk on an 8-thread i7-11700K, LibriSpeech test-clean WER 3.00% on a 100-utterance subset",
+            "evidence": "makers_claim"
+          },
+          "source_id": "github-nvidia-nemo-speech-cpp-benchmark",
+          "note": "At 160 ms chunks. For other languages, Nemotron 3.5 ASR Streaming 0.6B (742 MB Q8_0). Parakeet TDT v3 is faster offline, but NeMo-Speech.cpp rejects streaming requests for it."
+        },
+        {
+          "component_key": {
+            "position": 3
+          },
+          "stage_id": "turn_detection",
+          "model_id": "smart-turn-v3-2",
+          "footprint": {
+            "memory_mb": 8.68,
+            "figure": "8.68 MB int8; v3.0 takes 12.6 ms on an AWS c7a.2xlarge",
+            "evidence": "makers_claim"
+          },
+          "source_id": "blog-daily-smart-turn-v3",
+          "note": "The figure is for v3.0."
+        },
+        {
+          "component_key": {
+            "position": 4
+          },
+          "stage_id": "llm",
+          "model_id": "qwen3-5-4b",
+          "runtime_id": "llama-cpp",
+          "footprint": {
+            "memory_mb": 2583.2,
+            "figure": "2,583.2 MB Q4_0; no laptop decode figure; micro-root measures Qwen3.5-0.8B at 31.40 ms/token on 8 T480 threads",
+            "evidence": "micro_root"
+          },
+          "source_id": "micro-root-qwen-readme",
+          "note": "Or SmolLM3-3B Q4_K_M (1,915.3 MB). Output constrained with llama.cpp's GBNF or JSON-schema grammar; published BFCL is 50.3 (V4) for Qwen3.5-4B and 92.3 (version not stated) for SmolLM3."
+        },
+        {
+          "component_key": {
+            "position": 5
+          },
+          "stage_id": "tts",
+          "model_id": "kokoro-82m",
+          "footprint": {
+            "memory_mb": 92.4,
+            "figure": "92.4 MB int8 ONNX; RTF 3.191 on a Raspberry Pi 4 (slower than real time there); no laptop figure",
+            "evidence": "independent"
+          },
+          "source_id": "sherpa-onnx-docs-kokoro",
+          "note": "Kokoro's voices cover 8 languages; or Piper (63.2 MB)."
+        }
+      ],
+      "risks": [
+        "No laptop decode figure is published for Qwen3.5-4B or SmolLM3-3B.",
+        "Kokoro-82M has no laptop figure, and on a Raspberry Pi 4 it runs slower than real time.",
+        "Nemotron 3.5's 13 broad-coverage locales score 22-29% average WER on FLEURS, and its auto language mode costs accuracy.",
+        "Recognizers that re-decode a growing buffer can change words already shown, and no maker publishes a revision rate.",
+        "No source in this collection measures recognition of names, numbers or technical terms, and Canary-1B v2 is not recommended for isolated words or incomplete sentences.",
+        "Every stage figure comes from one runtime on one machine, so the same model can rank differently under another runtime, quantization, thread count or clock."
+      ],
+      "recommendations": [
+        "Start with a cascade on every kind of hardware below a data-centre GPU: it is the only architecture with published CPU and board evidence at every stage.",
+        "Spend effort on the end-of-turn wait and the LLM's first token before the recognizer: they are the largest terms in both published budgets.",
+        "Use the cache-aware Nemotron models as the streaming recognizer, since NeMo-Speech.cpp rejects streaming requests for the faster Parakeet TDT v3.",
+        "Constrain the LLM's output with llama.cpp's GBNF or JSON-schema grammar, with closed lists for device and room names.",
+        "Ultravox v0.5 in llama.cpp can replace the ASR and LLM stages with one small audio-in model, but its Big Bench Audio score is 39.14 and no CPU latency is published.",
+        "Measure the assembled pipeline on the target microphone, room and languages, including noise at 5 dB and 0 dB SNR, before choosing between models whose published figures differ by less than a point."
+      ],
+      "sources": [
+        "github-snakers4-silero-vad-wiki-performance",
+        "github-nvidia-nemo-speech-cpp-benchmark",
+        "github-nvidia-nemo-speech-cpp-asr-models",
+        "blog-daily-smart-turn-v3",
+        "micro-root-qwen-readme",
+        "sherpa-onnx-docs-kokoro",
+        "transcribe-cpp-parakeet-tdt-0.6b-v3",
+        "transcribe-cpp-nemotron-speech-streaming-en-0.6b",
+        "transcribe-cpp-nemotron-3.5-asr-streaming-0.6b",
+        "transcribe-cpp-canary-1b-v2",
+        "hf-huggingfacetb-smollm3-3b",
+        "hf-qwen-qwen3-5-4b",
+        "hf-fixie-ai-ultravox-v0-5-llama-3-2-1b",
+        "hf-nvidia-nemotron-3.5-asr-streaming-0.6b"
+      ]
+    },
+    {
+      "system_id": "reference-consumer-gpu",
+      "name": "Single consumer GPU",
+      "status": "reference",
+      "hardware_id": "desktop-gpu-16-24gb",
+      "summary": "A cascaded voice assistant for a desktop with one GPU of 16-24 GB: Silero VAD v6 and Smart Turn v3.2, Nemotron Speech Streaming EN in NeMo-Speech.cpp, Qwen3.5-9B or gpt-oss-20b and Kyutai TTS 1.6B streaming from partial text.",
+      "budget": {
+        "memory_mb": 9800,
+        "evidence": "estimate",
+        "note": "Weights only, summed from the stage figures, with Qwen3.5-9B: fits a 12-16 GB card. With gpt-oss-20b about 16.5 GB, which needs a 24 GB card. No first-audio time is worked out: every TTS figure is from an H100."
+      },
+      "components": [
+        {
+          "component_key": {
+            "position": 1
+          },
+          "stage_id": "vad",
+          "model_id": "silero-vad-v6",
+          "footprint": {
+            "memory_mb": 2.2,
+            "figure": "About 11 MB together with Smart Turn v3.2",
+            "evidence": "verified"
+          }
+        },
+        {
+          "component_key": {
+            "position": 2
+          },
+          "stage_id": "turn_detection",
+          "model_id": "smart-turn-v3-2",
+          "footprint": {
+            "memory_mb": 8.68,
+            "figure": "About 11 MB together with Silero VAD; Smart Turn's fp32 GPU build is 32.41 MB",
+            "evidence": "verified"
+          }
+        },
+        {
+          "component_key": {
+            "position": 3
+          },
+          "stage_id": "asr",
+          "model_id": "nemotron-speech-streaming-en-0.6b",
+          "runtime_id": "nemo-speech-cpp",
+          "footprint": {
+            "memory_mb": 700,
+            "figure": "700 MB; 2.3 ms compute per 160 ms chunk on an RTX 4090, LibriSpeech test-clean WER 2.66%",
+            "evidence": "makers_claim"
+          },
+          "source_id": "github-nvidia-nemo-speech-cpp-benchmark",
+          "note": "At 160 ms chunks."
+        },
+        {
+          "component_key": {
+            "position": 4
+          },
+          "stage_id": "llm",
+          "model_id": "qwen3-5-9b",
+          "footprint": {
+            "memory_mb": 5400,
+            "figure": "5.4 GB Q4_0; BFCL V4 66.1",
+            "evidence": "makers_claim"
+          },
+          "source_id": "hf-qwen-qwen3-5-9b",
+          "note": "Or gpt-oss-20b MXFP4, 12.1 GB (OpenAI says 16 GB), with harmony tool calls (openai-introducing-gpt-oss, hf-ggml-org-gpt-oss-gguf)."
+        },
+        {
+          "component_key": {
+            "position": 5
+          },
+          "stage_id": "tts",
+          "model_id": "kyutai-tts-1-6b-en-fr",
+          "footprint": {
+            "memory_mb": 3680,
+            "figure": "3.68 GB bf16; 150 ms to first audio at batch 1 on an H100",
+            "evidence": "makers_claim"
+          },
+          "source_id": "arxiv-2509-08753",
+          "note": "Streams from partial text; English and French."
+        }
+      ],
+      "risks": [
+        "Every TTS figure is from an H100, a data-centre GPU, so first audio on a consumer card will be slower by an unknown amount.",
+        "Nemotron Speech Streaming EN and Kyutai TTS cover English (Kyutai also French); Voxtral Mini 4B Realtime streams 13 languages but needs at least 16 GB on its own.",
+        "Moshi, the full-duplex alternative, needs about 24 GB in PyTorch bf16, speaks English only and cannot call tools.",
+        "The 4-bit Qwen2.5-Omni builds take about 11.6-11.8 GB but publish no voice-turn latency.",
+        "No source in this collection measures recognition of names, numbers or technical terms, and Canary-1B v2 is not recommended for isolated words or incomplete sentences.",
+        "Every stage figure comes from one runtime on one machine, so the same model can rank differently under another runtime, quantization, thread count or clock."
+      ],
+      "recommendations": [
+        "Start with a cascade on every kind of hardware below a data-centre GPU: it is the only architecture with published CPU and board evidence at every stage.",
+        "Spend effort on the end-of-turn wait and the LLM's first token before the recognizer: they are the largest terms in both published budgets.",
+        "Constrain every tool call with a grammar or JSON schema, with closed lists for device and room names.",
+        "Measure the assembled pipeline on the target microphone, room and languages, including noise at 5 dB and 0 dB SNR, before choosing between models whose published figures differ by less than a point."
+      ],
+      "sources": [
+        "github-nvidia-nemo-speech-cpp-benchmark",
+        "hf-qwen-qwen3-5-9b",
+        "openai-introducing-gpt-oss",
+        "hf-ggml-org-gpt-oss-gguf",
+        "arxiv-2509-08753",
+        "github-canopyai-orpheus-tts",
+        "hf-mistralai-voxtral-mini-4b-realtime-2602",
+        "github-hexgrad-kokoro",
+        "github-kyutai-labs-moshi",
+        "hf-kyutai-moshiko-pytorch-bf16",
+        "hf-qwen-qwen2-5-omni-7b",
+        "github-qwenlm-qwen2-5-omni"
+      ]
+    },
+    {
+      "system_id": "micro-root-connector",
+      "name": "micro-root connector on the Orange Pi 5B",
+      "status": "micro_root",
+      "hardware_id": "orange-pi-5b-npu",
+      "summary": "micro-root's connector, the process that owns the camera, microphone, gesture model, voice recognizer and network, recognizes spoken English commands and phones' hold-to-talk with Canary-1B v2 from micro-root's own Q8_0 GGUF, with the NPU doing the encoder products and a 4-bit decoder on three fast cores.",
+      "budget": {
+        "memory_mb": 2051.4,
+        "evidence": "micro_root",
+        "note": "Canary's peak with the NPU weights and 4-bit decoder, work buffers not counted: the 1,044.8 MB Q8_0 model plus about 0.9 GiB beside it (880 MiB NPU weights, 80 MiB decoder). The connector has no speech output, so there is no first-audio time."
+      },
+      "components": [
+        {
+          "component_key": {
+            "position": 1
+          },
+          "stage_id": "capture",
+          "runtime_id": "micro-root",
+          "footprint": {
+            "figure": "Listening set by an icon in the foot: while an open right hand is held up (Hand), always (On) or never (Off); starts with On (connector.listen)",
+            "evidence": "verified"
+          },
+          "source_id": "micro-root-connector-readme",
+          "note": "The connector owns the microphone and camera; phones' hold-to-talk also feeds the recognizer."
+        },
+        {
+          "component_key": {
+            "position": 2
+          },
+          "stage_id": "asr",
+          "model_id": "canary-1b-v2",
+          "runtime_id": "micro-root",
+          "footprint": {
+            "memory_mb": 2051.4,
+            "figure": "118 ms, 148 ms and 223 ms for 2.0 s, 2.1 s and 4.2 s commands with the NPU, a 4-bit decoder, 3 fast cores and small tasks; medians of 5 rounds after a warm-up, whole recognition, 2026-12-30, connector-speech-bench",
+            "evidence": "micro_root"
+          },
+          "source_id": "micro-root-orange-pi-canary",
+          "note": "Source language fixed to en in recognizer.exergy.zig; words shown on the screen are favoured (expects). The NPU setup takes about 0.5 s at start and happens only when at least 384 MiB stay free for applications; otherwise the CPU takes 245 ms for the 2.0 s command."
+        }
+      ],
+      "risks": [
+        "Canary-1B v2 is offline, so utterances are recognized whole and the connector has no partial text while someone speaks.",
+        "Without 384 MiB free for applications the NPU and 4-bit decoder are not set up, and the 2.0 s command takes 245 ms on the CPU instead of 118 ms.",
+        "With 4 bits and the NPU the 4.2 s reference-en clip differs in one capital letter from the other ways of running Canary.",
+        "Canary-1B v2 is not recommended for isolated words or incomplete sentences, which matter for short commands.",
+        "Canary's multilingual recognition and translation, which set it apart, are not used by the connector."
+      ],
+      "recommendations": [
+        "Measure the alternatives to Canary-1B v2 with connector-speech-bench on the same three fixtures (command-2830, command-4446, reference-en) and the same board: final time per clip, transcript and token hash, memory taken beside applications, and for streaming models the time to the first partial word.",
+        "Record such measurements as micro_root results in the model's data, and set the alternative's fit evidence to micro_root."
+      ],
+      "sources": [
+        "micro-root-connector-readme",
+        "micro-root-canary-readme",
+        "micro-root-recognizer",
+        "micro-root-orange-pi-canary",
+        "micro-root-llm-readme",
+        "hf-nvidia-canary-1b-v2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "pipeline_stage": [
+    {
+      "stage_id": "capture",
+      "name": "Audio capture",
+      "position": 1,
+      "summary": "Records microphone audio and encodes it, usually with Opus, which codes 8-48 kHz audio in 2.5-60 ms frames with 5 to 65.2 ms of algorithmic delay. A published worked budget counts 40 ms for mic input and 21 ms for Opus encoding.",
+      "sources": [
+        "ietf-rfc6716",
+        "primer-voice-ai-and-voice-agents"
+      ]
+    },
+    {
+      "stage_id": "transport",
+      "name": "Streaming transport and resampling",
+      "position": 2,
+      "summary": "Carries the audio over the network, over RTP at a 48 kHz clock in 20 ms packets by default, through a jitter buffer, and resamples it to the 16 kHz mono that VAD, turn and ASR models take. A published worked budget counts 40 ms of jitter buffer on each side.",
+      "sources": [
+        "ietf-rfc7587",
+        "primer-voice-ai-and-voice-agents",
+        "github-snakers4-silero-vad-utils"
+      ]
+    },
+    {
+      "stage_id": "vad",
+      "name": "Voice activity detection",
+      "position": 3,
+      "summary": "Marks speech and silence frame by frame: 32 ms for Silero VAD at 16 kHz, 10 or 16 ms for TEN VAD, 10-30 ms for WebRTC VAD. The frame adds at most 10-32 ms; the silence hangover after it costs far more.",
+      "kinds": [
+        "vad"
+      ],
+      "sources": [
+        "github-snakers4-silero-vad-utils",
+        "github-ten-framework-ten-vad",
+        "github-wiseman-py-webrtcvad"
+      ]
+    },
+    {
+      "stage_id": "asr",
+      "name": "Speech recognition",
+      "position": 4,
+      "summary": "Turns speech into text, either streaming partial transcripts in chunks of 80 ms to 2.5 s or decoding whole utterances. Published budgets give 300 ms for transcription and endpointing (a worked example) or 350 ms for STT with an upper limit of 500 ms (Twilio).",
+      "kinds": [
+        "asr",
+        "speech_translation"
+      ],
+      "sources": [
+        "primer-voice-ai-and-voice-agents",
+        "blog-twilio-voice-agent-latency",
+        "hf-nvidia-nemotron-speech-streaming-en-0-6b",
+        "github-kyutai-labs-delayed-streams-modeling"
+      ]
+    },
+    {
+      "stage_id": "turn_detection",
+      "name": "End-of-turn detection",
+      "position": 5,
+      "summary": "Decides when the user has finished speaking, by a silence timeout (about 500-800 ms in published examples), a semantic turn model such as Smart Turn or LiveKit's turn detector, or a detector built into the recognizer. The endpointing wait is one of the two largest terms in published budgets.",
+      "kinds": [
+        "turn_detection",
+        "vad"
+      ],
+      "sources": [
+        "primer-voice-ai-and-voice-agents",
+        "blog-twilio-voice-agent-latency",
+        "hf-smart-turn-v3-2-cpu-benchmark",
+        "docs-livekit-turn-detector"
+      ]
+    },
+    {
+      "stage_id": "diarization",
+      "name": "Speaker diarization",
+      "position": 6,
+      "summary": "Labels who spoke when, either offline over a whole file (pyannote: one hour of AMI in 31 s on an H100) or streaming with latency settings from 0.32 s to 30.4 s (NVIDIA's Sortformer and Nemotron 3 Diarization). A single-user voice assistant usually needs none.",
+      "kinds": [
+        "diarization"
+      ],
+      "sources": [
+        "github-pyannote-pyannote-audio",
+        "hf-nvidia-diar-streaming-sortformer-4spk-v2-1",
+        "hf-nvidia-nemotron-3-diarization"
+      ]
+    },
+    {
+      "stage_id": "alignment",
+      "name": "Timestamp alignment",
+      "position": 7,
+      "summary": "Gives words or segments their times in the audio, through CTC forced alignment, a recognizer's own timestamps (TDT, Kyutai STT), Whisper's cross-attention with dynamic time warping or an auxiliary model (Canary), and assigns each word to a speaker.",
+      "kinds": [
+        "asr",
+        "diarization"
+      ],
+      "sources": [
+        "docs-pytorch-audio-ctc-forced-alignment",
+        "github-openai-whisper-timing",
+        "hf-nvidia-canary-1b-v2",
+        "hf-pyannote-speaker-diarization-community-1"
+      ]
+    },
+    {
+      "stage_id": "llm",
+      "name": "Language model and tools",
+      "position": 8,
+      "summary": "Writes the reply and calls tools. Its time to first byte is the largest term in published budgets: 650 ms in a worked example, 375 ms with an upper limit of 750 ms in Twilio's. Audio-in models such as Qwen2.5-Omni, Qwen3-Omni and Ultravox can take the user's audio directly in this stage.",
+      "kinds": [
+        "llm",
+        "slm",
+        "multimodal",
+        "audio_understanding"
+      ],
+      "sources": [
+        "primer-voice-ai-and-voice-agents",
+        "blog-twilio-voice-agent-latency",
+        "github-ggml-org-llama-cpp-multimodal"
+      ]
+    },
+    {
+      "stage_id": "tts",
+      "name": "Speech synthesis",
+      "position": 9,
+      "summary": "Speaks the reply, at 22.05 or 24 kHz. Time to first byte is 120 ms in a worked budget (after about 20 ms of sentence aggregation) and 100 ms with an upper limit of 250 ms in Twilio's; Kyutai TTS reports 150 ms at batch 1 on an H100.",
+      "kinds": [
+        "tts",
+        "speech_to_speech"
+      ],
+      "sources": [
+        "primer-voice-ai-and-voice-agents",
+        "blog-twilio-voice-agent-latency",
+        "arxiv-2509-08753"
+      ]
+    },
+    {
+      "stage_id": "playback",
+      "name": "Playback",
+      "position": 10,
+      "summary": "Resamples the speech up to 48 kHz, encodes it with the codec, carries it through the listener's jitter buffer and plays it. A published worked budget counts 40 ms of jitter buffer on each side.",
+      "sources": [
+        "primer-voice-ai-and-voice-agents",
+        "ietf-rfc6716"
+      ]
+    }
+  ]
+}

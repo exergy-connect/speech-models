@@ -1,0 +1,556 @@
+{
+  "runtime": [
+    {
+      "runtime_id": "coreml",
+      "name": "Apple Core ML (WhisperKit, FluidAudio)",
+      "kind": "framework",
+      "summary": "Apple's on-device model format and runtime that can schedule work on the CPU, GPU and Neural Engine. WhisperKit (Argmax) runs Whisper in Core ML on iOS and macOS; FluidAudio runs Parakeet TDT v3, Silero VAD, Sortformer and Kokoro on the Neural Engine; whisper.cpp can use a Core ML encoder.",
+      "url": "https://github.com/argmaxinc/argmax-oss-swift",
+      "formats": [
+        "coreml"
+      ],
+      "hardware": [
+        "apple",
+        "mobile",
+        "npu"
+      ]
+    },
+    {
+      "runtime_id": "ctranslate2",
+      "name": "CTranslate2",
+      "kind": "engine",
+      "summary": "C++/Python inference engine for Transformer models (including Whisper and Silero VAD v6) with FP16, BF16, INT16, INT8 and AWQ INT4 weights on x86-64 and AArch64 CPUs and CUDA GPUs, ROCm wheels and experimental Apple Metal.",
+      "url": "https://github.com/OpenNMT/CTranslate2",
+      "formats": [
+        "ctranslate2"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "executorch",
+      "name": "ExecuTorch",
+      "kind": "embedded",
+      "summary": "PyTorch's on-device runtime for exported .pte programs with backends for XNNPACK, Vulkan, Qualcomm, MediaTek, Arm, Samsung, Core ML, OpenVINO and experimental WebAssembly/WebGPU; voice examples include Parakeet, Voxtral Realtime, Sortformer and Voxtral TTS.",
+      "url": "https://github.com/pytorch/executorch",
+      "formats": [
+        "other"
+      ],
+      "hardware": [
+        "cpu",
+        "npu",
+        "mobile",
+        "apple",
+        "other_gpu",
+        "browser"
+      ]
+    },
+    {
+      "runtime_id": "fairseq2",
+      "name": "fairseq2 (omnilingual-asr pipeline)",
+      "kind": "framework",
+      "summary": "Meta's PyTorch sequence modeling library, used by the omnilingual-asr package's inference pipeline.",
+      "url": "https://github.com/facebookresearch/fairseq2",
+      "formats": [
+        "pytorch"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "faster-whisper",
+      "name": "faster-whisper",
+      "kind": "engine",
+      "summary": "Python Whisper reimplementation on CTranslate2 with INT8 quantization, batched transcription and a built-in Silero VAD filter; its own benchmark shows large-v2 INT8 on an RTX 3070 Ti using 2926 MB VRAM for 13 minutes of audio.",
+      "url": "https://github.com/SYSTRAN/faster-whisper",
+      "formats": [
+        "ctranslate2"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "funasr",
+      "name": "FunASR",
+      "kind": "framework",
+      "summary": "Alibaba's speech toolkit (PyTorch, funasr-onnx, LibTorch) with VAD, punctuation and speaker models around SenseVoice and Paraformer.",
+      "url": "https://github.com/modelscope/FunASR",
+      "formats": [
+        "pytorch",
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "funasr-llama-cpp",
+      "name": "FunASR llama.cpp runtime",
+      "kind": "engine",
+      "summary": "FunASR's own ggml-based, single-binary SenseVoice runner (llama-funasr-sensevoice) for CPU and edge devices; not upstream llama.cpp.",
+      "url": "https://github.com/FunAudioLLM/SenseVoice",
+      "formats": [
+        "gguf"
+      ],
+      "hardware": [
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "kyutai-moshi",
+      "name": "Kyutai moshi (PyTorch, Rust server, MLX)",
+      "kind": "server",
+      "summary": "Kyutai's implementations for delayed-streams models: a PyTorch package, a batched Rust/Candle websocket server and an MLX package for Apple devices.",
+      "url": "https://github.com/kyutai-labs/moshi",
+      "formats": [
+        "safetensors",
+        "mlx"
+      ],
+      "hardware": [
+        "nvidia_gpu",
+        "apple",
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "litert-lm",
+      "name": "LiteRT-LM",
+      "kind": "embedded",
+      "summary": "Google's on-device LLM runtime for Android, iOS, desktop and IoT boards.",
+      "url": "https://github.com/google-ai-edge/LiteRT-LM",
+      "formats": [
+        "other"
+      ],
+      "hardware": [
+        "cpu",
+        "other_gpu",
+        "mobile",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "livekit-agents",
+      "name": "LiveKit Agents",
+      "kind": "framework",
+      "summary": "LiveKit's framework for real-time voice agents with VAD and turn detection.",
+      "url": "https://github.com/livekit/agents",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "llama-cpp",
+      "name": "llama.cpp",
+      "kind": "engine",
+      "summary": "C/C++ LLM engine on ggml with CPU, CUDA, Metal, Vulkan, SYCL, HIP and other backends. Its libmtmd layer adds audio input through a separate mmproj GGUF; ggml-org publishes audio GGUFs for Ultravox 0.5, Voxtral Mini 3B, Qwen3-ASR 0.6B and 1.7B, Qwen2.5-Omni, Qwen3-Omni and Gemma 4 E2B/E4B, while Qwen2-Audio works without pre-quantized files. It does not run FastConformer models such as Canary or Parakeet.",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "formats": [
+        "gguf"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "micro-root",
+      "name": "micro-root engines",
+      "kind": "embedded",
+      "summary": "exergy-connect's own inference code (Zig) that runs inside micro-root's boot engines, with host runners for development: Canary-1B v2 (own Q8_0 GGUF packing), Whisper medium and tiny.en, Qwen3-ASR 0.6B, CUPE-3-mls7, Qwen3.5, Kokoro v1.0 and Piper voices on the ThinkPad T480 (x86-64 AVX2, Intel Gen9, MX150) and the Orange Pi 5B (RK3588S CPU and NPU).",
+      "url": "https://github.com/exergy-connect/micro-root/blob/main/src/llm/README.md",
+      "formats": [
+        "gguf",
+        "other",
+        "ggml"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "npu"
+      ]
+    },
+    {
+      "runtime_id": "mlx",
+      "name": "MLX (with mlx-audio)",
+      "kind": "framework",
+      "summary": "Apple's array framework for Apple silicon. The community mlx-audio package runs Whisper, Parakeet, Canary, Qwen3-ASR, Moonshine, Voxtral, Nemotron streaming ASR, Silero VAD, Sortformer and many TTS models (Kokoro, KittenTTS, CSM, Chatterbox) on Macs.",
+      "url": "https://github.com/ml-explore/mlx",
+      "formats": [
+        "mlx",
+        "safetensors"
+      ],
+      "hardware": [
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "mnn",
+      "name": "MNN",
+      "kind": "embedded",
+      "summary": "Alibaba's lightweight inference engine for mobile and edge devices.",
+      "url": "https://github.com/alibaba/MNN",
+      "formats": [
+        "other"
+      ],
+      "hardware": [
+        "cpu",
+        "mobile",
+        "other_gpu"
+      ]
+    },
+    {
+      "runtime_id": "moonshine-voice",
+      "name": "Moonshine Voice",
+      "kind": "engine",
+      "summary": "Moonshine AI's portable C++ library on ONNX Runtime (.ort files) for streaming transcription, VAD and TTS, with Python, JS/WASM, Swift, Java and C APIs.",
+      "url": "https://github.com/moonshine-ai/moonshine",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "apple",
+        "browser",
+        "mobile"
+      ]
+    },
+    {
+      "runtime_id": "moshi-server",
+      "name": "Kyutai moshi-server (Rust)",
+      "kind": "server",
+      "summary": "Kyutai's Rust/Candle websocket server for Moshi, Kyutai STT and Kyutai TTS, with CUDA support and batching.",
+      "url": "https://github.com/kyutai-labs/moshi",
+      "formats": [
+        "safetensors"
+      ],
+      "hardware": [
+        "nvidia_gpu",
+        "cpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "nemo",
+      "name": "NVIDIA NeMo Speech",
+      "kind": "framework",
+      "summary": "NVIDIA's PyTorch toolkit for training and running ASR, TTS and speech LLMs; the reference implementation for Canary, Parakeet, Nemotron streaming ASR and MagpieTTS, including cache-aware streaming inference. Apache-2.0.",
+      "url": "https://github.com/NVIDIA-NeMo/Speech",
+      "formats": [
+        "nemo",
+        "safetensors",
+        "pytorch"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "nemo-speech-cpp",
+      "name": "NeMo-Speech.cpp",
+      "kind": "engine",
+      "summary": "NVIDIA's official native C++ runtime on ggml for its Nemotron, Parakeet and Canary speech models, with streaming, an HTTP server and a Riva-compatible gRPC server.",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp",
+      "formats": [
+        "gguf",
+        "other"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "apple",
+        "other_gpu"
+      ]
+    },
+    {
+      "runtime_id": "ollama",
+      "name": "Ollama",
+      "kind": "server",
+      "summary": "Local model runner and REST server that credits llama.cpp; it documents speech-to-text through /v1/audio/transcriptions with Gemma 4 E2B, and has no dedicated ASR models such as Whisper or Parakeet in its docs.",
+      "url": "https://github.com/ollama/ollama",
+      "formats": [
+        "gguf"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "onnx-asr",
+      "name": "onnx-asr",
+      "kind": "framework",
+      "summary": "Small Python library running NeMo, Whisper, Qwen3-ASR and other ASR exports on ONNX Runtime, including int8 variants.",
+      "url": "https://github.com/istupakov/onnx-asr",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "onnx-runtime",
+      "name": "ONNX Runtime",
+      "kind": "engine",
+      "summary": "Cross-platform engine for ONNX graphs with execution providers for CPU, CUDA, TensorRT, OpenVINO, DirectML, QNN, CoreML (preview), Rockchip RKNPU (preview), NNAPI and XNNPACK; ONNX Runtime Web runs the same graphs in browsers on WebAssembly, WebGPU or WebNN, and Transformers.js uses it. MIT.",
+      "url": "https://github.com/microsoft/onnxruntime",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple",
+        "npu",
+        "browser",
+        "mobile"
+      ]
+    },
+    {
+      "runtime_id": "openvino",
+      "name": "Intel OpenVINO",
+      "kind": "engine",
+      "summary": "Intel's inference toolkit for x86 and ARM CPUs, Intel GPUs and Intel NPUs; OpenVINO GenAI has a Whisper pipeline and SpeechT5 TTS, and whisper.cpp can offload its encoder to OpenVINO.",
+      "url": "https://github.com/openvinotoolkit/openvino",
+      "formats": [
+        "openvino",
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "other_gpu",
+        "npu"
+      ]
+    },
+    {
+      "runtime_id": "pipecat",
+      "name": "Pipecat",
+      "kind": "framework",
+      "summary": "Open-source framework for real-time voice and multimodal agents; runs Smart Turn locally.",
+      "url": "https://pipecat.ai",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "piper",
+      "name": "Piper",
+      "kind": "engine",
+      "summary": "Piper's own TTS engine (Python, C/C++ libpiper, CLI, HTTP) on ONNX Runtime with embedded espeak-ng; GPL-3.0-or-later.",
+      "url": "https://github.com/OHF-Voice/piper1-gpl",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "pytorch",
+      "name": "PyTorch",
+      "kind": "framework",
+      "summary": "General tensor and deep learning framework that NeMo, Transformers and most reference model code run on; CPU, CUDA and ROCm builds.",
+      "url": "https://github.com/pytorch/pytorch",
+      "formats": [
+        "pytorch",
+        "safetensors"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "riva",
+      "name": "NVIDIA Riva / NIM speech",
+      "kind": "server",
+      "summary": "NVIDIA's gRPC speech service. The Riva 2.26 SDK now targets embedded Jetson Thor only (Parakeet CTC/RNNT, Nemotron ASR, Magpie TTS); x86 data-center deployment moved to NIM speech microservices, which serve Parakeet CTC/TDT/RNNT, Canary 1B, Whisper Large v3, Nemotron ASR Streaming and Nemotron Transcribe.",
+      "url": "https://docs.nvidia.com/nim/speech/latest/asr/deploy-asr-models/index.html",
+      "hardware": [
+        "nvidia_gpu"
+      ],
+      "formats": [
+        "tensorrt",
+        "other"
+      ]
+    },
+    {
+      "runtime_id": "rknn",
+      "name": "Rockchip RKNN (RKNN-Toolkit2, RKNN-LLM)",
+      "kind": "embedded",
+      "summary": "Rockchip's converter and runtime for the NPU in RK3588, RK3576 and related chips. The rknn_model_zoo's speech examples are wav2vec2, Whisper base, a streaming Zipformer, YAMNet and MMS-TTS (FP16, fixed-length inputs); RKNN-LLM runs Qwen-family LLMs and Gemma 4 E2B with an audio encoder.",
+      "url": "https://github.com/airockchip/rknn-toolkit2",
+      "formats": [
+        "rknn",
+        "onnx"
+      ],
+      "hardware": [
+        "npu"
+      ]
+    },
+    {
+      "runtime_id": "sglang",
+      "name": "SGLang",
+      "kind": "server",
+      "summary": "GPU serving engine with an OpenAI-compatible API, reasoning and tool-call parsers.",
+      "url": "https://github.com/sgl-project/sglang",
+      "formats": [
+        "safetensors"
+      ],
+      "hardware": [
+        "nvidia_gpu",
+        "other_gpu"
+      ]
+    },
+    {
+      "runtime_id": "sherpa-onnx",
+      "name": "sherpa-onnx",
+      "kind": "engine",
+      "summary": "k2-fsa's ONNX Runtime-based speech toolkit for streaming and offline ASR, TTS, VAD, diarization, keyword spotting and more, on Linux, macOS, Windows, Android, iOS, HarmonyOS, RISC-V and WebAssembly, with Rockchip, Qualcomm, Ascend, Axera and Intel NPU support. ASR families include Zipformer, Paraformer, SenseVoice, Whisper, Moonshine, NeMo Parakeet TDT (v2, v3) and canary-180m-flash; TTS includes VITS/Piper, Matcha, Kokoro, KittenTTS, PocketTTS, Supertonic and ZipVoice.",
+      "url": "https://github.com/k2-fsa/sherpa-onnx",
+      "formats": [
+        "onnx",
+        "rknn"
+      ],
+      "hardware": [
+        "cpu",
+        "npu",
+        "browser",
+        "mobile"
+      ]
+    },
+    {
+      "runtime_id": "tensorrt",
+      "name": "NVIDIA TensorRT",
+      "kind": "engine",
+      "summary": "NVIDIA's optimizing compiler and runtime that builds GPU-specific engines from ONNX or Torch-TensorRT graphs, with explicit INT8/FP8 quantization; runs on data-center GPUs and Jetson. Engines are tied to the GPU and TensorRT version they were built for.",
+      "url": "https://github.com/NVIDIA/TensorRT",
+      "formats": [
+        "onnx",
+        "tensorrt"
+      ],
+      "hardware": [
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "tensorrt-llm",
+      "name": "NVIDIA TensorRT-LLM",
+      "kind": "engine",
+      "summary": "NVIDIA's PyTorch-based LLM serving library with custom kernels and FP8/NVFP4 quantization; supports Whisper and audio input for some multimodal LLMs (Gemma 4 E2B/E4B, Phi-4-multimodal, Nemotron Omni), but lists no Canary or Parakeet.",
+      "url": "https://github.com/NVIDIA/TensorRT-LLM",
+      "hardware": [
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "transcribe-cpp",
+      "name": "transcribe.cpp",
+      "kind": "engine",
+      "summary": "Community C/C++ speech-to-text library on ggml that runs GGUF conversions of many ASR families that llama.cpp and whisper.cpp do not, including Canary (incl. 1b-v2), Parakeet CTC/RNNT/TDT, Nemotron streaming ASR, Moonshine, SenseVoice, Qwen3-ASR, Voxtral and Whisper, with CPU, CUDA, Vulkan and Metal backends.",
+      "url": "https://github.com/handy-computer/transcribe.cpp",
+      "formats": [
+        "gguf"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "transformers",
+      "name": "Hugging Face Transformers",
+      "kind": "framework",
+      "summary": "Python model-definition library on PyTorch with ASR pipelines; implements Whisper, Moonshine, Wav2Vec2, Parakeet (CTC, RNN-T, TDT), Canary-1B-v2, Qwen3-ASR, Qwen2-Audio, Voxtral, Granite Speech and more. Good for evaluation and as a backend for vLLM, not tuned for low-latency local serving.",
+      "url": "https://github.com/huggingface/transformers",
+      "formats": [
+        "safetensors",
+        "pytorch"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "transformers-js",
+      "name": "Transformers.js",
+      "kind": "browser",
+      "summary": "JavaScript port of Transformers that runs ONNX models in the browser or Node through ONNX Runtime Web, on WASM (q8 default) or WebGPU (fp32 default, fp16, q4); ASR models include Whisper, Moonshine, Parakeet, Wav2Vec2, Voxtral and Cohere ASR.",
+      "url": "https://github.com/huggingface/transformers.js",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "browser",
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "vllm",
+      "name": "vLLM",
+      "kind": "server",
+      "summary": "High-throughput LLM server with OpenAI-compatible transcription and realtime endpoints; transcription models include Whisper, Canary-1B-v2, Qwen3-ASR, Voxtral, Granite Speech and Cohere Transcribe, realtime streaming for Voxtral Realtime and Qwen3-ASR 0.6B, and Parakeet TDT only through a third-party plugin. Built for GPUs and batching, not for small devices.",
+      "url": "https://github.com/vllm-project/vllm",
+      "formats": [
+        "safetensors",
+        "gguf"
+      ],
+      "hardware": [
+        "nvidia_gpu",
+        "other_gpu",
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "whisper-cpp",
+      "name": "whisper.cpp",
+      "kind": "engine",
+      "summary": "Dependency-free C/C++ Whisper implementation on ggml with integer quantization, CPU SIMD, CUDA, Vulkan, Metal, ROCm, Core ML or ANEForge encoders on Apple, OpenVINO encoder on Intel, and a WebAssembly build; includes Silero VAD and a simple sliding-window stream example. Runs Whisper models only.",
+      "url": "https://github.com/ggml-org/whisper.cpp",
+      "formats": [
+        "ggml",
+        "coreml",
+        "openvino"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple",
+        "npu",
+        "browser",
+        "mobile"
+      ]
+    }
+  ]
+}

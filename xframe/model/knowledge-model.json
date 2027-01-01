@@ -1,0 +1,823 @@
+{
+  "name": "Knowledge Model",
+  "version": "27.01.01.1",
+  "author": "Exergy ∞ LLC",
+  "description": "The study itself, as data: topics in the areas of the repository (architectures, benchmarks, inference, speech, multimodal, systems), each made of findings. A finding is one sourced statement with its kind of evidence, tagged with the models, architectures, runtimes, metrics, quantizations, pipeline stages, hardware and benchmarks it is about, so that every record can show what is known about it. Also the metrics a comparison measures, the quantization schemes, the stages of a voice pipeline, and reference systems built from models.",
+  "entities": [
+    {
+      "name": "topic",
+      "brief": "A topic of the study",
+      "primary_key": "topic_id",
+      "description": "One subject within an area, such as streaming inference or the real-time voice pipeline. Its findings hold what is known.",
+      "fields": [
+        {
+          "name": "topic_id",
+          "description": "Unique identifier, lower-case with hyphens, starting with its area, e.g. 'speech-realtime-pipeline'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "area",
+          "description": "The area of the repository the topic belongs to.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "models",
+              "architectures",
+              "benchmarks",
+              "inference",
+              "speech",
+              "multimodal",
+              "systems",
+              "references"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "title",
+          "description": "Title.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "summary",
+          "description": "What the topic covers, in one or two sentences.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "parent_topic_id",
+          "description": "The broader topic this one belongs to; omit for an area's overview.",
+          "type": {
+            "primitive": "string",
+            "foreignKeys": [
+              {
+                "entity": "topic"
+              }
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "verified",
+          "description": "Day the findings were last checked against their sources.",
+          "type": {
+            "primitive": "date"
+          },
+          "required": true
+        },
+        {
+          "name": "findings",
+          "description": "What is known, in order.",
+          "type": {
+            "array": {
+              "entity": "topic_finding"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "sources",
+          "description": "Sources read for the topic as a whole.",
+          "type": {
+            "array": {
+              "entity": "source"
+            }
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "topic_finding",
+      "brief": "A sourced statement",
+      "primary_key": "finding_key",
+      "parents": [
+        {
+          "entity": "topic",
+          "parent_array": "findings"
+        }
+      ],
+      "description": "One statement of fact, measurement, estimate, recommendation or open question, with the kind of evidence behind it and what it is about.",
+      "fields": [
+        {
+          "name": "finding_key",
+          "description": "Topic and position.",
+          "type": {
+            "composite": [
+              {
+                "name": "topic_id",
+                "description": "The topic.",
+                "type": {
+                  "primitive": "string",
+                  "foreignKeys": [
+                    {
+                      "entity": "topic"
+                    }
+                  ]
+                },
+                "required": true
+              },
+              {
+                "name": "position",
+                "description": "Order within the topic, from 1.",
+                "type": {
+                  "primitive": "integer",
+                  "min": 1
+                },
+                "required": true
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "aspect",
+          "description": "What the statement is about.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "overview",
+              "how_it_works",
+              "latency",
+              "accuracy",
+              "memory",
+              "stability",
+              "streaming",
+              "languages",
+              "translation",
+              "timestamps",
+              "noise",
+              "licence",
+              "deployment",
+              "hardware",
+              "quantization",
+              "runtime",
+              "method",
+              "comparison",
+              "recommendation",
+              "risk",
+              "open_question"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "statement",
+          "description": "The statement, in one to three plain sentences, with its figures and their conditions.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "evidence",
+          "description": "'verified' (read in the source), 'makers_claim', 'independent' (a third party's measurement), 'micro_root' (measured on micro-root), 'estimate' (worked out here; say how in note), 'recommendation' (this collection's advice) or 'open_question' (could not be settled).",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "verified",
+              "makers_claim",
+              "independent",
+              "micro_root",
+              "estimate",
+              "recommendation",
+              "open_question"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "note",
+          "description": "Caveats, or how an estimate was made.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "sources",
+          "description": "Sources that back the statement.",
+          "type": {
+            "array": {
+              "entity": "source"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "models",
+          "description": "Models it is about.",
+          "type": {
+            "array": {
+              "entity": "model"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "architectures",
+          "description": "Architectures it is about.",
+          "type": {
+            "array": {
+              "entity": "architecture"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "runtimes",
+          "description": "Runtimes it is about.",
+          "type": {
+            "array": {
+              "entity": "runtime"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "metrics",
+          "description": "Metrics it is about.",
+          "type": {
+            "array": {
+              "entity": "metric"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "quantizations",
+          "description": "Quantization schemes it is about.",
+          "type": {
+            "array": {
+              "entity": "quantization"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "stages",
+          "description": "Pipeline stages it is about.",
+          "type": {
+            "array": {
+              "entity": "pipeline_stage"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "hardware",
+          "description": "Hardware it is about.",
+          "type": {
+            "array": {
+              "entity": "hardware"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "benchmarks",
+          "description": "Benchmarks it is about.",
+          "type": {
+            "array": {
+              "entity": "benchmark"
+            }
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "metric",
+      "brief": "A measured quantity",
+      "primary_key": "metric_id",
+      "description": "Something a comparison measures, such as word error rate or time to the first partial transcript, with how to measure it reproducibly.",
+      "fields": [
+        {
+          "name": "metric_id",
+          "description": "Identifier; the metric names in model results use the same ids, e.g. 'wer', 'first_partial_ms'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "unit",
+          "description": "Unit, e.g. '%', 'ms', 'MB', 'x real time'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "better",
+          "description": "Whether lower or higher values are better.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "lower",
+              "higher",
+              "neither"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "definition",
+          "description": "What it is, precisely.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "procedure",
+          "description": "How to measure it on identical audio and hardware.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "steps",
+          "description": "The procedure as ordered steps, when it has several.",
+          "type": {
+            "array": {
+              "primitive": "string"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "sources",
+          "description": "Published definitions or methods.",
+          "type": {
+            "array": {
+              "entity": "source"
+            }
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "quantization",
+      "brief": "A quantization scheme",
+      "primary_key": "quantization_id",
+      "description": "A way of storing weights in fewer bits, such as GGUF Q8_0 or MXFP4. Weights records name their precision with these ids.",
+      "fields": [
+        {
+          "name": "quantization_id",
+          "description": "Identifier, lower-case, e.g. 'q8_0', 'q4_k_m', 'mxfp4'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "scheme",
+          "description": "Family of the scheme.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "float",
+              "gguf_legacy",
+              "gguf_k",
+              "gguf_i",
+              "integer",
+              "microscaling",
+              "gptq",
+              "awq",
+              "qat",
+              "npu"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "bits",
+          "description": "Bits per weight, as published, when known.",
+          "type": {
+            "primitive": "number",
+            "min": 0
+          },
+          "required": false
+        },
+        {
+          "name": "summary",
+          "description": "How it works and where it is used.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "sources",
+          "description": "Sources read.",
+          "type": {
+            "array": {
+              "entity": "source"
+            }
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "pipeline_stage",
+      "brief": "A stage of a voice pipeline",
+      "primary_key": "stage_id",
+      "description": "One stage of an interactive voice system, from capture to playback.",
+      "fields": [
+        {
+          "name": "stage_id",
+          "description": "Identifier, e.g. 'vad', 'asr', 'turn_detection'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "position",
+          "description": "Order in a cascaded pipeline, from 1.",
+          "type": {
+            "primitive": "integer",
+            "min": 1
+          },
+          "required": true
+        },
+        {
+          "name": "summary",
+          "description": "What the stage does and what it costs in latency.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "kinds",
+          "description": "Kinds of model that serve the stage.",
+          "type": {
+            "array": {
+              "primitive": "string",
+              "enum": [
+                "asr",
+                "speech_translation",
+                "llm",
+                "slm",
+                "multimodal",
+                "speech_to_speech",
+                "tts",
+                "audio_understanding",
+                "realtime_conversation",
+                "vad",
+                "diarization",
+                "turn_detection",
+                "phone_recognition"
+              ]
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "sources",
+          "description": "Sources read.",
+          "type": {
+            "array": {
+              "entity": "source"
+            }
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "system",
+      "brief": "A voice system built from models",
+      "primary_key": "system_id",
+      "description": "A deployment of models on one kind of hardware: micro-root's own, or a reference stack of this collection.",
+      "fields": [
+        {
+          "name": "system_id",
+          "description": "Unique identifier, lower-case with hyphens.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "description": "'micro_root' for what micro-root runs, 'reference' for a stack assembled here from published figures.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "micro_root",
+              "reference"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "hardware_id",
+          "description": "The hardware it runs on.",
+          "type": {
+            "primitive": "string",
+            "foreignKeys": [
+              {
+                "entity": "hardware"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "summary",
+          "description": "What it is, in one or two sentences.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "budget",
+          "description": "Memory and latency of the whole system.",
+          "type": {
+            "composite": [
+              {
+                "name": "memory_mb",
+                "description": "Memory of all components together, in MB.",
+                "type": {
+                  "primitive": "number",
+                  "min": 0
+                },
+                "required": false
+              },
+              {
+                "name": "first_audio_ms",
+                "description": "From the end of speech to the first audio of the answer, in ms.",
+                "type": {
+                  "primitive": "number",
+                  "min": 0
+                },
+                "required": false
+              },
+              {
+                "name": "evidence",
+                "description": "Kind of evidence for the budget.",
+                "type": {
+                  "primitive": "string",
+                  "enum": [
+                    "verified",
+                    "makers_claim",
+                    "independent",
+                    "micro_root",
+                    "estimate",
+                    "recommendation",
+                    "open_question"
+                  ]
+                },
+                "required": true
+              },
+              {
+                "name": "note",
+                "description": "How the budget was worked out.",
+                "type": {
+                  "primitive": "string"
+                },
+                "required": false
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "components",
+          "description": "The models in it, stage by stage.",
+          "type": {
+            "array": {
+              "entity": "system_component"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "risks",
+          "description": "Risks, each as one sentence.",
+          "type": {
+            "array": {
+              "primitive": "string"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "recommendations",
+          "description": "This collection's advice, each as one sentence.",
+          "type": {
+            "array": {
+              "primitive": "string"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "sources",
+          "description": "Sources read.",
+          "type": {
+            "array": {
+              "entity": "source"
+            }
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "system_component",
+      "brief": "A stage of a system",
+      "primary_key": "component_key",
+      "parents": [
+        {
+          "entity": "system",
+          "parent_array": "components"
+        }
+      ],
+      "description": "The model and runtime a system uses for one stage, with what it takes.",
+      "fields": [
+        {
+          "name": "component_key",
+          "description": "System and position.",
+          "type": {
+            "composite": [
+              {
+                "name": "system_id",
+                "description": "The system.",
+                "type": {
+                  "primitive": "string",
+                  "foreignKeys": [
+                    {
+                      "entity": "system"
+                    }
+                  ]
+                },
+                "required": true
+              },
+              {
+                "name": "position",
+                "description": "Order in the pipeline, from 1.",
+                "type": {
+                  "primitive": "integer",
+                  "min": 1
+                },
+                "required": true
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "stage_id",
+          "description": "The stage.",
+          "type": {
+            "primitive": "string",
+            "foreignKeys": [
+              {
+                "entity": "pipeline_stage"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "model_id",
+          "description": "The model, when the stage has one.",
+          "type": {
+            "primitive": "string",
+            "foreignKeys": [
+              {
+                "entity": "model"
+              }
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "runtime_id",
+          "description": "The runtime, when known.",
+          "type": {
+            "primitive": "string",
+            "foreignKeys": [
+              {
+                "entity": "runtime"
+              }
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "footprint",
+          "description": "What the component takes.",
+          "type": {
+            "composite": [
+              {
+                "name": "memory_mb",
+                "description": "Memory in MB.",
+                "type": {
+                  "primitive": "number",
+                  "min": 0
+                },
+                "required": false
+              },
+              {
+                "name": "figure",
+                "description": "The published or measured figure for the stage, with its conditions.",
+                "type": {
+                  "primitive": "string"
+                },
+                "required": false
+              },
+              {
+                "name": "evidence",
+                "description": "Kind of evidence for the figure.",
+                "type": {
+                  "primitive": "string",
+                  "enum": [
+                    "verified",
+                    "makers_claim",
+                    "independent",
+                    "micro_root",
+                    "estimate",
+                    "recommendation",
+                    "open_question"
+                  ]
+                },
+                "required": true
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "source_id",
+          "description": "Source of the figure.",
+          "type": {
+            "primitive": "string",
+            "foreignKeys": [
+              {
+                "entity": "source"
+              }
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "note",
+          "description": "Caveats.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        }
+      ]
+    }
+  ]
+}

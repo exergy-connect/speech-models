@@ -1,0 +1,270 @@
+{
+  "metric": [
+    {
+      "metric_id": "wer",
+      "name": "Word error rate",
+      "unit": "%",
+      "better": "lower",
+      "definition": "Word error rate of a hypothesis against the reference transcript, in percent, scored per dataset after both are normalized with the Open ASR Leaderboard normalizer; an average over datasets is the unweighted mean of per-dataset WERs.",
+      "procedure": "Resample every file once to 16 kHz mono PCM and run all models on the same files and machine. Normalize with the Open ASR Leaderboard normalizer (English: lower-case, remove non-speech tags, symbols and filler words, expand contractions, spelled-out numbers to digits, US spelling, collapse spaced acronyms, map name variants; other languages: lower-case, strip punctuation, diacritics optional). Score per dataset and per language, report languages separately and compare two models only on languages both cover. The normalizer derives from Whisper's and may favour Whisper's output style.",
+      "steps": [
+        "Prepare the audio: download the chosen test sets at pinned revisions, convert every file once to 16 kHz mono 16-bit PCM WAV and keep the converted files, so every model reads the same files; for noise tests, mix noise into copies at the chosen SNRs with a fixed seed and keep those files too.",
+        "Prepare references: keep the raw reference text and, separately, the normalized reference produced by the Open ASR normalizer; for the entity and formatting checks, keep the unnormalized reference as well.",
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Offline pass, for accuracy and RTFx: transcribe every file at a stated batch size, record total audio seconds and total transcription seconds, and save each raw hypothesis with its file id.",
+        "Score: normalize hypotheses and compute WER per dataset and language (CER for zh and ko), the unweighted mean, RTFx, first-partial and final latency (median and a high percentile), revised-word counts from the partial logs, and keyword or entity error rates.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "open-asr-leaderboard-normalizer",
+        "hf-space-open-asr-leaderboard-app",
+        "arxiv-2212-04356",
+        "github-huggingface-open-asr-leaderboard",
+        "open-asr-leaderboard-submit-utils"
+      ]
+    },
+    {
+      "metric_id": "cer",
+      "name": "Character error rate",
+      "unit": "%",
+      "better": "lower",
+      "definition": "Character error rate in percent, used in place of WER for Chinese (zh) and Korean (ko), as the Open ASR Leaderboard does.",
+      "procedure": "As for WER: identical 16 kHz mono audio and machine, the Open ASR Leaderboard multilingual normalization (lower-case, strip punctuation, diacritics optional), scored per dataset and language.",
+      "steps": [
+        "Prepare the audio: download the chosen test sets at pinned revisions, convert every file once to 16 kHz mono 16-bit PCM WAV and keep the converted files, so every model reads the same files; for noise tests, mix noise into copies at the chosen SNRs with a fixed seed and keep those files too.",
+        "Prepare references: keep the raw reference text and, separately, the normalized reference produced by the Open ASR normalizer; for the entity and formatting checks, keep the unnormalized reference as well.",
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Offline pass, for accuracy and RTFx: transcribe every file at a stated batch size, record total audio seconds and total transcription seconds, and save each raw hypothesis with its file id.",
+        "Score: normalize hypotheses and compute WER per dataset and language (CER for zh and ko), the unweighted mean, RTFx, first-partial and final latency (median and a high percentile), revised-word counts from the partial logs, and keyword or entity error rates.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "open-asr-leaderboard-normalizer",
+        "hf-space-open-asr-leaderboard-app"
+      ]
+    },
+    {
+      "metric_id": "bleu",
+      "name": "BLEU",
+      "unit": "score",
+      "better": "higher",
+      "definition": "A translation quality score that model results report for speech translation; the benchmarking methodology lists it only as a metric the schema has.",
+      "procedure": "No published reference method; the benchmarking methodology does not cover translation quality."
+    },
+    {
+      "metric_id": "comet",
+      "name": "COMET",
+      "unit": "score",
+      "better": "higher",
+      "definition": "A translation quality score that model results report for speech translation; the benchmarking methodology lists it only as a metric the schema has.",
+      "procedure": "No published reference method; the benchmarking methodology does not cover translation quality."
+    },
+    {
+      "metric_id": "rtfx",
+      "name": "Inverse real-time factor (RTFx)",
+      "unit": "x real time",
+      "better": "higher",
+      "definition": "Inverse real-time factor: total audio seconds divided by total transcription seconds, pooled over the splits, as the Open ASR Leaderboard defines it.",
+      "procedure": "Run warm-up steps before timing (the leaderboard forces 10 with torch.compile) and leave model load time out. Transcribe every file in an offline pass at a stated batch size and record total audio and transcription seconds. Always give the batch size: leaderboard RTFx is measured at large batches on data-center GPUs and says little about batch-1 latency. The leaderboard paper does not say what transcription time leaves out.",
+      "steps": [
+        "Prepare the audio: download the chosen test sets at pinned revisions, convert every file once to 16 kHz mono 16-bit PCM WAV and keep the converted files, so every model reads the same files; for noise tests, mix noise into copies at the chosen SNRs with a fixed seed and keep those files too.",
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Offline pass, for accuracy and RTFx: transcribe every file at a stated batch size, record total audio seconds and total transcription seconds, and save each raw hypothesis with its file id.",
+        "Score: normalize hypotheses and compute WER per dataset and language (CER for zh and ko), the unweighted mean, RTFx, first-partial and final latency (median and a high percentile), revised-word counts from the partial logs, and keyword or entity error rates.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "open-asr-leaderboard-normalizer",
+        "hf-space-open-asr-leaderboard-app",
+        "arxiv-2510-06961",
+        "github-huggingface-open-asr-leaderboard"
+      ]
+    },
+    {
+      "metric_id": "rtf",
+      "name": "Real-time factor (RTF)",
+      "unit": "ratio",
+      "better": "lower",
+      "definition": "Real-time factor, 1/RTFx: transcription seconds per second of audio, as Rockchip's rknn_model_zoo reports it.",
+      "procedure": "Measure as for RTFx and take the inverse. Record frequency settings and whether pre- and post-processing are included: Rockchip's figures assume maximum NPU frequency and exclude them.",
+      "steps": [
+        "Prepare the audio: download the chosen test sets at pinned revisions, convert every file once to 16 kHz mono 16-bit PCM WAV and keep the converted files, so every model reads the same files; for noise tests, mix noise into copies at the chosen SNRs with a fixed seed and keep those files too.",
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Offline pass, for accuracy and RTFx: transcribe every file at a stated batch size, record total audio seconds and total transcription seconds, and save each raw hypothesis with its file id.",
+        "Score: normalize hypotheses and compute WER per dataset and language (CER for zh and ko), the unweighted mean, RTFx, first-partial and final latency (median and a high percentile), revised-word counts from the partial logs, and keyword or entity error rates.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "github-airockchip-rknn-model-zoo",
+        "open-asr-leaderboard-normalizer"
+      ]
+    },
+    {
+      "metric_id": "first_partial_ms",
+      "name": "Time to first partial transcript",
+      "unit": "ms",
+      "better": "lower",
+      "definition": "Time from the first audio sample sent to the first non-empty partial transcript, reported with the look-ahead or chunk setting; Qwen3-ASR calls it time to first token.",
+      "procedure": "No published reference method; this collection's procedure: play each file into the model in real time (no faster than real time), in chunks of a stated size at batch 1, log every partial hypothesis with a wall-clock timestamp, and report the median and a high percentile together with the chunk or look-ahead setting.",
+      "steps": [
+        "Prepare the audio: download the chosen test sets at pinned revisions, convert every file once to 16 kHz mono 16-bit PCM WAV and keep the converted files, so every model reads the same files; for noise tests, mix noise into copies at the chosen SNRs with a fixed seed and keep those files too.",
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Streaming pass, for latency and stability: for models that stream, play each file into the model in real time, in chunks of the stated size, at batch 1; log every partial hypothesis with a wall-clock timestamp; record the time of the first non-empty partial and of the final transcript, and the reference (or VAD) end-of-speech time.",
+        "Score: normalize hypotheses and compute WER per dataset and language (CER for zh and ko), the unweighted mean, RTFx, first-partial and final latency (median and a high percentile), revised-word counts from the partial logs, and keyword or entity error rates.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "arxiv-2312-17279",
+        "arxiv-2601-21337"
+      ]
+    },
+    {
+      "metric_id": "final_ms",
+      "name": "Time to final transcript",
+      "unit": "ms",
+      "better": "lower",
+      "definition": "Time from the end of speech, taken from the reference timestamp or the VAD end point, to the final transcript of the utterance, including VAD and end-of-turn delays.",
+      "procedure": "No published reference method; this collection's procedure: in the real-time streaming pass at batch 1, record the reference (or VAD) end-of-speech time and the time of the final transcript, and report the median and a high percentile. Include VAD and end-of-turn settings, since faster-whisper's default drops only silences over 2 s and Smart Turn runs about 65 ms after silence in its cloud test.",
+      "steps": [
+        "Prepare the audio: download the chosen test sets at pinned revisions, convert every file once to 16 kHz mono 16-bit PCM WAV and keep the converted files, so every model reads the same files; for noise tests, mix noise into copies at the chosen SNRs with a fixed seed and keep those files too.",
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Streaming pass, for latency and stability: for models that stream, play each file into the model in real time, in chunks of the stated size, at batch 1; log every partial hypothesis with a wall-clock timestamp; record the time of the first non-empty partial and of the final transcript, and the reference (or VAD) end-of-speech time.",
+        "Score: normalize hypotheses and compute WER per dataset and language (CER for zh and ko), the unweighted mean, RTFx, first-partial and final latency (median and a high percentile), revised-word counts from the partial logs, and keyword or entity error rates.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "github-systran-faster-whisper",
+        "github-pipecat-ai-smart-turn",
+        "arxiv-2307-14743"
+      ]
+    },
+    {
+      "metric_id": "peak_ram_mb",
+      "name": "Peak RAM",
+      "unit": "MB",
+      "better": "lower",
+      "definition": "Maximum resident set size of the process that runs the model; getrusage gives it as ru_maxrss in KiB.",
+      "procedure": "Measure the process that runs the model, since getrusage reports the largest child for child processes, not the process tree. Sample RSS during both passes and keep ru_maxrss of the model process.",
+      "steps": [
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Offline pass, for accuracy and RTFx: transcribe every file at a stated batch size, record total audio seconds and total transcription seconds, and save each raw hypothesis with its file id.",
+        "Streaming pass, for latency and stability: for models that stream, play each file into the model in real time, in chunks of the stated size, at batch 1; log every partial hypothesis with a wall-clock timestamp; record the time of the first non-empty partial and of the final transcript, and the reference (or VAD) end-of-speech time.",
+        "Sample resources: during both passes sample RSS, device memory and CPU/GPU utilization at a fixed interval, and keep ru_maxrss of the model process.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "man7-getrusage"
+      ]
+    },
+    {
+      "metric_id": "vram_mb",
+      "name": "Peak VRAM",
+      "unit": "MB",
+      "better": "lower",
+      "definition": "Peak device (GPU) memory use during a run; faster-whisper reports it as \"VRAM Usage\".",
+      "procedure": "No published sampling method was read; this collection samples the device's memory use during the whole run, for example through NVML, and keeps the peak.",
+      "steps": [
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Offline pass, for accuracy and RTFx: transcribe every file at a stated batch size, record total audio seconds and total transcription seconds, and save each raw hypothesis with its file id.",
+        "Streaming pass, for latency and stability: for models that stream, play each file into the model in real time, in chunks of the stated size, at batch 1; log every partial hypothesis with a wall-clock timestamp; record the time of the first non-empty partial and of the final transcript, and the reference (or VAD) end-of-speech time.",
+        "Sample resources: during both passes sample RSS, device memory and CPU/GPU utilization at a fixed interval, and keep ru_maxrss of the model process.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "github-systran-faster-whisper"
+      ]
+    },
+    {
+      "metric_id": "load_s",
+      "name": "Model load time",
+      "unit": "s",
+      "better": "lower",
+      "definition": "Time to load the model, reported separately and left out of RTFx.",
+      "procedure": "Time the model load and record it before the warm-up utterances.",
+      "steps": [
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "arxiv-2510-06961",
+        "github-huggingface-open-asr-leaderboard"
+      ]
+    },
+    {
+      "metric_id": "score",
+      "name": "Benchmark score",
+      "unit": "score",
+      "better": "neither",
+      "definition": "A benchmark's own score; the benchmarking methodology lists it only as a metric the schema has.",
+      "procedure": "No published reference method; the benchmarking methodology does not cover it."
+    },
+    {
+      "metric_id": "cpu_utilization",
+      "name": "CPU and GPU utilization",
+      "unit": "%",
+      "better": "neither",
+      "definition": "CPU and GPU utilization during a run, given as mean and peak, with the thread count.",
+      "procedure": "No published reference method; this collection samples utilization at a fixed interval, for example 100 ms (a suggestion, not from a source), during both passes, gives the mean and the peak, and records thread counts (faster-whisper's CPU figures use 8 threads).",
+      "steps": [
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Offline pass, for accuracy and RTFx: transcribe every file at a stated batch size, record total audio seconds and total transcription seconds, and save each raw hypothesis with its file id.",
+        "Streaming pass, for latency and stability: for models that stream, play each file into the model in real time, in chunks of the stated size, at batch 1; log every partial hypothesis with a wall-clock timestamp; record the time of the first non-empty partial and of the final transcript, and the reference (or VAD) end-of-speech time.",
+        "Sample resources: during both passes sample RSS, device memory and CPU/GPU utilization at a fixed interval, and keep ru_maxrss of the model process.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "github-systran-faster-whisper"
+      ]
+    },
+    {
+      "metric_id": "keyword_error_rate",
+      "name": "Keyword and entity error rate",
+      "unit": "%",
+      "better": "lower",
+      "definition": "Error rate on names, numbers, technical terms and other key words or entities, reported apart from WER because the normalizer turns number words into digits, which can hide formatting errors.",
+      "procedure": "Published methods: Individual Word Error Rate on Earnings-22 (119 hours of accented earnings calls); SPGISpeech's fully formatted references to test formatting once normalization is removed; the Open ASR Leaderboard entity sets Voice Arena Entity (931 recordings of 133 entity-dense sentences in 7 accents) and VoiceCodeBench (300 workplace recordings, exact entity match CTEM with a pinned LLM judge). Keep the unnormalized reference for these checks. For a list of the names and terms an application needs there is no published reference method; this collection suggests measuring keyword error rate on such a list.",
+      "steps": [
+        "Prepare the audio: download the chosen test sets at pinned revisions, convert every file once to 16 kHz mono 16-bit PCM WAV and keep the converted files, so every model reads the same files; for noise tests, mix noise into copies at the chosen SNRs with a fixed seed and keep those files too.",
+        "Prepare references: keep the raw reference text and, separately, the normalized reference produced by the Open ASR normalizer; for the entity and formatting checks, keep the unnormalized reference as well.",
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Offline pass, for accuracy and RTFx: transcribe every file at a stated batch size, record total audio seconds and total transcription seconds, and save each raw hypothesis with its file id.",
+        "Score: normalize hypotheses and compute WER per dataset and language (CER for zh and ko), the unweighted mean, RTFx, first-partial and final latency (median and a high percentile), revised-word counts from the partial logs, and keyword or entity error rates.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "arxiv-2203-15591",
+        "arxiv-2104-02014",
+        "github-huggingface-open-asr-leaderboard"
+      ]
+    },
+    {
+      "metric_id": "revision_rate",
+      "name": "Interim revision rate",
+      "unit": "%",
+      "better": "lower",
+      "definition": "How many previously shown words in partial hypotheses change later, at word and segment level, following Shangguan et al., who show that quality gains can come at a cost in stability.",
+      "procedure": "In the real-time streaming pass, log every partial hypothesis with a wall-clock timestamp and count the revised words from the partial logs. Only the approach of Shangguan et al. was read, not their exact formula.",
+      "steps": [
+        "Prepare the audio: download the chosen test sets at pinned revisions, convert every file once to 16 kHz mono 16-bit PCM WAV and keep the converted files, so every model reads the same files; for noise tests, mix noise into copies at the chosen SNRs with a fixed seed and keep those files too.",
+        "Fix the machine: use one machine for all models; write down CPU, GPU or NPU, driver, operating system, frequency governor, thread count, runtime and its version, model file and precision; close other workloads.",
+        "Load and warm up: time the model load and record it, then run ten warm-up utterances that are not scored.",
+        "Streaming pass, for latency and stability: for models that stream, play each file into the model in real time, in chunks of the stated size, at batch 1; log every partial hypothesis with a wall-clock timestamp; record the time of the first non-empty partial and of the final transcript, and the reference (or VAD) end-of-speech time.",
+        "Score: normalize hypotheses and compute WER per dataset and language (CER for zh and ko), the unweighted mean, RTFx, first-partial and final latency (median and a high percentile), revised-word counts from the partial logs, and keyword or entity error rates.",
+        "Record: enter each figure in the data as a model result with its setup string, and keep the raw hypotheses and logs with the run."
+      ],
+      "sources": [
+        "arxiv-2006-01416"
+      ]
+    }
+  ]
+}

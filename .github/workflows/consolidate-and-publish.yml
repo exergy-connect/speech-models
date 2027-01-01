@@ -1,13 +1,14 @@
 # Run the xFrame consolidator on the model data, check it, and publish the site.
 #
-# Pull requests: consolidate and check only. The committed xframe/output must
-# match what the consolidator makes.
-# main: consolidate and check, write the fresh model data into docs/data, and
-# publish docs/ to GitHub Pages. Nothing is committed back: main takes changes
-# through pull requests only.
+# The consolidator writes to xframe/output, which is a link to docs/data, so
+# the consolidated files are generated in one place, under docs/, where the
+# site reads them. They are never committed: the runner generates them, and
+# the site is published from the runner's docs/.
 #
-# It runs only when the data, the model, the site (docs/), the checks or the
-# pages change, so Pages is rebuilt only after a consolidation.
+# Pull requests: consolidate and check only; nothing is published.
+# main, and a manual run on main: consolidate, check, and publish docs/ to
+# GitHub Pages through the "github-pages" environment, whose protection rules
+# (Settings > Environments) can hold a deployment for approval.
 name: Consolidate and publish
 
 on:
@@ -19,14 +20,12 @@ on:
       - xframe/data/**
       - docs/**
       - tools/**
-      - '**.md'
       - .github/workflows/consolidate-and-publish.yml
   pull_request:
     paths:
       - xframe/**
       - docs/**
       - tools/**
-      - '**.md'
       - .github/workflows/consolidate-and-publish.yml
   workflow_dispatch:
     inputs:
@@ -47,14 +46,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Keep the committed output to compare with
-        run: cp -r xframe/output "$RUNNER_TEMP/committed-output"
-
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
 
-      - name: Run xFrame consolidator
+      - name: Run xFrame consolidator (writes docs/data through xframe/output)
         uses: exergy-connect/xFrame.ai/actions/consolidate@main
         with:
           working-dir: xframe
@@ -62,30 +58,20 @@ jobs:
           note: ${{ inputs.note != '' && inputs.note || format('CI consolidate of {0}', github.sha) }}
 
       - name: Check keys, sources and evidence
-        run: python3 tools/check_data.py xframe/data
+        run: python3 tools/check_data.py xframe
 
-      - name: Check that the generated pages are current
-        run: python3 tools/build_pages.py --check
-
-      - name: Check that the committed output is current
-        run: python3 tools/check_output.py "$RUNNER_TEMP/committed-output" xframe/output
-
-      - name: Write the model data into the site
-        if: github.event_name != 'pull_request'
-        run: |
-          set -euo pipefail
-          mkdir -p docs/data
-          cp xframe/output/consolidated_data.js xframe/output/consolidated_data.json docs/data/
+      - name: Check that the site has its data
+        run: test -s docs/data/consolidated_data.js
 
       - name: Keep the site for publishing
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: docs
 
   pages-check:
     needs: consolidate
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: read

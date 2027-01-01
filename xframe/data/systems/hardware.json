@@ -1,0 +1,173 @@
+{
+  "hardware": [
+    {
+      "hardware_id": "amd-ryzen-7-pro-4750u-cpu",
+      "name": "AMD Ryzen 7 PRO 4750U CPU",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "8-core laptop CPU of 2020; transcribe.cpp CPU backend, 2026-09-14."
+    },
+    {
+      "hardware_id": "amd-ryzen-9-5900x-cpu",
+      "name": "AMD Ryzen 9 5900X",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "amd-ryzen-9800x3d-cpu",
+      "name": "AMD Ryzen 7 9800X3D CPU",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "Desktop CPU used in onnx-asr's benchmark table."
+    },
+    {
+      "hardware_id": "amd-threadripper-3960x-cpu",
+      "name": "AMD Ryzen Threadripper 3960X (one thread)",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "arm-cortex-a53-cpu",
+      "name": "Arm Cortex-A53 CPU",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "Low-end embedded Arm core used in onnx-asr's benchmark table; board and core count not stated there."
+    },
+    {
+      "hardware_id": "aws-c7a-2xlarge-cpu",
+      "name": "AWS c7a.2xlarge",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "aws-t3-medium-cpu",
+      "name": "AWS t3.medium",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "intel-i7-11700k-cpu",
+      "name": "Intel Core i7-11700K CPU",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "8 cores, AVX-512; NeMo-Speech.cpp ran it with 8 threads."
+    },
+    {
+      "hardware_id": "intel-i7-12700k",
+      "name": "Intel Core i7-12700K",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "Desktop x86 CPU; faster-whisper's CPU benchmark used 8 threads."
+    },
+    {
+      "hardware_id": "mx150",
+      "name": "NVIDIA GeForce MX150 in the ThinkPad T480",
+      "kind": "nvidia_gpu",
+      "micro_root": true,
+      "note": "Pascal sm_61; micro-root reserves 1032 to 1088 MiB of VRAM for Canary."
+    },
+    {
+      "hardware_id": "nvidia-a100",
+      "name": "NVIDIA A100",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "note": "Data-centre GPU used for Open ASR Leaderboard RTFx (A100-SXM4-80GB)."
+    },
+    {
+      "hardware_id": "nvidia-a800",
+      "name": "NVIDIA A800",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "note": "Used for the SenseVoice latency figures in the FunAudioLLM paper."
+    },
+    {
+      "hardware_id": "nvidia-h100",
+      "name": "NVIDIA H100",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "memory_mb": 80000
+    },
+    {
+      "hardware_id": "nvidia-l4",
+      "name": "NVIDIA L4",
+      "kind": "nvidia_gpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "nvidia-rtx-4090",
+      "name": "NVIDIA GeForce RTX 4090",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "memory_mb": 24576,
+      "note": "24 GB."
+    },
+    {
+      "hardware_id": "nvidia-rtx-6000-ada",
+      "name": "NVIDIA RTX 6000 Ada Generation",
+      "kind": "nvidia_gpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "nvidia-rtx-pro-5000-blackwell",
+      "name": "NVIDIA RTX PRO 5000 Blackwell",
+      "kind": "nvidia_gpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "nvidia-t4",
+      "name": "NVIDIA T4",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "note": "Turing data-centre GPU used in onnx-asr's benchmark table."
+    },
+    {
+      "hardware_id": "orange-pi-5b-cpu",
+      "name": "Orange Pi 5B CPU (RK3588S: 4 Cortex-A76, 4 Cortex-A55)",
+      "kind": "cpu",
+      "micro_root": true,
+      "note": "micro-root boots it bare metal; decoder weight reads run at about 26 GB/s on the A76 cores (micro-root-orange-pi-canary)."
+    },
+    {
+      "hardware_id": "orange-pi-5b-npu",
+      "name": "Orange Pi 5B with the RK3588 NPU",
+      "kind": "mixed",
+      "micro_root": true,
+      "note": "Three NPU cores with the CPU: the NPU takes INT8 products, the fast cores the rest."
+    },
+    {
+      "hardware_id": "raspberry-pi-4b-cpu",
+      "name": "Raspberry Pi 4 Model B (Rev 1.5) CPU",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "raspberry-pi-5",
+      "name": "Raspberry Pi 5",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "4x Cortex-A76 at 2.4 GHz.",
+      "memory_mb": 16000
+    },
+    {
+      "hardware_id": "rk3588-cpu",
+      "name": "Rockchip RK3588 CPU (4x Cortex-A76 + 4x Cortex-A55)",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "Third-party figures on RK3588 boards, not on micro-root's Orange Pi 5B."
+    },
+    {
+      "hardware_id": "rk3588-npu",
+      "name": "Rockchip RK3588 NPU",
+      "kind": "npu",
+      "micro_root": false,
+      "note": "Three-core NPU; figures from Rockchip and sherpa-onnx, usually on one core. The Orange Pi 5B's RK3588S has the same NPU but these are not micro-root measurements."
+    },
+    {
+      "hardware_id": "t480-cpu",
+      "name": "ThinkPad T480 CPU (Intel Core i7-8650U)",
+      "kind": "cpu",
+      "micro_root": true,
+      "note": "Eight logical CPUs; micro-root's Canary measurements of 2026-12-16."
+    }
+  ]
+}

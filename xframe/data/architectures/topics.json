@@ -1,0 +1,5510 @@
+{
+  "topic": [
+    {
+      "topic_id": "architectures",
+      "area": "architectures",
+      "title": "Architectures",
+      "summary": "How each model architecture behind the profiles turns audio or text into output, and what that means for latency, accuracy, memory and the stability of interim transcripts. Streaming and multilingual decoding are treated across the families.",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "method",
+          "statement": "In the architecture records, 'native' streaming means the model emits output as audio arrives, 'chunked' means it is run on overlapping windows or chunks, and 'offline' means it reads a whole utterance.",
+          "evidence": "estimate",
+          "note": "This collection's definition of the streaming field of the architecture records."
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "latency",
+          "statement": "Attention decoders run once per output token, while CTC and TDT models skip that loop. On the Open ASR Leaderboard FastConformer CTC Large reaches RTFx 6400 and Parakeet TDT 0.6B v2 RTFx 3390, against an average of 201 for Whisper-based models.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2510-06961"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "fastconformer-tdt",
+            "transformer-aed"
+          ],
+          "metrics": [
+            "rtfx"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "accuracy",
+          "statement": "Conformer encoders with Transformer or LLM decoders hold the best average WER on the Open ASR Leaderboard.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2510-06961"
+          ],
+          "architectures": [
+            "fastconformer-aed",
+            "speech-llm"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "accuracy",
+          "statement": "On the same cache-aware streaming FastConformer encoder, a CTC head is less accurate than an RNN-T head at every latency: 7.1% against 6.3% WER at 1360 ms.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-ctc",
+            "fastconformer-rnnt"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "memory",
+          "statement": "An encoder-decoder recognizer holds an encoder, a decoder and a KV cache that grows with the output, and a speech LLM adds a whole LLM decoder and its cache.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2310-13289"
+          ],
+          "architectures": [
+            "fastconformer-aed",
+            "transformer-aed",
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "memory",
+          "statement": "whisper.cpp lists about 3.9 GB of memory for Whisper large.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp"
+          ],
+          "models": [
+            "whisper-large-v3"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ],
+          "runtimes": [
+            "whisper-cpp"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "stability",
+          "statement": "Models that re-decode a growing buffer (Whisper, Canary, Qwen3-ASR) can change words already shown and need a commit policy such as local agreement.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2307-14743",
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "whisper-large-v3",
+            "canary-1b-v2",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "transformer-aed",
+            "fastconformer-aed",
+            "speech-llm"
+          ],
+          "metrics": [
+            "revision_rate"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "stability",
+          "statement": "Cache-aware streaming transducers process each frame once and mostly append to the transcript rather than rewrite it.",
+          "evidence": "verified",
+          "note": "The mechanism is verified; no source gives figures for it.",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "revision_rate"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "open_question",
+          "statement": "No source in this collection gives revision rates (words changed after display) for any of the architectures, cache-aware transducers included.",
+          "evidence": "open_question",
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "open_question",
+          "statement": "No source gives peak memory for speech LLMs on commodity hardware.",
+          "evidence": "open_question",
+          "architectures": [
+            "speech-llm"
+          ],
+          "metrics": [
+            "peak_ram_mb",
+            "vram_mb"
+          ]
+        }
+      ],
+      "sources": [
+        "arxiv-2510-06961",
+        "arxiv-2312-17279",
+        "github-ggml-org-whisper-cpp",
+        "arxiv-2310-13289",
+        "arxiv-2307-14743",
+        "arxiv-2601-21337"
+      ]
+    },
+    {
+      "topic_id": "architectures-encoder-decoder",
+      "area": "architectures",
+      "title": "Encoder-decoder (attention) recognizers",
+      "summary": "Attention encoder-decoder (AED) speech recognizers: NVIDIA Canary (FastConformer encoder, Transformer decoder), OpenAI Whisper (Transformer encoder and decoder) and the first-generation Moonshine models.",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "how_it_works",
+          "statement": "In an attention encoder-decoder recognizer an encoder reads the audio and an attention decoder writes text one token at a time, attending to the whole encoded input. Unlike CTC, it does not assume that output tokens are conditionally independent.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-1508-01211"
+          ],
+          "architectures": [
+            "fastconformer-aed",
+            "transformer-aed",
+            "moonshine-aed",
+            "fastconformer-ctc"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "how_it_works",
+          "statement": "Canary-1B v2 has 978M parameters: a FastConformer encoder with 32 layers and a Transformer decoder with 8 layers, with a tokenizer of 16,384 tokens.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-canary-1b-v2",
+            "hf-nvidia-canary-1b-v2-config"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "languages",
+          "statement": "Canary-1B v2 covers 25 mainly European languages.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2509-14128"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "translation",
+          "statement": "In Canary-1B v2 a task prompt selects transcription or translation and the language; NVIDIA's examples always pass source_lang and target_lang.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "how_it_works",
+          "statement": "The FastConformer encoder downsamples 8x, from 10 ms to 80 ms frames, and uses 2.9x fewer encoder multiply-accumulates than Conformer. Its encoder throughput is 2.8x higher at equal or better LibriSpeech WER (RNN-T test-other: 4.99 against 5.19). Limited-context attention lets FastConformer handle audio up to 11 hours.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2305-05084"
+          ],
+          "architectures": [
+            "fastconformer-aed",
+            "fastconformer-rnnt",
+            "fastconformer-ctc",
+            "fastconformer-tdt"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "timestamps",
+          "statement": "Canary's timestamps do not come from its decoder: they come from the NeMo Forced Aligner with an auxiliary CTC model.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2509-14128",
+            "hf-transformers-doc-canary"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed",
+            "fastconformer-ctc"
+          ],
+          "runtimes": [
+            "nemo"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "memory",
+          "statement": "Canary-1B v2's auxiliary timestamps_asr_model is packed in the .nemo file and can be removed to save memory.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "runtimes": [
+            "nemo"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "how_it_works",
+          "statement": "Whisper reads fixed 30-second log-mel windows. For long audio Whisper shifts the window using its own predicted timestamps, with beam search (5 beams) and temperature fallback.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2212-04356"
+          ],
+          "models": [
+            "whisper-tiny",
+            "whisper-tiny-en",
+            "whisper-base",
+            "whisper-small",
+            "whisper-medium",
+            "whisper-large-v3",
+            "whisper-large-v3-turbo",
+            "distil-large-v3-5"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "languages",
+          "statement": "In Whisper, special tokens select language, task and timestamps; the Whisper tokenizer has 100 language codes.",
+          "evidence": "verified",
+          "sources": [
+            "github-openai-whisper-tokenizer"
+          ],
+          "models": [
+            "whisper-tiny",
+            "whisper-tiny-en",
+            "whisper-base",
+            "whisper-small",
+            "whisper-medium",
+            "whisper-large-v3",
+            "whisper-large-v3-turbo",
+            "distil-large-v3-5"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "how_it_works",
+          "statement": "Whisper large-v3-turbo keeps 32 encoder layers but has 4 decoder layers, with 128 mel bins.",
+          "evidence": "verified",
+          "sources": [
+            "hf-openai-whisper-large-v3-turbo-config"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "overview",
+          "statement": "OpenAI gives two parameter counts for Whisper large-v3-turbo, 809M and 798M.",
+          "evidence": "verified",
+          "note": "Verified that both figures appear in OpenAI's pages.",
+          "sources": [
+            "github-openai-whisper",
+            "github-openai-whisper-model-card"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "timestamps",
+          "statement": "Whisper's word timestamps take the cross-attention weights of designated alignment heads, median-filter them and run dynamic time warping.",
+          "evidence": "verified",
+          "sources": [
+            "github-openai-whisper-timing"
+          ],
+          "models": [
+            "whisper-tiny",
+            "whisper-tiny-en",
+            "whisper-base",
+            "whisper-small",
+            "whisper-medium",
+            "whisper-large-v3",
+            "whisper-large-v3-turbo",
+            "distil-large-v3-5"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "how_it_works",
+          "statement": "Moonshine drops Whisper's fixed window: it uses rotary position embeddings and is trained without zero-padding, so compute follows the actual audio length. The makers report 5x less compute than Whisper tiny.en on a 10 s clip, with no WER loss.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2410-15608"
+          ],
+          "models": [
+            "moonshine-tiny",
+            "moonshine-base",
+            "whisper-tiny-en"
+          ],
+          "architectures": [
+            "moonshine-aed",
+            "transformer-aed"
+          ],
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "latency",
+          "statement": "An attention decoder runs once per output token. On the Open ASR Leaderboard, Conformer-based models with LLM or Transformer decoders average RTFx 758, against 201 for Whisper-based ones.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2510-06961"
+          ],
+          "architectures": [
+            "fastconformer-aed",
+            "speech-llm",
+            "transformer-aed"
+          ],
+          "metrics": [
+            "rtfx"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "accuracy",
+          "statement": "Conformer encoders with Transformer decoders hold the best average WER on the Open ASR Leaderboard.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2510-06961"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "accuracy",
+          "statement": "The makers say Canary-1B-v2 beats Whisper-large-v3 on English while running 10x faster.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2509-14128"
+          ],
+          "models": [
+            "canary-1b-v2",
+            "whisper-large-v3"
+          ],
+          "architectures": [
+            "fastconformer-aed",
+            "transformer-aed"
+          ],
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "memory",
+          "statement": "An encoder-decoder recognizer holds the encoder, the decoder and a decoder KV cache that grows with the output. whisper.cpp lists, as disk then memory: Whisper tiny 75 MiB and ~273 MB, medium 1.5 GiB and ~2.1 GB, large 2.9 GiB and ~3.9 GB.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp"
+          ],
+          "models": [
+            "whisper-tiny",
+            "whisper-medium",
+            "whisper-large-v3"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ],
+          "runtimes": [
+            "whisper-cpp"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "memory",
+          "statement": "micro-root's Q8_0 GGUF of Canary-1B v2 is 1,044,813,184 bytes.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-canary-readme"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "stability",
+          "statement": "Attention encoder-decoder recognizers have no frame-synchronous output: streaming them means re-decoding overlapping audio, so earlier words can change until they are committed.",
+          "evidence": "verified",
+          "note": "Verified as the mechanism of Whisper-Streaming.",
+          "sources": [
+            "arxiv-2307-14743"
+          ],
+          "architectures": [
+            "fastconformer-aed",
+            "transformer-aed",
+            "moonshine-aed"
+          ],
+          "metrics": [
+            "revision_rate"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "risk",
+          "statement": "Attention decoders can produce text that is not in the audio: about 1% of Whisper transcriptions in one study held hallucinated phrases, more often for speakers with long pauses.",
+          "evidence": "independent",
+          "sources": [
+            "arxiv-2402-08021"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "risk",
+          "statement": "Canary-1B-v2 was trained with non-speech audio to reduce hallucination.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2509-14128"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "streaming",
+          "statement": "Whisper large-v3-turbo has a 30 s receptive field and is not real-time out of the box.",
+          "evidence": "verified",
+          "sources": [
+            "hf-openai-whisper-large-v3-turbo"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "streaming",
+          "statement": "whisper.cpp's stream example re-runs transcription every 0.5 s over a sliding window.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ],
+          "runtimes": [
+            "whisper-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "streaming",
+          "statement": "Canary-1B v2 is offline. Long audio is chunked dynamically with 1 s overlap, which turns on for audio longer than 40 s.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "streaming",
+          "statement": "micro-root builds live previews on Canary-1B v2 by decoding the audio so far, starting 624 ms after voice onset and then every 384 ms. This is micro-root's own scheme, not a model feature.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-t480-canary"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "metrics": [
+            "first_partial_ms"
+          ],
+          "hardware": [
+            "t480-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "open_question",
+          "statement": "No source gives a revision rate (words changed after display) for Whisper or Canary used in streaming.",
+          "evidence": "open_question",
+          "models": [
+            "whisper-large-v3-turbo",
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "transformer-aed",
+            "fastconformer-aed"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "open_question",
+          "statement": "The size gap of about 95 MB between micro-root's Q8_0 Canary-1B v2 file and transcribe.cpp's is probably the missing auxiliary CTC timestamp model, but the tensor lists were not compared.",
+          "evidence": "open_question",
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "micro-root",
+            "transcribe-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        }
+      ],
+      "sources": [
+        "arxiv-1508-01211",
+        "arxiv-2305-05084",
+        "arxiv-2509-14128",
+        "hf-transformers-doc-canary",
+        "hf-nvidia-canary-1b-v2",
+        "hf-nvidia-canary-1b-v2-config",
+        "hf-nvidia-canary-180m-flash",
+        "hf-nvidia-canary-1b-flash",
+        "arxiv-2212-04356",
+        "arxiv-2307-14743",
+        "arxiv-1706-03762",
+        "hf-openai-whisper-large-v3-turbo",
+        "hf-openai-whisper-large-v3-turbo-config",
+        "github-openai-whisper",
+        "github-openai-whisper-model-card",
+        "github-openai-whisper-tokenizer",
+        "github-openai-whisper-timing",
+        "arxiv-2410-15608",
+        "arxiv-2510-06961",
+        "arxiv-2402-08021",
+        "github-ggml-org-whisper-cpp",
+        "micro-root-canary-readme",
+        "micro-root-t480-canary"
+      ]
+    },
+    {
+      "topic_id": "architectures-transducer",
+      "area": "architectures",
+      "title": "Transducers: RNN-T, TDT and cache-aware streaming",
+      "summary": "Transducer recognizers: the RNN-Transducer, NVIDIA's Token-and-Duration Transducer (TDT) used by Parakeet, and the cache-aware streaming FastConformer used by the Nemotron streaming models.",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "how_it_works",
+          "statement": "In an RNN-Transducer an encoder, a prediction network over past tokens and a joint network emit a token or a blank at each encoder frame. The RNN-T learns the alignment itself, so none has to be supplied in advance.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-1211-3711",
+            "hf-transformers-doc-parakeet"
+          ],
+          "architectures": [
+            "fastconformer-rnnt"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "how_it_works",
+          "statement": "In the Token-and-Duration Transducer (TDT) the joint network also predicts how many frames to skip, so decoding jumps over blank frames instead of visiting each one.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2304-06795"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2",
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "latency",
+          "statement": "The TDT paper's abstract reports ASR up to 2.82x faster than conventional transducers, with better accuracy.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2304-06795"
+          ],
+          "architectures": [
+            "fastconformer-tdt",
+            "fastconformer-rnnt"
+          ],
+          "metrics": [
+            "rtfx",
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "translation",
+          "statement": "The TDT paper's abstract reports speech translation 2.27x faster than conventional transducers, with +1 BLEU on MUST-C.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2304-06795"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "metrics": [
+            "bleu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "latency",
+          "statement": "The TDT paper's abstract reports intent classification and slot filling 1.28x faster than conventional transducers.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2304-06795"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "timestamps",
+          "statement": "Transducer tokens come with frame positions: TDT predicts a duration for each token, while RNN-T places each token at a single frame.",
+          "evidence": "verified",
+          "sources": [
+            "hf-transformers-doc-parakeet"
+          ],
+          "architectures": [
+            "fastconformer-tdt",
+            "fastconformer-rnnt"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "timestamps",
+          "statement": "Parakeet TDT 0.6B v3 lists word- and segment-level timestamps as a feature and returns char, word and segment timestamps from transcribe(timestamps=True).",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0-6b-v3"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "runtimes": [
+            "nemo"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "how_it_works",
+          "statement": "The cache-aware streaming FastConformer encoder is trained with limited left context and chunk-aware look-ahead. At inference it keeps a cache of K−1 steps for each depthwise convolution and a self-attention cache that grows up to the left-context size.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "how_it_works",
+          "statement": "The cache-aware FastConformer processes each chunk once, so streaming and offline compute are equal for chunk-aware models. One encoder feeds both a CTC head and an RNN-T head.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-ctc",
+            "fastconformer-rnnt"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "streaming",
+          "statement": "The Nemotron Speech Streaming EN card says the model caches every encoder self-attention and convolution state, so each frame is processed once with no overlapping computation, unlike buffered streaming.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-nemotron-speech-streaming-en-0-6b"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "latency",
+          "statement": "On the Open ASR Leaderboard, Parakeet TDT 0.6B v2 reaches RTFx 3390, ranked 10th on WER, and Parakeet CTC 1.1B RTFx 2730.",
+          "evidence": "verified",
+          "note": "Verified as figures in the paper.",
+          "sources": [
+            "arxiv-2510-06961"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2"
+          ],
+          "architectures": [
+            "fastconformer-tdt",
+            "fastconformer-ctc"
+          ],
+          "metrics": [
+            "rtfx",
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "accuracy",
+          "statement": "One cache-aware hybrid RNN-T model runs at several latencies: at 0, 40, 240, 520, 680 and 1360 ms look-ahead it has WER 9.5, 9.0, 7.8, 7.5, 7.3 and 6.3 on LibriSpeech test-other.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "open_question",
+          "statement": "The cache-aware streaming paper calls cache-aware models \"significantly faster\" than buffered streaming but gives no timings.",
+          "evidence": "open_question",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "latency",
+          "statement": "NeMo-Speech.cpp runs Nemotron Speech Streaming EN at Q8_0 with 160 ms chunks on an RTX 4090 at 2.3 ms of compute per chunk and 66.6× throughput, with 2.66% WER on LibriSpeech test-clean.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-benchmark"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "metrics": [
+            "rtfx",
+            "wer"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "nvidia-rtx-4090"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "latency",
+          "statement": "NeMo-Speech.cpp runs Nemotron Speech Streaming EN at Q8_0 with 160 ms chunks on an i7-11700K with 8 threads at 27.0 ms of compute per chunk and 5.6× throughput, with 3.00% WER on a 100-utterance subset of LibriSpeech test-clean.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-benchmark"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "metrics": [
+            "rtfx",
+            "wer"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "intel-i7-11700k-cpu"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "latency",
+          "statement": "At 1.12 s chunks the i7-11700K CPU needs 42.7 ms per chunk for Nemotron Speech Streaming EN in NeMo-Speech.cpp and runs at 19.2×.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-benchmark"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "metrics": [
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "intel-i7-11700k-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "comparison",
+          "statement": "On LibriSpeech test-other, with models trained on LibriSpeech, a cache-aware RNN-T with chunk-aware look-ahead reaches 6.3% WER at 1360 ms latency, against 11.3% at 2000 ms for a buffered RNN-T.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-rnnt"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "comparison",
+          "statement": "On LibriSpeech test-other, with models trained on LibriSpeech, a cache-aware CTC reaches 7.1% WER at 1360 ms latency, against 8.0% at 1500 ms for a buffered CTC.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-ctc"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "accuracy",
+          "statement": "Trained on ASRSET 3.0 data, the cache-aware RNN-T reaches 6.4 WER at 40 ms and 5.4 at 520 ms.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "memory",
+          "statement": "The weights of the current 0.6B transducers are small: NVIDIA's own Q8_0 GGUFs are 714 MB (Parakeet TDT 0.6B v3), 700 MB (Nemotron Speech Streaming EN) and 742 MB (Nemotron 3.5 ASR Streaming).",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0.6b-v3-files",
+            "hf-nvidia-nemotron-speech-streaming-en-0.6b-files",
+            "hf-nvidia-nemotron-3.5-asr-streaming-0.6b-files"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-tdt",
+            "fastconformer-cache-aware"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "memory",
+          "statement": "The cache-aware encoder's state is bounded by the left context.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "open_question",
+          "statement": "No source gives peak RAM at run time for the 0.6B transducers.",
+          "evidence": "open_question",
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-tdt",
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "stability",
+          "statement": "Transducer output is frame-synchronous, so with a streaming encoder greedy partial results should mostly grow by appending.",
+          "evidence": "estimate",
+          "note": "A hypothesis drawn from the frame-synchronous output, not a measurement.",
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-rnnt",
+            "fastconformer-tdt"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "stability",
+          "statement": "In a cache-aware model, CTC revisions come only from look-ahead.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-ctc"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "open_question",
+          "statement": "No source measures revision rates for Parakeet or Nemotron partial transcripts.",
+          "evidence": "open_question",
+          "models": [
+            "parakeet-tdt-0.6b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "streaming",
+          "statement": "Parakeet TDT has no native streaming: NeMo's buffered RNN-T script for Parakeet TDT 0.6B v3 uses chunk_secs=2, left_context_secs=10 and right_context_secs=2.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0.6b-v3"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "runtimes": [
+            "nemo"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "runtime",
+          "statement": "NeMo-Speech.cpp rejects streaming requests for Parakeet TDT.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-asr-models"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2",
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "runtime",
+          "statement": "sherpa-onnx offers only VAD-based \"simulated streaming\" for Parakeet TDT.",
+          "evidence": "verified",
+          "sources": [
+            "sherpa-onnx-nemo-transducer"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v2",
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "overview",
+          "statement": "No model in the data uses a plain FastConformer RNN-T; the Nemotron streaming models use an RNN-T head on the cache-aware encoder.",
+          "evidence": "estimate",
+          "note": "Read off the model records of this collection, not from one source.",
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-rnnt",
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "open_question",
+          "statement": "The Parakeet TDT 0.6B v3 card does not say how its timestamps are computed; predicted token durations are the usual explanation, but this was not verified in the TDT paper.",
+          "evidence": "open_question",
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "open_question",
+          "statement": "The Parakeet TDT 0.6B v2 card that was read gives no streaming settings.",
+          "evidence": "open_question",
+          "models": [
+            "parakeet-tdt-0.6b-v2"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ]
+        }
+      ],
+      "sources": [
+        "arxiv-1211-3711",
+        "arxiv-2304-06795",
+        "arxiv-2305-05084",
+        "arxiv-2312-17279",
+        "arxiv-2510-06961",
+        "hf-transformers-doc-parakeet",
+        "hf-nvidia-parakeet-tdt-0.6b-v3",
+        "hf-nvidia-parakeet-tdt-0.6b-v3-config",
+        "hf-nvidia-parakeet-tdt-0-6b-v3",
+        "hf-nvidia-nemotron-speech-streaming-en-0.6b",
+        "hf-nvidia-nemotron-speech-streaming-en-0-6b",
+        "hf-nvidia-nemotron-3.5-asr-streaming-0.6b",
+        "github-nvidia-nemo-speech",
+        "github-nvidia-nemo-speech-cpp-benchmark",
+        "github-nvidia-nemo-speech-cpp-asr-models",
+        "sherpa-onnx-nemo-transducer",
+        "github-transformers-docs-asr"
+      ]
+    },
+    {
+      "topic_id": "architectures-ctc",
+      "area": "architectures",
+      "title": "CTC recognizers",
+      "summary": "Recognizers trained with Connectionist Temporal Classification (CTC): FastConformer CTC, the non-autoregressive SenseVoice encoder, and wav2vec 2.0 models with a CTC head (MMS, Omnilingual ASR CTC).",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "how_it_works",
+          "statement": "A CTC model predicts a token for each frame, including a blank symbol. Decoding collapses repeated tokens and blanks in one pass with no autoregressive loop, and output tokens are treated as conditionally independent of each other.",
+          "evidence": "verified",
+          "note": "Verified as stated in arxiv-1508-01211.",
+          "sources": [
+            "arxiv-1508-01211"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "non-autoregressive-ctc",
+            "wav2vec2-ctc"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "open_question",
+          "statement": "The original CTC paper (Graves et al., 2006) is listed but was not read, because its PDF host blocked the fetch.",
+          "evidence": "open_question",
+          "sources": [
+            "graves-2006-ctc"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "non-autoregressive-ctc",
+            "wav2vec2-ctc"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "how_it_works",
+          "statement": "FastConformer CTC is a FastConformer encoder (8x downsampling to 80 ms frames) with a linear layer that gives per-frame token probabilities including a blank.",
+          "evidence": "verified",
+          "note": "The output layer is described as the architecture record states it.",
+          "sources": [
+            "arxiv-2305-05084"
+          ],
+          "architectures": [
+            "fastconformer-ctc"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "how_it_works",
+          "statement": "SenseVoice is an encoder-only, non-autoregressive model that emits all output tokens in one pass, with extra prompt tokens for language, emotion and audio events.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "github-funaudiollm-sensevoice",
+            "arxiv-2407-04051"
+          ],
+          "models": [
+            "sensevoice-small"
+          ],
+          "architectures": [
+            "non-autoregressive-ctc"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "how_it_works",
+          "statement": "wav2vec 2.0 is a convolutional feature encoder and Transformer pre-trained without labels, then fine-tuned with a CTC head. wav2vec 2.0 reaches 4.8/8.2 WER on LibriSpeech clean/other with 10 minutes of labels.",
+          "evidence": "verified",
+          "note": "Verified as stated in the paper.",
+          "sources": [
+            "arxiv-2006-11477"
+          ],
+          "models": [
+            "mms-1b-all",
+            "omniasr-ctc-300m-v2"
+          ],
+          "architectures": [
+            "wav2vec2-ctc"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean",
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "latency",
+          "statement": "CTC models are the fastest family on the Open ASR Leaderboard: FastConformer CTC Large reaches RTFx 6400.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2510-06961"
+          ],
+          "architectures": [
+            "fastconformer-ctc"
+          ],
+          "metrics": [
+            "rtfx"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "latency",
+          "statement": "SenseVoiceSmall's makers say it is more than 5x faster than Whisper-Small and 15x faster than Whisper-Large.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-funaudiollm-sensevoice"
+          ],
+          "models": [
+            "sensevoice-small",
+            "whisper-small",
+            "whisper-large-v3"
+          ],
+          "architectures": [
+            "non-autoregressive-ctc",
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "accuracy",
+          "statement": "Because CTC treats output tokens as conditionally independent, a CTC decoder has no language model inside it.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-1508-01211"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "non-autoregressive-ctc",
+            "wav2vec2-ctc"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "accuracy",
+          "statement": "On the same cache-aware streaming encoder, the CTC head is less accurate than the RNN-T head at every latency: 7.1% against 6.3% WER at 1360 ms.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "fastconformer-cache-aware",
+            "fastconformer-rnnt"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "memory",
+          "statement": "A CTC recognizer has no decoder and no KV cache; only the encoder and a linear output layer are held.",
+          "evidence": "estimate",
+          "note": "From the architecture, not a measurement.",
+          "architectures": [
+            "fastconformer-ctc",
+            "non-autoregressive-ctc",
+            "wav2vec2-ctc"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "stability",
+          "statement": "In the cache-aware streaming setting, CTC revisions come only from look-ahead.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "timestamps",
+          "statement": "CTC forced alignment runs a Viterbi path over frame-wise CTC emissions for a known transcript.",
+          "evidence": "verified",
+          "sources": [
+            "docs-pytorch-audio-ctc-forced-alignment"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "non-autoregressive-ctc",
+            "wav2vec2-ctc"
+          ],
+          "runtimes": [
+            "pytorch"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "timestamps",
+          "statement": "CTC outputs are \"spiky\", so a label's activation may not cover its whole duration; torchaudio offered a <star> token for untranscribed stretches.",
+          "evidence": "verified",
+          "sources": [
+            "docs-pytorch-audio-ctc-forced-alignment"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "non-autoregressive-ctc",
+            "wav2vec2-ctc"
+          ],
+          "runtimes": [
+            "pytorch"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "runtime",
+          "statement": "torchaudio's forced_align API was deprecated in torchaudio 2.8 and removed in 2.9.",
+          "evidence": "verified",
+          "sources": [
+            "docs-pytorch-audio-ctc-forced-alignment"
+          ],
+          "runtimes": [
+            "pytorch"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "timestamps",
+          "statement": "Canary-1B v2 uses an auxiliary CTC model for its timestamps.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2509-14128"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "fastconformer-aed"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "overview",
+          "statement": "No standalone FastConformer CTC model is in the data; the CTC head of the cache-aware streaming models and Canary's timestamp model use it.",
+          "evidence": "estimate",
+          "note": "Read off the model records of this collection, not from one source.",
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b",
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-ctc",
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "open_question",
+          "statement": "No source gives peak memory or revision rates for CTC models in streaming use.",
+          "evidence": "open_question",
+          "architectures": [
+            "fastconformer-ctc",
+            "non-autoregressive-ctc",
+            "wav2vec2-ctc"
+          ],
+          "metrics": [
+            "peak_ram_mb",
+            "revision_rate"
+          ]
+        }
+      ],
+      "sources": [
+        "graves-2006-ctc",
+        "arxiv-1508-01211",
+        "arxiv-2305-05084",
+        "arxiv-2510-06961",
+        "arxiv-2312-17279",
+        "arxiv-2006-11477",
+        "arxiv-2407-04051",
+        "github-funaudiollm-sensevoice",
+        "hf-facebook-mms-1b-all",
+        "github-facebookresearch-omnilingual-asr",
+        "docs-pytorch-audio-ctc-forced-alignment",
+        "arxiv-2509-14128"
+      ]
+    },
+    {
+      "topic_id": "architectures-speech-llm",
+      "area": "architectures",
+      "title": "Speech LLMs and omni models",
+      "summary": "Models in which an audio encoder feeds a decoder-only language model (Qwen3-ASR, Canary-Qwen, Voxtral, Granite Speech, Ultravox and others), and the Thinker-Talker omni models that also speak.",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "how_it_works",
+          "statement": "In a speech LLM an audio encoder's outputs are projected into the embedding space of a decoder-only LLM, which then writes the transcript or answers about the audio.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2310-13289",
+            "hf-transformers-doc-qwen3-asr"
+          ],
+          "architectures": [
+            "speech-llm",
+            "decoder-only-transformer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "how_it_works",
+          "statement": "Qwen3-ASR is a Whisper-style encoder with a Qwen3 decoder.",
+          "evidence": "verified",
+          "sources": [
+            "hf-transformers-doc-qwen3-asr"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "how_it_works",
+          "statement": "Qwen3-ASR's AuT audio encoder is 180M parameters in the 0.6B model and 300M in the 1.7B, and outputs 12.5 Hz tokens.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "overview",
+          "statement": "The Qwen3-ASR model names refer to the language model; the Hub shows 0.9B and 2B parameters in total.",
+          "evidence": "verified",
+          "sources": [
+            "hf-qwen-qwen3-asr-0.6b",
+            "hf-qwen-qwen3-asr-1.7b"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "languages",
+          "statement": "Qwen3-ASR covers 52 languages and dialects.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "how_it_works",
+          "statement": "Canary-Qwen-2.5B combines the Canary-1B-Flash encoder with Qwen3-1.7B through LoRA.",
+          "evidence": "verified",
+          "note": "As the model record states it.",
+          "sources": [
+            "hf-nvidia-canary-qwen-2-5b"
+          ],
+          "models": [
+            "canary-qwen-2-5b",
+            "canary-1b-flash"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "accuracy",
+          "statement": "Canary-Qwen-2.5B reported 5.63% WER on the English Open ASR Leaderboard.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-nvidia-nemo-speech"
+          ],
+          "models": [
+            "canary-qwen-2-5b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "how_it_works",
+          "statement": "In the Thinker-Talker design of Qwen2.5-Omni a text LLM (Thinker) drives a speech-token generator (Talker). Block-wise streaming encoders and a sliding-window DiT cut the delay before audio starts.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2503-20215"
+          ],
+          "models": [
+            "qwen2-5-omni-7b"
+          ],
+          "architectures": [
+            "thinker-talker"
+          ],
+          "stages": [
+            "llm",
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "latency",
+          "statement": "Speech LLM decoding is autoregressive through a whole LLM decoder. The Qwen3-ASR 0.6B model reports an average time to first token as low as 92 ms, and 2000 s of audio per second at concurrency 128.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "metrics": [
+            "rtfx"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "latency",
+          "statement": "Qwen3-ASR's offline time to first token at concurrency 1 is 92 ms (0.6B) and 102 ms (1.7B), with RTF 0.00923 and 0.01482, on vLLM, BF16, on an unnamed GPU.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "runtimes": [
+            "vllm"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "quantizations": [
+            "bf16"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "latency",
+          "statement": "On one laptop CPU with transcribe.cpp and Q8_0, an 11.0 s clip took 1.86 s on Qwen3-ASR-0.6B and 4.10 s on Qwen3-ASR-1.7B, against 1.15 s for Canary-1B v2 and 729 ms for Parakeet TDT 0.6B v3.",
+          "evidence": "independent",
+          "sources": [
+            "transcribe-cpp-qwen3-asr-0.6b",
+            "transcribe-cpp-qwen3-asr-1.7b",
+            "transcribe-cpp-canary-1b-v2",
+            "transcribe-cpp-parakeet-tdt-0.6b-v3"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b",
+            "canary-1b-v2",
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "speech-llm",
+            "fastconformer-aed",
+            "fastconformer-tdt"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ],
+          "metrics": [
+            "final_ms"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "accuracy",
+          "statement": "Conformer-based models with LLM or Transformer decoders hold the best average WER on the Open ASR Leaderboard.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2510-06961"
+          ],
+          "architectures": [
+            "speech-llm",
+            "fastconformer-aed"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "accuracy",
+          "statement": "Streaming costs Qwen3-ASR accuracy: LibriSpeech other goes from 4.55% offline to 6.27% streaming for the 0.6B, and from 3.38% to 4.51% for the 1.7B.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "memory",
+          "statement": "A speech LLM costs a whole LLM decoder and its KV cache on top of the encoder.",
+          "evidence": "estimate",
+          "note": "Follows from the architecture; not a measurement.",
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "memory",
+          "statement": "micro-root keeps Qwen3-ASR's encoder, decoder and KV cache in VRAM on the MX150.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-llm-readme"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "metrics": [
+            "vram_mb"
+          ],
+          "hardware": [
+            "mx150"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "memory",
+          "statement": "ggml-org's Q8_0 GGUFs of Qwen3-ASR need a decoder file plus an mmproj encoder file: 805 MB and 214 MB for Qwen3-ASR-0.6B, 2.17 GB and 356 MB for Qwen3-ASR-1.7B.",
+          "evidence": "verified",
+          "sources": [
+            "hf-ggml-org-qwen3-asr-gguf"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ],
+          "quantizations": [
+            "q8_0"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "open_question",
+          "statement": "No source gives peak RAM or VRAM figures for speech LLMs on commodity hardware.",
+          "evidence": "open_question",
+          "architectures": [
+            "speech-llm"
+          ],
+          "metrics": [
+            "peak_ram_mb",
+            "vram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "stability",
+          "statement": "Qwen3-ASR streams by chunked re-decoding: 2 s chunks, a 5-token fallback, and the last four chunks kept unfixed, so interim text can change for about the last 8 s.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "streaming",
+          "statement": "Qwen3-ASR streaming runs only on vLLM, without batching or timestamps.",
+          "evidence": "verified",
+          "sources": [
+            "hf-qwen-qwen3-asr-0.6b"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "runtime",
+          "statement": "vLLM serves Qwen3-ASR 0.6B and Voxtral Realtime through its realtime WebSocket endpoint.",
+          "evidence": "verified",
+          "sources": [
+            "vllm-docs-supported-models"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "voxtral-mini-4b-realtime-2602"
+          ],
+          "architectures": [
+            "speech-llm",
+            "causal-speech-llm"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "timestamps",
+          "statement": "Qwen3 ships a separate ForcedAligner-0.6B for Qwen3-ASR timestamps.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "open_question",
+          "statement": "The GPU behind Qwen3-ASR's published time-to-first-token and RTF figures is not named.",
+          "evidence": "open_question",
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "metrics": [
+            "rtf"
+          ]
+        }
+      ],
+      "sources": [
+        "arxiv-2310-13289",
+        "arxiv-2601-21337",
+        "hf-transformers-doc-qwen3-asr",
+        "hf-qwen-qwen3-asr-0.6b",
+        "hf-qwen-qwen3-asr-1.7b",
+        "hf-ggml-org-qwen3-asr-gguf",
+        "hf-nvidia-canary-qwen-2-5b",
+        "github-nvidia-nemo-speech",
+        "hf-ibm-granite-speech-3-3-2b",
+        "arxiv-2507-13264",
+        "github-fixie-ai-ultravox",
+        "github-moonshotai-kimi-audio",
+        "github-stepfun-ai-step-audio2",
+        "arxiv-2503-20215",
+        "github-qwenlm-qwen2-5-omni",
+        "github-qwenlm-qwen3-omni",
+        "arxiv-2510-06961",
+        "vllm-docs-supported-models",
+        "micro-root-llm-readme",
+        "transcribe-cpp-qwen3-asr-0.6b",
+        "transcribe-cpp-qwen3-asr-1.7b",
+        "transcribe-cpp-canary-1b-v2",
+        "transcribe-cpp-parakeet-tdt-0.6b-v3"
+      ]
+    },
+    {
+      "topic_id": "architectures-decoder-only",
+      "area": "architectures",
+      "title": "Decoder-only language models",
+      "summary": "The decoder-only language models in the data: dense Transformers, mixture-of-experts Transformers, and two hybrid designs that replace most attention layers with recurrent or convolutional layers.",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "how_it_works",
+          "statement": "A dense decoder-only Transformer is a stack of causal self-attention and feed-forward blocks that predicts the next token.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-1706-03762"
+          ],
+          "architectures": [
+            "decoder-only-transformer"
+          ],
+          "stages": [
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "how_it_works",
+          "statement": "The decoders of speech LLMs such as Qwen3-ASR use the dense decoder-only Transformer form.",
+          "evidence": "verified",
+          "sources": [
+            "hf-transformers-doc-qwen3-asr"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "decoder-only-transformer",
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "how_it_works",
+          "statement": "In a mixture-of-experts Transformer the feed-forward blocks are split into experts and a router chooses a few per token, so only part of the weights is active for each token (Mixtral: 13B active of 47B).",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2401-04088"
+          ],
+          "architectures": [
+            "moe-transformer"
+          ],
+          "stages": [
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "memory",
+          "statement": "In a mixture-of-experts Transformer compute per token drops, but all experts must still be held in memory.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "arxiv-2401-04088"
+          ],
+          "architectures": [
+            "moe-transformer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "how_it_works",
+          "statement": "In Qwen3.5's hybrid linear attention, three of every four layers are Gated DeltaNet layers that keep a fixed-size recurrent state instead of a KV cache, and every fourth is ordinary gated attention.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "hf-qwen-qwen3-5-0-8b",
+            "github-qwenlm-qwen3-5"
+          ],
+          "models": [
+            "qwen3-5-0-8b",
+            "qwen3-5-4b",
+            "qwen3-5-9b"
+          ],
+          "architectures": [
+            "hybrid-linear-attention"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "how_it_works",
+          "statement": "In LFM3's hybrid design most layers are gated short 1-D convolutions with a tiny state, and a minority are sliding-window or global attention layers; Liquid AI uses it to cut KV-cache memory and speed up CPU decoding.",
+          "evidence": "makers_claim",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "hf-liquidai-lfm3-1-7b",
+            "liquid-blog-lfm3"
+          ],
+          "models": [
+            "lfm3-1-7b"
+          ],
+          "architectures": [
+            "hybrid-conv-attention"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "latency",
+          "statement": "A decoder-only language model produces output one token at a time, so time to first token and tokens per second both matter.",
+          "evidence": "estimate",
+          "note": "Follows from autoregressive decoding; the page cites no source for it.",
+          "architectures": [
+            "decoder-only-transformer",
+            "moe-transformer",
+            "hybrid-linear-attention",
+            "hybrid-conv-attention"
+          ],
+          "stages": [
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "memory",
+          "statement": "Dense decoder-only models hold all weights plus a KV cache that grows with context; the hybrid designs replace most of the KV cache with a fixed-size state.",
+          "evidence": "estimate",
+          "note": "Follows from the architectures; the page cites no measurement.",
+          "architectures": [
+            "decoder-only-transformer",
+            "hybrid-linear-attention",
+            "hybrid-conv-attention"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "memory",
+          "statement": "Mixture-of-experts models hold all experts although few are active: gpt-oss checkpoints are 12.8 GiB for gpt-oss-20b and 60.8 GiB for gpt-oss-120b.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2508-10925"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "architectures": [
+            "moe-transformer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "quantization",
+          "statement": "In gpt-oss only the MoE expert weights are MXFP4, and OpenAI ran all its evaluations at that precision.",
+          "evidence": "verified",
+          "sources": [
+            "hf-docs-transformers-mxfp4",
+            "hf-openai-gpt-oss-20b"
+          ],
+          "models": [
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+          ],
+          "architectures": [
+            "moe-transformer"
+          ],
+          "quantizations": [
+            "mxfp4"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "languages",
+          "statement": "Gemma 3n and Gemma 4 E2B/E4B also take audio clips of up to 30 seconds for speech recognition and speech translation.",
+          "evidence": "verified",
+          "note": "As the model records state it.",
+          "sources": [
+            "google-gemma-3n-model-card",
+            "google-gemma-4-model-card"
+          ],
+          "models": [
+            "gemma-3n-e2b",
+            "gemma-3n-e4b",
+            "gemma-4-e2b",
+            "gemma-4-e4b"
+          ],
+          "architectures": [
+            "decoder-only-transformer"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "open_question",
+          "statement": "No source in this collection measures KV-cache or recurrent-state memory of the hybrid models against dense models on the same hardware.",
+          "evidence": "open_question",
+          "architectures": [
+            "hybrid-linear-attention",
+            "hybrid-conv-attention",
+            "decoder-only-transformer"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ]
+        }
+      ],
+      "sources": [
+        "arxiv-1706-03762",
+        "hf-transformers-doc-qwen3-asr",
+        "google-gemma-3-model-card",
+        "hf-meta-llama-3-2-1b-instruct",
+        "arxiv-2401-04088",
+        "arxiv-2508-10925",
+        "hf-blog-qwen4",
+        "hf-qwen-qwen3-5-0-8b",
+        "github-qwenlm-qwen3-5",
+        "hf-liquidai-lfm3-1-7b",
+        "liquid-blog-lfm3",
+        "hf-docs-transformers-mxfp4",
+        "hf-openai-gpt-oss-20b",
+        "google-gemma-3n-model-card",
+        "google-gemma-4-model-card"
+      ]
+    },
+    {
+      "topic_id": "architectures-codec-language-model",
+      "area": "architectures",
+      "title": "Codec language models",
+      "summary": "Models that treat speech as discrete tokens from a neural audio codec and model them with a language model: codec-LM text-to-speech (VALL-E, Orpheus, CSM, Chatterbox, Kyutai TTS) and full-duplex spoken dialogue (Moshi).",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "how_it_works",
+          "statement": "Codec-LM text-to-speech is language modelling over codec tokens, prompted with a short recording of a speaker to clone the voice. VALL-E models codec tokens from text plus a short voice prompt and was trained on 60K hours of English.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2301-02111"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "how_it_works",
+          "statement": "Moshi handles the user's and the system's audio as codec tokens in one model. Moshi predicts time-aligned text before audio (\"Inner Monologue\") and reports 160 ms theoretical and 200 ms practical latency.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2410-00037"
+          ],
+          "models": [
+            "moshiko"
+          ],
+          "architectures": [
+            "full-duplex-codec-lm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "latency",
+          "statement": "Moshi's 160 ms theoretical latency is an 80 ms Mimi frame plus an 80 ms acoustic delay.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-kyutai-labs-moshi"
+          ],
+          "models": [
+            "moshiko"
+          ],
+          "architectures": [
+            "full-duplex-codec-lm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "how_it_works",
+          "statement": "Orpheus is a Llama-3.2-3B language model fine-tuned to emit SNAC audio tokens.",
+          "evidence": "verified",
+          "note": "As the model records state it.",
+          "sources": [
+            "github-canopyai-orpheus-tts"
+          ],
+          "models": [
+            "orpheus-3b-0-1-ft"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "how_it_works",
+          "statement": "CSM is a Llama-based backbone and small audio decoder that generate Mimi codes from text and the audio of earlier turns.",
+          "evidence": "verified",
+          "note": "As the model records state it.",
+          "sources": [
+            "github-sesameailabs-csm"
+          ],
+          "models": [
+            "csm-1b"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "how_it_works",
+          "statement": "Kyutai TTS 1.6B is built on delayed streams modelling and starts speaking after the first few words of text.",
+          "evidence": "verified",
+          "note": "As the model records state it.",
+          "sources": [
+            "hf-kyutai-tts-1-6b-en-fr"
+          ],
+          "models": [
+            "kyutai-tts-1-6b-en-fr"
+          ],
+          "architectures": [
+            "codec-lm-tts",
+            "delayed-streams-lm"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "how_it_works",
+          "statement": "Chatterbox is Resemble AI's 0.5B English zero-shot voice-cloning TTS; Chatterbox Turbo (350M) distils the speech-token-to-mel decoder to a single step.",
+          "evidence": "verified",
+          "note": "As the model records state it.",
+          "sources": [
+            "hf-resembleai-chatterbox",
+            "hf-resembleai-chatterbox-turbo"
+          ],
+          "models": [
+            "chatterbox",
+            "chatterbox-turbo"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "latency",
+          "statement": "Kyutai TTS 1.6B starts audio after 150 ms at batch 1 (RTF 3.2).",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2509-08753"
+          ],
+          "models": [
+            "kyutai-tts-1-6b-en-fr"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "latency",
+          "statement": "Kyutai TTS 1.6B starts audio after 403 ms at batch 64 (RTF 2.1, throughput 137.3).",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2509-08753"
+          ],
+          "models": [
+            "kyutai-tts-1-6b-en-fr"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "latency",
+          "statement": "Orpheus 3B starts audio after about 200 ms, or about 100 ms with input streaming; the hardware is not stated.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-canopyai-orpheus-tts"
+          ],
+          "models": [
+            "orpheus-3b-0-1-ft"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "accuracy",
+          "statement": "On the Kyutai DSM paper's English long-form dialogs and monologues set, Kyutai TTS reaches 1.72% WER (a recognizer run on the synthesized speech) and 80.90% speaker similarity (turn-by-turn).",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2509-08753"
+          ],
+          "models": [
+            "kyutai-tts-1-6b-en-fr"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "accuracy",
+          "statement": "On the Kyutai DSM paper's English long-form dialogs and monologues set, Kyutai measured Chatterbox at 1.95% WER (a recognizer run on the synthesized speech) and 66.92% speaker similarity.",
+          "evidence": "independent",
+          "sources": [
+            "arxiv-2509-08753"
+          ],
+          "models": [
+            "chatterbox"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "accuracy",
+          "statement": "On the Kyutai DSM paper's English long-form dialogs and monologues set, Kyutai measured Orpheus 3B at 3.51% WER (a recognizer run on the synthesized speech) and 38.86% speaker similarity.",
+          "evidence": "independent",
+          "sources": [
+            "arxiv-2509-08753"
+          ],
+          "models": [
+            "orpheus-3b-0-1-ft"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "accuracy",
+          "statement": "On the Kyutai DSM paper's English long-form dialogs and monologues set, Kyutai measured CSM-1B at 3.82% WER (a recognizer run on the synthesized speech) and 74.44% speaker similarity.",
+          "evidence": "independent",
+          "sources": [
+            "arxiv-2509-08753"
+          ],
+          "models": [
+            "csm-1b"
+          ],
+          "architectures": [
+            "codec-lm-tts"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "accuracy",
+          "statement": "Moshi's spoken question answering (paper Table 8): Spoken Web Questions 26.6%, Spoken LlaMA Questions 62.3%, Audio TriviaQA 22.8%.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2410-00037"
+          ],
+          "models": [
+            "moshiko"
+          ],
+          "architectures": [
+            "full-duplex-codec-lm"
+          ],
+          "metrics": [
+            "score"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "memory",
+          "statement": "The codec language models in the data range from 350M parameters (Chatterbox Turbo) to about 8B (Moshi).",
+          "evidence": "estimate",
+          "note": "Taken from the parameter counts in the model records.",
+          "models": [
+            "chatterbox",
+            "chatterbox-turbo",
+            "csm-1b",
+            "kyutai-tts-1-6b-en-fr",
+            "orpheus-3b-0-1-ft",
+            "moshiko"
+          ],
+          "architectures": [
+            "codec-lm-tts",
+            "full-duplex-codec-lm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "open_question",
+          "statement": "No source gives run-time memory for the codec language models.",
+          "evidence": "open_question",
+          "models": [
+            "chatterbox",
+            "chatterbox-turbo",
+            "csm-1b",
+            "kyutai-tts-1-6b-en-fr",
+            "orpheus-3b-0-1-ft",
+            "moshiko"
+          ],
+          "architectures": [
+            "codec-lm-tts",
+            "full-duplex-codec-lm"
+          ],
+          "metrics": [
+            "peak_ram_mb",
+            "vram_mb"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "stability",
+          "statement": "Transcript stability does not apply to codec-LM TTS, whose output is audio. In Moshi the inner text stream is predicted before the audio it belongs to.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2410-00037"
+          ],
+          "models": [
+            "moshiko"
+          ],
+          "architectures": [
+            "codec-lm-tts",
+            "full-duplex-codec-lm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "open_question",
+          "statement": "Full-duplex codec models replace the ASR, LLM and TTS stages of a cascade with one network; no independent, same-hardware comparison of their latency and WER against a cascaded pipeline was found.",
+          "evidence": "open_question",
+          "models": [
+            "moshiko"
+          ],
+          "architectures": [
+            "full-duplex-codec-lm"
+          ],
+          "stages": [
+            "asr",
+            "llm",
+            "tts"
+          ]
+        }
+      ],
+      "sources": [
+        "arxiv-2301-02111",
+        "arxiv-2410-00037",
+        "github-kyutai-labs-moshi",
+        "arxiv-2509-08753",
+        "github-canopyai-orpheus-tts",
+        "github-sesameailabs-csm",
+        "hf-kyutai-tts-1-6b-en-fr",
+        "hf-resembleai-chatterbox",
+        "hf-resembleai-chatterbox-turbo"
+      ]
+    },
+    {
+      "topic_id": "architectures-tts",
+      "area": "architectures",
+      "title": "Text-to-speech acoustic models: VITS and StyleTTS 2",
+      "summary": "The non-autoregressive text-to-speech models in the data: VITS (used by Piper voices) and StyleTTS 2 (used by Kokoro).",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "how_it_works",
+          "statement": "VITS is a parallel end-to-end TTS model that combines a conditional variational autoencoder, normalizing flows, adversarial training and a stochastic duration predictor, and produces the waveform without a separate vocoder.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2106-06103"
+          ],
+          "architectures": [
+            "vits-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "runtime",
+          "statement": "Piper voices are VITS models exported to ONNX Runtime; each Piper voice is an .onnx plus an .onnx.json file.",
+          "evidence": "verified",
+          "sources": [
+            "github-piper1-gpl-voices"
+          ],
+          "models": [
+            "piper-en-us-lessac-medium"
+          ],
+          "architectures": [
+            "vits-tts"
+          ],
+          "runtimes": [
+            "piper",
+            "onnx-runtime"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "how_it_works",
+          "statement": "StyleTTS 2 is a non-autoregressive model that samples a speaking style with a diffusion model and is trained adversarially against a frozen 12-layer WavLM discriminator; StyleTTS 2 is reported to exceed ground-truth recordings on LJSpeech.",
+          "evidence": "makers_claim",
+          "note": "The fetched copy held the conclusion and appendix, not the abstract.",
+          "sources": [
+            "arxiv-2306-07691"
+          ],
+          "architectures": [
+            "styletts-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "how_it_works",
+          "statement": "Kokoro-82M uses StyleTTS 2 with ISTFTNet, decoder only; Kokoro v1.0 has 54 voices in 8 languages.",
+          "evidence": "verified",
+          "sources": [
+            "hf-hexgrad-kokoro-82m"
+          ],
+          "models": [
+            "kokoro-82m"
+          ],
+          "architectures": [
+            "styletts-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "latency",
+          "statement": "VITS and StyleTTS 2 generate a whole utterance in parallel rather than token by token, so their cost scales with the length of the output rather than with a decoding loop.",
+          "evidence": "estimate",
+          "note": "From the architecture descriptions above.",
+          "architectures": [
+            "vits-tts",
+            "styletts-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "latency",
+          "statement": "Piper en_US-lessac-medium in sherpa-onnx on a Raspberry Pi 4 Model B runs at RTF 0.357 with 4 threads and 0.774 with 1 thread (RTF is seconds of compute per second of audio; below 1 is faster than real time).",
+          "evidence": "independent",
+          "sources": [
+            "sherpa-onnx-docs-vits"
+          ],
+          "models": [
+            "piper-en-us-lessac-medium"
+          ],
+          "architectures": [
+            "vits-tts"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "stages": [
+            "tts"
+          ],
+          "hardware": [
+            "raspberry-pi-4b-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "latency",
+          "statement": "Kokoro multi-lang v1.0 in sherpa-onnx on a Raspberry Pi 4 Model B runs at RTF 3.191 with 4 threads and 7.635 with 1 thread.",
+          "evidence": "independent",
+          "sources": [
+            "sherpa-onnx-docs-kokoro"
+          ],
+          "models": [
+            "kokoro-82m"
+          ],
+          "architectures": [
+            "styletts-tts"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "stages": [
+            "tts"
+          ],
+          "hardware": [
+            "raspberry-pi-4b-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "comparison",
+          "statement": "On the Raspberry Pi 4 Model B, Piper runs faster than real time and Kokoro does not.",
+          "evidence": "independent",
+          "sources": [
+            "sherpa-onnx-docs-vits",
+            "sherpa-onnx-docs-kokoro"
+          ],
+          "models": [
+            "piper-en-us-lessac-medium",
+            "kokoro-82m"
+          ],
+          "architectures": [
+            "vits-tts",
+            "styletts-tts"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "stages": [
+            "tts"
+          ],
+          "hardware": [
+            "raspberry-pi-4b-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "latency",
+          "statement": "micro-root synthesizes a 557-frame Piper utterance in 131.2 ms on the T480 CPU.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "micro-root-llm-readme"
+          ],
+          "models": [
+            "piper-en-us-lessac-medium"
+          ],
+          "architectures": [
+            "vits-tts"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "stages": [
+            "tts"
+          ],
+          "hardware": [
+            "t480-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "memory",
+          "statement": "The sherpa-onnx Piper lessac-medium voice is listed at 61 MB; Kokoro multi-lang v1.0 model.onnx is 310 MB.",
+          "evidence": "verified",
+          "sources": [
+            "sherpa-onnx-docs-vits",
+            "sherpa-onnx-docs-kokoro"
+          ],
+          "models": [
+            "piper-en-us-lessac-medium",
+            "kokoro-82m"
+          ],
+          "architectures": [
+            "vits-tts",
+            "styletts-tts"
+          ],
+          "runtimes": [
+            "sherpa-onnx"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "risk",
+          "statement": "Kokoro cannot clone voices; it offers only preset voices.",
+          "evidence": "verified",
+          "note": "As the model records state it.",
+          "sources": [
+            "hf-hexgrad-kokoro-82m"
+          ],
+          "models": [
+            "kokoro-82m"
+          ],
+          "architectures": [
+            "styletts-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "open_question",
+          "statement": "No quality comparison (listening test or intelligibility WER) of Piper and Kokoro on the same set was found.",
+          "evidence": "open_question",
+          "models": [
+            "piper-en-us-lessac-medium",
+            "kokoro-82m"
+          ],
+          "architectures": [
+            "vits-tts",
+            "styletts-tts"
+          ],
+          "stages": [
+            "tts"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "open_question",
+          "statement": "The StyleTTS 2 title and abstract were not in the fetched text.",
+          "evidence": "open_question",
+          "sources": [
+            "arxiv-2306-07691"
+          ],
+          "architectures": [
+            "styletts-tts"
+          ]
+        }
+      ],
+      "sources": [
+        "arxiv-2106-06103",
+        "arxiv-2306-07691",
+        "hf-hexgrad-kokoro-82m",
+        "github-piper1-gpl-voices",
+        "sherpa-onnx-docs-tts",
+        "sherpa-onnx-docs-vits",
+        "sherpa-onnx-docs-kokoro",
+        "micro-root-llm-readme"
+      ]
+    },
+    {
+      "topic_id": "architectures-classifiers",
+      "area": "architectures",
+      "title": "Classifiers around the recognizer: VAD, turn detection, diarization",
+      "summary": "The small models that sit around a speech recognizer in a voice pipeline: voice activity detectors, end-of-turn detectors and speaker diarization models. They decide when the recognizer runs, when a turn ends and who spoke, so they shape end-to-end latency.",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "how_it_works",
+          "statement": "A voice activity detector is a small frame-level classifier that marks speech and non-speech in short chunks, used to gate ASR, cut silence before transcription and find pauses.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "github-snakers4-silero-vad"
+          ],
+          "models": [
+            "silero-vad-v6",
+            "ten-vad"
+          ],
+          "architectures": [
+            "vad-classifier"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "latency",
+          "statement": "Silero VAD takes under 1 ms per 30+ ms chunk on one CPU thread, at 8 or 16 kHz, under the MIT licence.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-snakers4-silero-vad"
+          ],
+          "models": [
+            "silero-vad-v6"
+          ],
+          "architectures": [
+            "vad-classifier"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "how_it_works",
+          "statement": "TEN VAD takes 16 kHz input with 10 or 16 ms hops.",
+          "evidence": "verified",
+          "sources": [
+            "github-ten-framework-ten-vad"
+          ],
+          "models": [
+            "ten-vad"
+          ],
+          "architectures": [
+            "vad-classifier"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "how_it_works",
+          "statement": "An end-of-turn detector is a classifier that decides whether a speaker has finished, run once the VAD reports silence.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "github-pipecat-ai-smart-turn",
+            "hf-livekit-turn-detector"
+          ],
+          "models": [
+            "smart-turn-v3-2",
+            "livekit-turn-detector-multilingual"
+          ],
+          "architectures": [
+            "turn-detector"
+          ],
+          "stages": [
+            "turn_detection",
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "how_it_works",
+          "statement": "Smart Turn classifies up to 8 s of 16 kHz audio, covers 23 languages and takes about 10 ms on some CPUs.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-pipecat-ai-smart-turn"
+          ],
+          "models": [
+            "smart-turn-v3-2"
+          ],
+          "architectures": [
+            "turn-detector"
+          ],
+          "stages": [
+            "turn_detection"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "how_it_works",
+          "statement": "LiveKit's text turn detector reads the last turns of the transcript instead of audio; it is fine-tuned from Qwen2.5-0.5B-Instruct and now deprecated in favour of an audio model.",
+          "evidence": "verified",
+          "sources": [
+            "hf-livekit-turn-detector",
+            "docs-livekit-turn-detector"
+          ],
+          "models": [
+            "livekit-turn-detector-multilingual"
+          ],
+          "architectures": [
+            "turn-detector"
+          ],
+          "runtimes": [
+            "livekit-agents"
+          ],
+          "stages": [
+            "turn_detection"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "how_it_works",
+          "statement": "Speaker diarization models answer who spoke when: pipelines such as pyannote community-1 (local segmentation, embeddings and clustering), or end-to-end models such as NVIDIA Sortformer, which also has streaming versions.",
+          "evidence": "verified",
+          "sources": [
+            "github-pyannote-pyannote-audio",
+            "github-blaizzy-mlx-audio"
+          ],
+          "models": [
+            "pyannote-speaker-diarization-community-1",
+            "pyannote-segmentation-3-0",
+            "diar-streaming-sortformer-4spk-v2-1",
+            "nemotron-3-diarization"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "stages": [
+            "diarization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "timestamps",
+          "statement": "pyannote community-1's \"exclusive\" output gives one speaker at a time, so each transcript word can be given exactly one speaker.",
+          "evidence": "verified",
+          "sources": [
+            "hf-pyannote-speaker-diarization-community-1"
+          ],
+          "models": [
+            "pyannote-speaker-diarization-community-1"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "stages": [
+            "diarization",
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "latency",
+          "statement": "Silero VAD v5 in ONNX on one thread at 16 kHz takes 189 µs per chunk.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-snakers4-silero-vad-wiki-performance"
+          ],
+          "architectures": [
+            "vad-classifier"
+          ],
+          "runtimes": [
+            "onnx-runtime"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "latency",
+          "statement": "TEN VAD runs at RTF 0.0086 on an Intel Xeon Gold 6348, against 0.0127 for Silero VAD on the same CPU.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-ten-framework-ten-vad"
+          ],
+          "models": [
+            "ten-vad"
+          ],
+          "architectures": [
+            "vad-classifier"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "latency",
+          "statement": "Smart Turn takes about 10 ms on some CPUs, and about 65 ms after silence in its cloud test.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-pipecat-ai-smart-turn"
+          ],
+          "models": [
+            "smart-turn-v3-2"
+          ],
+          "architectures": [
+            "turn-detector"
+          ],
+          "stages": [
+            "turn_detection"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "latency",
+          "statement": "LiveKit's text turn detector takes about 50-160 ms per turn on CPU.",
+          "evidence": "makers_claim",
+          "sources": [
+            "docs-livekit-turn-detector"
+          ],
+          "models": [
+            "livekit-turn-detector-multilingual"
+          ],
+          "architectures": [
+            "turn-detector"
+          ],
+          "runtimes": [
+            "livekit-agents"
+          ],
+          "stages": [
+            "turn_detection"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "latency",
+          "statement": "faster-whisper's VAD filter by default removes only silences longer than 2 s.",
+          "evidence": "verified",
+          "sources": [
+            "github-systran-faster-whisper"
+          ],
+          "architectures": [
+            "vad-classifier"
+          ],
+          "runtimes": [
+            "faster-whisper"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "latency",
+          "statement": "Streaming diarizers set their latency by configuration: Sortformer v2.1 has 1.04 s and 30.4 s configurations, with RTF 0.093 and 0.002 at batch 1.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-diar-streaming-sortformer-4spk-v2-1"
+          ],
+          "models": [
+            "diar-streaming-sortformer-4spk-v2-1"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "metrics": [
+            "rtf"
+          ],
+          "stages": [
+            "diarization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "latency",
+          "statement": "Nemotron 3 Diarization goes down to 0.32 s of input latency.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-nemotron-3-diarization"
+          ],
+          "models": [
+            "nemotron-3-diarization"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "stages": [
+            "diarization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "accuracy",
+          "statement": "Silero VAD v6 reaches ROC-AUC 0.97 on 31.25 ms chunks of a 17 h multi-domain validation set.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-snakers4-silero-vad-wiki-quality"
+          ],
+          "models": [
+            "silero-vad-v6"
+          ],
+          "architectures": [
+            "vad-classifier"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "accuracy",
+          "statement": "Silero measured TEN VAD at ROC-AUC 0.93 on the same 17 h multi-domain validation set.",
+          "evidence": "independent",
+          "sources": [
+            "github-snakers4-silero-vad-wiki-quality"
+          ],
+          "models": [
+            "ten-vad",
+            "silero-vad-v6"
+          ],
+          "architectures": [
+            "vad-classifier"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "accuracy",
+          "statement": "Smart Turn v3.2 (CPU, int8) reaches 92.63% accuracy over 23 languages and 31,527 samples.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-smart-turn-v3-2-cpu-benchmark"
+          ],
+          "models": [
+            "smart-turn-v3-2"
+          ],
+          "architectures": [
+            "turn-detector"
+          ],
+          "metrics": [
+            "score"
+          ],
+          "quantizations": [
+            "int8"
+          ],
+          "stages": [
+            "turn_detection"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "accuracy",
+          "statement": "pyannote community-1 reaches DER 17.0% on AMI IHM and 20.2% on DIHARD 3 full (no collar, overlap scored).",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-pyannote-pyannote-audio"
+          ],
+          "models": [
+            "pyannote-speaker-diarization-community-1"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "stages": [
+            "diarization"
+          ],
+          "benchmarks": [
+            "ami"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "accuracy",
+          "statement": "Sortformer v2.1 reaches DER 20.21% on DIHARD III full at 1.04 s latency.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-diar-streaming-sortformer-4spk-v2-1"
+          ],
+          "models": [
+            "diar-streaming-sortformer-4spk-v2-1"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "stages": [
+            "diarization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "accuracy",
+          "statement": "Nemotron 3 Diarization reaches DER 13.18% on DIHARD III full at 1.04 s latency with NVIDIA's reference RTTMs, where Sortformer v2.1 scores 19.60.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-nemotron-3-diarization"
+          ],
+          "models": [
+            "nemotron-3-diarization",
+            "diar-streaming-sortformer-4spk-v2-1"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "stages": [
+            "diarization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "risk",
+          "statement": "A VAD gives only a speech probability per window, so it cannot tell a finished sentence from a thinking pause; that is the job of the turn detector.",
+          "evidence": "verified",
+          "note": "As the model records state it.",
+          "sources": [
+            "github-snakers4-silero-vad"
+          ],
+          "models": [
+            "silero-vad-v6"
+          ],
+          "architectures": [
+            "vad-classifier",
+            "turn-detector"
+          ],
+          "stages": [
+            "vad",
+            "turn_detection"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "memory",
+          "statement": "LiveKit's text turn detector needs under 500 MB of RAM.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-livekit-turn-detector"
+          ],
+          "models": [
+            "livekit-turn-detector-multilingual"
+          ],
+          "architectures": [
+            "turn-detector"
+          ],
+          "metrics": [
+            "peak_ram_mb"
+          ],
+          "stages": [
+            "turn_detection"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "stability",
+          "statement": "Offline diarization pipelines can revise labels after more audio is seen; streaming diarizers keep speaker identities consistent with a speaker cache, such as Sortformer v2.1's arrival-order speaker cache.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-diar-streaming-sortformer-4spk-v2-1"
+          ],
+          "models": [
+            "diar-streaming-sortformer-4spk-v2-1"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "stages": [
+            "diarization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "open_question",
+          "statement": "No source measures how often streaming diarizers relabel speakers.",
+          "evidence": "open_question",
+          "models": [
+            "diar-streaming-sortformer-4spk-v2-1",
+            "nemotron-3-diarization"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "metrics": [
+            "revision_rate"
+          ],
+          "stages": [
+            "diarization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "runtime",
+          "statement": "whisper.cpp (Silero v6.2.0 as ggml), faster-whisper (as a filter) and CTranslate2 all bundle Silero VAD.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp",
+            "github-systran-faster-whisper",
+            "github-opennmt-ctranslate2"
+          ],
+          "models": [
+            "silero-vad-v6"
+          ],
+          "architectures": [
+            "vad-classifier"
+          ],
+          "runtimes": [
+            "whisper-cpp",
+            "faster-whisper",
+            "ctranslate2"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "runtime",
+          "statement": "Sortformer, including streaming v2.1, is listed in mlx-audio.",
+          "evidence": "verified",
+          "sources": [
+            "github-blaizzy-mlx-audio"
+          ],
+          "models": [
+            "diar-streaming-sortformer-4spk-v2-1"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "runtimes": [
+            "mlx"
+          ],
+          "stages": [
+            "diarization"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "open_question",
+          "statement": "The DER figures of pyannote, Sortformer and Nemotron 3 Diarization use different reference labels and collars, so they are not directly comparable across makers.",
+          "evidence": "open_question",
+          "models": [
+            "pyannote-speaker-diarization-community-1",
+            "pyannote-segmentation-3-0",
+            "diar-streaming-sortformer-4spk-v2-1",
+            "nemotron-3-diarization"
+          ],
+          "architectures": [
+            "diarization-model"
+          ],
+          "stages": [
+            "diarization"
+          ]
+        }
+      ],
+      "sources": [
+        "github-snakers4-silero-vad",
+        "github-snakers4-silero-vad-wiki-quality",
+        "github-snakers4-silero-vad-wiki-performance",
+        "github-ten-framework-ten-vad",
+        "github-pipecat-ai-smart-turn",
+        "hf-smart-turn-v3-2-cpu-benchmark",
+        "hf-livekit-turn-detector",
+        "docs-livekit-turn-detector",
+        "github-pyannote-pyannote-audio",
+        "hf-pyannote-speaker-diarization-community-1",
+        "hf-nvidia-diar-streaming-sortformer-4spk-v2-1",
+        "hf-nvidia-nemotron-3-diarization",
+        "github-blaizzy-mlx-audio",
+        "github-ggml-org-whisper-cpp",
+        "github-systran-faster-whisper",
+        "github-opennmt-ctranslate2"
+      ]
+    },
+    {
+      "topic_id": "architectures-multilingual",
+      "area": "architectures",
+      "title": "Multilingual decoding, language identification and translation",
+      "summary": "How the core speech models handle more than one language: whether they identify the language themselves or need it as a prompt, and whether they translate as well as transcribe. It covers Canary, Parakeet, Whisper, Qwen3-ASR and the Nemotron streaming models.",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "translation",
+          "statement": "Canary-1B v2 covers 25 European languages and translates X→en and en→X: 24 languages into English and English into 24.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "languages",
+          "statement": "Canary-1B v2's language identification is not documented as automatic: NVIDIA's examples always pass source_lang and target_lang.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "runtime",
+          "statement": "NeMo-Speech.cpp and transcribe.cpp both require a language hint for Canary-1B v2.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-asr-models",
+            "transcribe-cpp-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp",
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "translation",
+          "statement": "In Canary the same source and target language prompt pair selects transcription or translation, so one model serves both tasks.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "hf-transformers-doc-canary"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "translation",
+          "statement": "Canary-1B v2's translation quality on FLEURS: X→en COMET 79.30 / BLEU 29.08; en→X COMET 84.56 / BLEU 29.4.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "metrics": [
+            "comet",
+            "bleu"
+          ],
+          "benchmarks": [
+            "fleurs"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "timestamps",
+          "statement": "For Canary-1B v2 translation output, segment timestamps are recommended over word timestamps.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2509-14128"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "stages": [
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "languages",
+          "statement": "micro-root adds an auto mode to Canary-1B v2 that predicts the language from the encoded audio. This is micro-root's own feature, not NVIDIA's.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-canary-readme"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "runtimes": [
+            "micro-root"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "languages",
+          "statement": "Parakeet TDT 0.6B v3 covers the same 25 languages as Canary-1B v2.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0.6b-v3"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "languages",
+          "statement": "NVIDIA says Parakeet TDT 0.6B v3 detects the language automatically, with no prompt.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0.6b-v3"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "open_question",
+          "statement": "No Parakeet TDT 0.6B v3 API that was read returns the language it detected.",
+          "evidence": "open_question",
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "translation",
+          "statement": "Parakeet TDT 0.6B v3 transcribes only; it does not translate.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0.6b-v3"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "languages",
+          "statement": "Whisper's decoder is prompted with special tokens for language, task and timestamps; the Whisper tokenizer has 100 language codes.",
+          "evidence": "verified",
+          "sources": [
+            "github-openai-whisper-tokenizer"
+          ],
+          "models": [
+            "whisper-tiny",
+            "whisper-tiny-en",
+            "whisper-base",
+            "whisper-small",
+            "whisper-medium",
+            "whisper-large-v3",
+            "whisper-large-v3-turbo",
+            "distil-large-v3-5"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "languages",
+          "statement": "Whisper large-v3-turbo identifies the language automatically, or takes one you pass.",
+          "evidence": "verified",
+          "sources": [
+            "hf-openai-whisper-large-v3-turbo"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "translation",
+          "statement": "Whisper large-v3-turbo was not trained for translation: --task translate returns the original language.",
+          "evidence": "verified",
+          "sources": [
+            "github-openai-whisper"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "risk",
+          "statement": "transcribe.cpp's Whisper large-v3-turbo page says both that the model does and that it does not translate.",
+          "evidence": "verified",
+          "note": "Verified as an error on that page.",
+          "sources": [
+            "transcribe-cpp-whisper-large-v3-turbo"
+          ],
+          "models": [
+            "whisper-large-v3-turbo"
+          ],
+          "runtimes": [
+            "transcribe-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "translation",
+          "statement": "Whisper's older multilingual checkpoints, such as Whisper medium, translate to English; micro-root runs Whisper medium for Arabic-to-English translation.",
+          "evidence": "verified",
+          "note": "As the model records state it.",
+          "sources": [
+            "micro-root-llm-readme"
+          ],
+          "models": [
+            "whisper-medium"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ],
+          "runtimes": [
+            "micro-root"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "how_it_works",
+          "statement": "Each Qwen3-ASR model is an AuT audio encoder feeding a Qwen3 language model.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "languages",
+          "statement": "Qwen3-ASR covers 52 languages and dialects.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "languages",
+          "statement": "Qwen3-ASR's output starts with \"language X\" and then the transcript, or \"language None\" when there is no speech.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "accuracy",
+          "statement": "Qwen3-ASR's language identification accuracy averages 96.8% (0.6B) and 97.9% (1.7B) over MLS, Common Voice, MLC-SLM and FLEURS.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-qwen-qwen3-asr-0.6b"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "metrics": [
+            "score"
+          ],
+          "benchmarks": [
+            "mls",
+            "common-voice",
+            "fleurs"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "runtime",
+          "statement": "llama.cpp recently merged fixes for language handling in /v1/audio/transcriptions, which serves Qwen3-ASR.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-llama-cpp-prs"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "runtimes": [
+            "llama-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "translation",
+          "statement": "Qwen3-ASR does not translate.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "languages",
+          "statement": "Nemotron Speech Streaming EN is English only, with no language identification and no translation.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-nemotron-speech-streaming-en-0.6b"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "languages",
+          "statement": "Nemotron 3.5 ASR Streaming fuses a 128-slot one-hot language prompt into the decoder input. You can set target_lang or use auto; auto appends a tag such as <en-US>.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "accuracy",
+          "statement": "Auto language mode costs Nemotron 3.5 ASR Streaming accuracy: at 80 ms chunks, the transcription-ready average WER goes from 10.38% to 11.14%.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "languages",
+          "statement": "NVIDIA describes Nemotron 3.5 ASR Streaming as covering 40 languages (40 language-locales).",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-nvidia-nemo-speech"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "translation",
+          "statement": "Nemotron 3.5 ASR Streaming does not translate.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "comparison",
+          "statement": "Among the core models Canary-1B v2, Parakeet, Whisper large-v3-turbo, Qwen3-ASR and the Nemotron streaming models, only Canary translates in both directions.",
+          "evidence": "estimate",
+          "note": "Read off the findings on each model above.",
+          "models": [
+            "canary-1b-v2",
+            "parakeet-tdt-0.6b-v3",
+            "whisper-large-v3-turbo",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b",
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "translation",
+          "statement": "Whisper's older multilingual checkpoints, such as tiny and medium, translate into English, and Whisper large-v3-turbo does not translate at all.",
+          "evidence": "verified",
+          "note": "As the model records state it.",
+          "sources": [
+            "hf-openai-whisper-medium",
+            "hf-openai-whisper-tiny"
+          ],
+          "models": [
+            "whisper-tiny",
+            "whisper-medium",
+            "whisper-large-v3-turbo"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "recommendation",
+          "statement": "A pipeline that needs translation from Parakeet, Qwen3-ASR or Nemotron output would have to add a separate text translation step.",
+          "evidence": "estimate",
+          "note": "An inference from the findings on each model: none of them translates.",
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b",
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "stages": [
+            "asr",
+            "llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "translation",
+          "statement": "TDT was also applied to speech translation in its paper, at 2.27x the speed of a conventional transducer with +1 BLEU on MUST-C.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2304-06795"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "metrics": [
+            "bleu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 32
+          },
+          "aspect": "method",
+          "statement": "The Open ASR multilingual track scores each model only on the languages it supports: Parakeet TDT 0.6B v3 on 6, Qwen3-ASR-1.7B on 8. Multilingual averages from different models therefore cover different language sets.",
+          "evidence": "verified",
+          "sources": [
+            "github-huggingface-open-asr-leaderboard"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3",
+            "qwen3-asr-1.7b"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard-multilingual"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 33
+          },
+          "aspect": "open_question",
+          "statement": "Whether NeMo-Speech.cpp's converter accepts the Canary-1B v2 checkpoint.",
+          "evidence": "open_question",
+          "models": [
+            "canary-1b-v2"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ]
+        }
+      ],
+      "sources": [
+        "hf-nvidia-canary-1b-v2",
+        "hf-transformers-doc-canary",
+        "arxiv-2509-14128",
+        "github-nvidia-nemo-speech-cpp-asr-models",
+        "transcribe-cpp-canary-1b-v2",
+        "micro-root-canary-readme",
+        "hf-nvidia-parakeet-tdt-0.6b-v3",
+        "github-openai-whisper-tokenizer",
+        "hf-openai-whisper-large-v3-turbo",
+        "github-openai-whisper",
+        "hf-openai-whisper-medium",
+        "hf-openai-whisper-tiny",
+        "transcribe-cpp-whisper-large-v3-turbo",
+        "micro-root-llm-readme",
+        "arxiv-2601-21337",
+        "hf-qwen-qwen3-asr-0.6b",
+        "github-ggml-org-llama-cpp-prs",
+        "hf-nvidia-nemotron-speech-streaming-en-0.6b",
+        "hf-nvidia-nemotron-3.5-asr-streaming-0.6b",
+        "github-nvidia-nemo-speech",
+        "arxiv-2304-06795",
+        "github-huggingface-open-asr-leaderboard"
+      ]
+    },
+    {
+      "topic_id": "architectures-streaming",
+      "area": "architectures",
+      "title": "Streaming recognition",
+      "summary": "Streaming against non-streaming speech recognition: buffered and chunked inference, cache-aware streaming, fixed-delay streaming models, incremental decoding and how often interim hypotheses are revised, with the published figures on chunk size against latency and WER.",
+      "parent_topic_id": "architectures",
+      "verified": "2027-01-01",
+      "findings": [
+        {
+          "finding_key": {
+            "position": 1
+          },
+          "aspect": "streaming",
+          "statement": "Re-decoding a buffer runs an offline model again on a growing or sliding buffer and commits text once it stops changing. Whisper with Whisper-Streaming or whisper.cpp's stream example, Canary in micro-root's previews and Qwen3-ASR's chunked streaming work this way.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2307-14743",
+            "github-ggml-org-whisper-cpp",
+            "micro-root-t480-canary",
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "whisper-large-v3",
+            "canary-1b-v2",
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "transformer-aed",
+            "fastconformer-aed",
+            "speech-llm"
+          ],
+          "runtimes": [
+            "whisper-cpp",
+            "micro-root"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 2
+          },
+          "aspect": "streaming",
+          "statement": "Buffered chunked streaming runs an offline-trained model on overlapping chunks with left and right context; Parakeet TDT 0.6B v3 in NeMo works this way.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0.6b-v3"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "runtimes": [
+            "nemo"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 3
+          },
+          "aspect": "streaming",
+          "statement": "Native streaming models are trained to see limited context and keep state between chunks, so each frame is processed once or text comes out a fixed delay behind the audio: the cache-aware FastConformer (Nemotron), delayed streams (Kyutai STT), the causal speech LLM (Voxtral Realtime) and Moonshine streaming.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279",
+            "github-kyutai-labs-delayed-streams-modeling",
+            "hf-mistralai-voxtral-mini-4b-realtime-2602",
+            "arxiv-2602-12241"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b",
+            "kyutai-stt-1b-en-fr",
+            "kyutai-stt-2-6b-en",
+            "voxtral-mini-4b-realtime-2602",
+            "moonshine-streaming-tiny",
+            "moonshine-streaming-small",
+            "moonshine-streaming-medium"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "delayed-streams-lm",
+            "causal-speech-llm",
+            "moonshine-streaming-aed"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 4
+          },
+          "aspect": "how_it_works",
+          "statement": "In delayed streams modeling (Kyutai STT), audio is tokenized by the Mimi codec at 12.5 frames per second and a decoder-only Transformer predicts a text stream shifted a fixed delay behind the audio stream, so words come out in order with a constant lag and word timestamps.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "github-kyutai-labs-delayed-streams-modeling",
+            "hf-kyutai-stt-1b-en-fr"
+          ],
+          "models": [
+            "kyutai-stt-1b-en-fr",
+            "kyutai-stt-2-6b-en"
+          ],
+          "architectures": [
+            "delayed-streams-lm"
+          ],
+          "stages": [
+            "asr",
+            "alignment"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 5
+          },
+          "aspect": "how_it_works",
+          "statement": "In Voxtral Realtime's causal streaming speech LLM, a causal audio encoder and a language model, both with sliding-window attention, emit text a fixed delay behind the audio (80 ms to 2.4 s), so transcription can run on an unbounded stream.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "hf-mistralai-voxtral-mini-4b-realtime-2602"
+          ],
+          "models": [
+            "voxtral-mini-4b-realtime-2602"
+          ],
+          "architectures": [
+            "causal-speech-llm"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 6
+          },
+          "aspect": "how_it_works",
+          "statement": "In the Moonshine streaming encoder-decoder, a sliding-window Transformer encoder with no positional embeddings (a few layers look 80 ms ahead) encodes audio as it arrives and caches it, and a causal RoPE decoder writes text. Its time to first token does not grow with utterance length, but the decoder still runs once per update.",
+          "evidence": "verified",
+          "note": "As the architecture record states it.",
+          "sources": [
+            "arxiv-2602-12241",
+            "hf-moonshine-ai-moonshine-streaming-medium"
+          ],
+          "models": [
+            "moonshine-streaming-tiny",
+            "moonshine-streaming-small",
+            "moonshine-streaming-medium"
+          ],
+          "architectures": [
+            "moonshine-streaming-aed"
+          ],
+          "stages": [
+            "asr"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 7
+          },
+          "aspect": "how_it_works",
+          "statement": "The cache-aware encoder keeps a cache of K−1 steps for each depthwise convolution and a self-attention cache up to the left-context size, so each chunk is processed once and streaming compute equals offline compute.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 8
+          },
+          "aspect": "comparison",
+          "statement": "On LibriSpeech test-other, with models trained on LibriSpeech, a cache-aware RNN-T with chunk-aware look-ahead reaches 6.3% WER at 1360 ms latency, against 11.3% at 2000 ms for a buffered RNN-T.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-rnnt"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 9
+          },
+          "aspect": "comparison",
+          "statement": "On LibriSpeech test-other, with models trained on LibriSpeech, a cache-aware CTC reaches 7.1% WER at 1360 ms latency, against 8.0% at 1500 ms for a buffered CTC.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-ctc"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 10
+          },
+          "aspect": "open_question",
+          "statement": "The cache-aware streaming paper calls cache-aware models \"significantly faster\" than buffered streaming but gives no timings.",
+          "evidence": "open_question",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 11
+          },
+          "aspect": "streaming",
+          "statement": "NeMo's buffered RNN-T streaming script for Parakeet TDT 0.6B v3 uses chunk_secs=2, left_context_secs=10 and right_context_secs=2.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-parakeet-tdt-0.6b-v3"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "runtimes": [
+            "nemo"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 12
+          },
+          "aspect": "runtime",
+          "statement": "NeMo-Speech.cpp rejects streaming requests for Parakeet TDT 0.6B v3, and sherpa-onnx offers only VAD-based \"simulated streaming\" for it.",
+          "evidence": "verified",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-asr-models",
+            "sherpa-onnx-nemo-transducer"
+          ],
+          "models": [
+            "parakeet-tdt-0.6b-v3"
+          ],
+          "architectures": [
+            "fastconformer-tdt"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp",
+            "sherpa-onnx"
+          ],
+          "stages": [
+            "vad"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 13
+          },
+          "aspect": "accuracy",
+          "statement": "The hybrid RNN-T of the cache-aware paper at 0, 40, 240, 520, 680 and 1360 ms look-ahead has WER 9.5, 9.0, 7.8, 7.5, 7.3 and 6.3 on LibriSpeech test-other.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 14
+          },
+          "aspect": "accuracy",
+          "statement": "Trained on ASRSET 3.0 data, the cache-aware RNN-T reaches 6.4 WER at 40 ms and 5.4 at 520 ms.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 15
+          },
+          "aspect": "streaming",
+          "statement": "Nemotron Speech Streaming EN 0.6B's att_context_size is [70, R] in 80 ms frames, with R in {0, 1, 6, 13}.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-nemotron-speech-streaming-en-0.6b"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 16
+          },
+          "aspect": "accuracy",
+          "statement": "Nemotron Speech Streaming EN 0.6B's average WER over the eight Open ASR sets (no punctuation, whisper-normalizer) is 6.93% at [70, 13] (1.12 s chunks), 7.07% at [70, 6] (0.56 s), 7.67% at [70, 1] (0.16 s) and 8.43% at [70, 0] (0.08 s). AMI goes from 11.73% at 1.12 s to 18.29% at 0.08 s, so meeting audio suffers most from short chunks.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-nemotron-speech-streaming-en-0.6b"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "open-asr-leaderboard",
+            "ami"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 17
+          },
+          "aspect": "latency",
+          "statement": "The Nemotron Speech Streaming EN card gives no first-partial or final-token latency in milliseconds, only chunk sizes.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-nemotron-speech-streaming-en-0.6b"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "first_partial_ms",
+            "final_ms"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 18
+          },
+          "aspect": "latency",
+          "statement": "In NeMo-Speech.cpp at Q8_0, Nemotron Speech Streaming EN with 160 ms chunks takes 2.3 ms of compute per chunk on an RTX 4090 (66.6× throughput).",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-benchmark"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "metrics": [
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "nvidia-rtx-4090"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 19
+          },
+          "aspect": "latency",
+          "statement": "In NeMo-Speech.cpp at Q8_0 on an i7-11700K with 8 threads, Nemotron Speech Streaming EN takes 27.0 ms of compute per 160 ms chunk (5.6× throughput) and 42.7 ms per 1.12 s chunk (19.2×).",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-nvidia-nemo-speech-cpp-benchmark"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "runtimes": [
+            "nemo-speech-cpp"
+          ],
+          "metrics": [
+            "rtfx"
+          ],
+          "quantizations": [
+            "q8_0"
+          ],
+          "hardware": [
+            "intel-i7-11700k-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 20
+          },
+          "aspect": "streaming",
+          "statement": "Nemotron 3.5 ASR Streaming 0.6B's att_context_size is [56, R] with R in {0, 1, 3, 6, 13}, giving chunks of 80, 160, 320, 560 and 1,120 ms.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 21
+          },
+          "aspect": "latency",
+          "statement": "NVIDIA describes Nemotron 3.5 ASR Streaming as covering 40 languages with latency you can set from 80 ms to 1 s.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-nvidia-nemo-speech"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 22
+          },
+          "aspect": "hardware",
+          "statement": "On one H100, Nemotron 3.5 ASR Streaming supports about 17× more concurrent streams than Parakeet RNNT 1.1B at 80 ms (240 against 14) and 6× more at 1,120 ms (2,400 against 400).",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-nvidia-nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-rnnt"
+          ],
+          "hardware": [
+            "nvidia-h100"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 23
+          },
+          "aspect": "latency",
+          "statement": "The Nemotron 3.5 ASR Streaming card gives no latency in milliseconds.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "first_partial_ms",
+            "final_ms"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 24
+          },
+          "aspect": "latency",
+          "statement": "Kyutai's delayed-streams STT fixes the delay by design: stt-1b-en_fr waits 0.5 s and stt-2.6b-en 2.5 s.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-kyutai-labs-delayed-streams-modeling"
+          ],
+          "models": [
+            "kyutai-stt-1b-en-fr",
+            "kyutai-stt-2-6b-en"
+          ],
+          "architectures": [
+            "delayed-streams-lm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 25
+          },
+          "aspect": "accuracy",
+          "statement": "In the DSM paper, Kyutai's 2.5 s delayed-streams model reaches 6.4% average short-form WER (LibriSpeech clean 1.7, other 4.3), against 7.0% for Parakeet-TDT-v2 streamed at 2.5 s and 9.4% for streamed Whisper large-v3.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2509-08753"
+          ],
+          "models": [
+            "kyutai-stt-2-6b-en",
+            "parakeet-tdt-0.6b-v2",
+            "whisper-large-v3"
+          ],
+          "architectures": [
+            "delayed-streams-lm",
+            "fastconformer-tdt",
+            "transformer-aed"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-clean",
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 26
+          },
+          "aspect": "latency",
+          "statement": "The DSM paper puts actual word emission within about 300 ms of the target delay and measures DSM-ASR serving 400 streams in real time on one H100.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2509-08753"
+          ],
+          "models": [
+            "kyutai-stt-1b-en-fr",
+            "kyutai-stt-2-6b-en"
+          ],
+          "architectures": [
+            "delayed-streams-lm"
+          ],
+          "hardware": [
+            "nvidia-h100"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 27
+          },
+          "aspect": "latency",
+          "statement": "Voxtral Mini 4B Realtime defaults to a 480 ms delay; at that delay its card gives 8.72% average WER over 13 languages and 4.9% for English.",
+          "evidence": "makers_claim",
+          "sources": [
+            "hf-mistralai-voxtral-mini-4b-realtime-2602"
+          ],
+          "models": [
+            "voxtral-mini-4b-realtime-2602"
+          ],
+          "architectures": [
+            "causal-speech-llm"
+          ],
+          "metrics": [
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 28
+          },
+          "aspect": "streaming",
+          "statement": "Qwen3-ASR streams with 2 s chunks, a 5-token fallback, and the last four chunks kept unfixed.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 29
+          },
+          "aspect": "accuracy",
+          "statement": "Streaming costs Qwen3-ASR accuracy: LibriSpeech other goes from 4.55% offline to 6.27% streaming for the 0.6B, and from 3.38% to 4.51% for the 1.7B.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "metrics": [
+            "wer"
+          ],
+          "benchmarks": [
+            "librispeech-test-other"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 30
+          },
+          "aspect": "runtime",
+          "statement": "Qwen3-ASR streaming runs only on vLLM, without batching or timestamps.",
+          "evidence": "verified",
+          "sources": [
+            "hf-qwen-qwen3-asr-0.6b"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "runtimes": [
+            "vllm"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 31
+          },
+          "aspect": "latency",
+          "statement": "Whisper-Streaming, which runs an offline Whisper on a growing buffer, reports 3.3 s latency on unsegmented long-form speech.",
+          "evidence": "makers_claim",
+          "sources": [
+            "arxiv-2307-14743",
+            "github-ufal-whisper-streaming"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 32
+          },
+          "aspect": "streaming",
+          "statement": "whisper.cpp's stream example re-runs transcription every 0.5 s over a sliding window.",
+          "evidence": "verified",
+          "sources": [
+            "github-ggml-org-whisper-cpp"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ],
+          "runtimes": [
+            "whisper-cpp"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 33
+          },
+          "aspect": "streaming",
+          "statement": "micro-root decodes the audio so far with Canary-1B v2, starting 624 ms after voice onset and then every 384 ms; this is micro-root's own scheme, not a model feature.",
+          "evidence": "verified",
+          "sources": [
+            "micro-root-t480-canary"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ],
+          "runtimes": [
+            "micro-root"
+          ],
+          "metrics": [
+            "first_partial_ms"
+          ],
+          "hardware": [
+            "t480-cpu"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 34
+          },
+          "aspect": "streaming",
+          "statement": "Canary-1B v2 itself is offline and chunks long audio with 1 s overlap above 40 s.",
+          "evidence": "verified",
+          "sources": [
+            "hf-nvidia-canary-1b-v2"
+          ],
+          "models": [
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "fastconformer-aed"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 35
+          },
+          "aspect": "recommendation",
+          "statement": "For command-and-control on a small board, a transducer at a 160-560 ms chunk is a reasonable middle, because the first partial arrives within a few hundred milliseconds and the WER penalty in NVIDIA's table is under one point on most sets.",
+          "evidence": "estimate",
+          "note": "This collection's reading of NVIDIA's chunk-size table for Nemotron Speech Streaming EN, not a maker's statement.",
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware"
+          ],
+          "metrics": [
+            "first_partial_ms",
+            "wer"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 36
+          },
+          "aspect": "latency",
+          "statement": "Offline encoder-decoder models (Whisper, Canary) used with a buffer cannot get under about a second without large accuracy or compute costs.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the re-decoding figures above, not a maker's statement.",
+          "models": [
+            "whisper-large-v3-turbo",
+            "canary-1b-v2"
+          ],
+          "architectures": [
+            "transformer-aed",
+            "fastconformer-aed"
+          ],
+          "metrics": [
+            "first_partial_ms"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 37
+          },
+          "aspect": "stability",
+          "statement": "Whisper-Streaming's LocalAgreement-n policy confirms a prefix only when n consecutive updates, each with a new audio chunk, agree on it; the implementation uses n = 2 and then trims the buffer at a confirmed sentence.",
+          "evidence": "verified",
+          "sources": [
+            "github-ufal-whisper-streaming"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 38
+          },
+          "aspect": "stability",
+          "statement": "SimulStreaming, Whisper-Streaming's successor, stops decoding when the decoder's cross-attention reaches a \"dangerous zone\" near the end of the buffer (AlignAtt). Its authors call AlignAtt the best-performing policy in 2025 and LocalAgreement second-best but easier to build, and report about 5x the speed of Whisper-Streaming.",
+          "evidence": "makers_claim",
+          "sources": [
+            "github-ufal-simulstreaming"
+          ],
+          "architectures": [
+            "transformer-aed"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 39
+          },
+          "aspect": "stability",
+          "statement": "Qwen3-ASR keeps its last four 2 s chunks unfixed, so interim text can change for about the last 8 s.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2601-21337"
+          ],
+          "models": [
+            "qwen3-asr-0.6b",
+            "qwen3-asr-1.7b"
+          ],
+          "architectures": [
+            "speech-llm"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 40
+          },
+          "aspect": "stability",
+          "statement": "Cache-aware transducers process each frame once and delayed-stream models emit at a fixed delay, so they append to the transcript rather than re-decode it, while offline encoder-decoder models re-run on a growing buffer can change words already shown.",
+          "evidence": "estimate",
+          "note": "This collection's reading of the mechanisms, not a measurement.",
+          "sources": [
+            "hf-nvidia-nemotron-speech-streaming-en-0-6b",
+            "github-kyutai-labs-delayed-streams-modeling"
+          ],
+          "models": [
+            "nemotron-speech-streaming-en-0.6b",
+            "nemotron-3.5-asr-streaming-0.6b",
+            "kyutai-stt-1b-en-fr",
+            "kyutai-stt-2-6b-en"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "delayed-streams-lm",
+            "transformer-aed",
+            "fastconformer-aed"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 41
+          },
+          "aspect": "stability",
+          "statement": "In a cache-aware model, CTC revisions come only from look-ahead.",
+          "evidence": "verified",
+          "sources": [
+            "arxiv-2312-17279"
+          ],
+          "architectures": [
+            "fastconformer-cache-aware",
+            "fastconformer-ctc"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 42
+          },
+          "aspect": "method",
+          "statement": "Shangguan et al. measure stability by counting how many previously shown words change later, at word and segment level, and show that quality gains can come at a cost in stability.",
+          "evidence": "verified",
+          "note": "Verified as the approach.",
+          "sources": [
+            "arxiv-2006-01416"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 43
+          },
+          "aspect": "open_question",
+          "statement": "No maker in this set publishes a revision rate (words changed after display) or a stability-against-latency curve; micro-root would have to measure this itself.",
+          "evidence": "open_question",
+          "runtimes": [
+            "micro-root"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        },
+        {
+          "finding_key": {
+            "position": 44
+          },
+          "aspect": "open_question",
+          "statement": "The exact formula of Shangguan et al.'s stability metric was not in the abstract read.",
+          "evidence": "open_question",
+          "sources": [
+            "arxiv-2006-01416"
+          ],
+          "metrics": [
+            "revision_rate"
+          ]
+        }
+      ],
+      "sources": [
+        "arxiv-2312-17279",
+        "hf-nvidia-nemotron-speech-streaming-en-0.6b",
+        "hf-nvidia-nemotron-speech-streaming-en-0-6b",
+        "hf-nvidia-nemotron-3.5-asr-streaming-0.6b",
+        "github-nvidia-nemo-speech",
+        "github-nvidia-nemo-speech-cpp-benchmark",
+        "github-nvidia-nemo-speech-cpp-asr-models",
+        "hf-nvidia-parakeet-tdt-0.6b-v3",
+        "sherpa-onnx-nemo-transducer",
+        "github-kyutai-labs-delayed-streams-modeling",
+        "hf-kyutai-stt-1b-en-fr",
+        "arxiv-2509-08753",
+        "hf-mistralai-voxtral-mini-4b-realtime-2602",
+        "arxiv-2602-12241",
+        "hf-moonshine-ai-moonshine-streaming-medium",
+        "arxiv-2601-21337",
+        "hf-qwen-qwen3-asr-0.6b",
+        "arxiv-2307-14743",
+        "github-ufal-whisper-streaming",
+        "github-ufal-simulstreaming",
+        "github-ggml-org-whisper-cpp",
+        "hf-nvidia-canary-1b-v2",
+        "micro-root-t480-canary",
+        "arxiv-2006-01416"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "quantization": [
+    {
+      "quantization_id": "fp32",
+      "name": "FP32",
+      "scheme": "float",
+      "bits": 32,
+      "summary": "32-bit floating point, the unquantized reference precision in these pages. transcribe.cpp publishes F32 GGUFs of the core ASR models (Canary-1B-v2 scores 1.92% WER on LibriSpeech test-clean at F32), onnx-asr publishes FP32 ONNX exports, Transformers.js defaults to fp32 on WebGPU, micro-root's Canary GGUF keeps mel filters, convolutions, norms and biases in f32, and faster-whisper's benchmark runs whisper.cpp at fp32 on CPU.",
+      "sources": [
+        "github-transcribe-cpp",
+        "transcribe-cpp-docs-canary",
+        "github-istupakov-onnx-asr-models",
+        "github-huggingface-transformers-js",
+        "micro-root-canary-readme",
+        "github-systran-faster-whisper"
+      ]
+    },
+    {
+      "quantization_id": "fp16",
+      "name": "FP16",
+      "scheme": "float",
+      "bits": 16,
+      "summary": "16-bit floating point, 16.0 bits per weight in llama.cpp's table. NeMo-Speech.cpp's converter falls back to F16 for tensors that do not align and keeps the pointwise-convolution weights of cache-aware RNN-T models in F16 in Q8_0 exports. Used by Rockchip's rknn_model_zoo speech examples, micro-root's Whisper medium and Qwen3-ASR products on the RK3588 NPU, TensorRT's Nemotron 3.5 recipes, NIM's offline Parakeet, faster-whisper on GPU, and transcribe.cpp's and whisper.cpp's F16 files.",
+      "sources": [
+        "github-ggml-org-llama-cpp-quantize",
+        "github-nvidia-nemo-speech-cpp-asr-models",
+        "github-nvidia-nemo-speech-cpp-conversion",
+        "github-airockchip-rknn-model-zoo",
+        "micro-root-llm-readme",
+        "nvidia-tensorrt-model-connect-nemotron",
+        "nvidia-nim-asr-support-matrix",
+        "github-systran-faster-whisper",
+        "hf-ggerganov-whisper-cpp"
+      ]
+    },
+    {
+      "quantization_id": "bf16",
+      "name": "BF16",
+      "scheme": "float",
+      "bits": 16,
+      "summary": "16-bit bfloat floating point. NeMo-Speech.cpp's converter can write BF16; llama.cpp advises keeping multimodal projectors (mmproj) at bf16 or q8; gpt-oss keeps attention, router, embeddings and lm_head in bf16 while its experts are MXFP4, and Transformers dequantizes MXFP4 to bf16 where its kernels do not run; DeepSeek-V4.1-Flash mixes FP8 and BF16.",
+      "sources": [
+        "github-nvidia-nemo-speech-cpp-asr-models",
+        "github-ggml-org-llama-cpp-quantize",
+        "hf-docs-transformers-mxfp4",
+        "hf-deepseek-v4-1-flash"
+      ]
+    },
+    {
+      "quantization_id": "fp8",
+      "name": "FP8",
+      "scheme": "float",
+      "bits": 8,
+      "summary": "8-bit floating point. In a study of over 500,000 evaluations of Llama-3.1 models, FP8 W8A8 (8-bit weights and activations) was \"effectively lossless\". DeepSeek-V4.1-Flash mixes FP8 and BF16 weights, and LFM3 has FP8 repositories. On CPU boards this floating-point format is expected to matter less than GGUF integer quants (a hypothesis).",
+      "sources": [
+        "arxiv-2411-02355",
+        "hf-deepseek-v4-1-flash",
+        "hf-liquidai-lfm3-1-7b"
+      ]
+    },
+    {
+      "quantization_id": "int8",
+      "name": "INT8",
+      "scheme": "integer",
+      "bits": 8,
+      "summary": "8-bit integer. INT8 W8A8 lost about 1-3% with tuning on Llama-3.1; for vLLM, W8A8 is the cheapest for continuous batching. CTranslate2 and faster-whisper run Whisper in INT8 (Whisper large-v2 on an RTX 3070 Ti: 2926 MB VRAM against 4525 MB at fp16); sherpa-onnx and onnx-asr publish int8 ONNX exports; NIM serves Nemotron ASR Streaming in INT8; micro-root runs Canary's encoder products in INT8 on the RK3588 NPU; Rockchip RKLLM's W8A8 prefills faster than W4A8 but decodes about 25-40% slower.",
+      "sources": [
+        "arxiv-2411-02355",
+        "github-opennmt-ctranslate2",
+        "github-systran-faster-whisper",
+        "sherpa-onnx-docs-nemo-transducer",
+        "github-istupakov-onnx-asr-models",
+        "nvidia-nim-asr-support-matrix",
+        "micro-root-llm-readme",
+        "github-airockchip-rknn-llm"
+      ]
+    },
+    {
+      "quantization_id": "int4",
+      "name": "INT4",
+      "scheme": "integer",
+      "bits": 4,
+      "summary": "4-bit integer weights. INT4 weight-only (W4A16, GPTQ-style) was competitive with 8-bit on Llama-3.1 and is the cheapest for synchronous serving in vLLM. Meta's Llama 3.2 ExecuTorch builds use 4-bit groupwise weights (group 32) with 8-bit embeddings and output layer; Rockchip RKLLM 2.0.0 added W4A16 on the RK3588; Transformers.js offers q4.",
+      "sources": [
+        "arxiv-2411-02355",
+        "hf-meta-llama-3-2-1b-instruct",
+        "github-airockchip-rknn-llm",
+        "github-huggingface-transformers-js"
+      ]
+    },
+    {
+      "quantization_id": "q8_0",
+      "name": "GGUF Q8_0",
+      "scheme": "gguf_legacy",
+      "bits": 8.5,
+      "summary": "GGUF 8-bit block quantization, 8.50 bits per weight in llama.cpp's Llama-3.1-8B table. The default output of NVIDIA's NeMo-Speech.cpp converter and the format of NVIDIA's official Parakeet TDT 0.6B v3 (714 MB), Nemotron Speech Streaming EN (700 MB) and Nemotron 3.5 ASR Streaming (742 MB) GGUFs, of micro-root's own Canary-1B v2 file (1,044,813,184 bytes), and of ggml-org's Qwen3-ASR files. transcribe.cpp's Q8_0 core ASR files score 1.62% to 2.31% WER on LibriSpeech test-clean. llama.cpp advises q8 or bf16 for mmproj projectors.",
+      "sources": [
+        "github-ggml-org-llama-cpp-quantize",
+        "github-nvidia-nemo-speech-cpp-asr-models",
+        "hf-nvidia-parakeet-tdt-0.6b-v3-files",
+        "hf-nvidia-nemotron-speech-streaming-en-0.6b-files",
+        "hf-nvidia-nemotron-3.5-asr-streaming-0.6b-files",
+        "micro-root-canary-readme",
+        "hf-ggml-org-qwen3-asr-gguf",
+        "github-transcribe-cpp"
+      ]
+    },
+    {
+      "quantization_id": "q6_k",
+      "name": "GGUF Q6_K",
+      "scheme": "gguf_k",
+      "summary": "The largest of llama.cpp's k-quants (Q2_K to Q6_K), which mix quant types per tensor. transcribe.cpp publishes Q6_K GGUFs of all eight core ASR models, and NVIDIA's NeMo-Speech.cpp converter can write Q6_K.",
+      "sources": [
+        "github-ggml-org-llama-cpp-quantize",
+        "github-transcribe-cpp",
+        "github-nvidia-nemo-speech-cpp-asr-models"
+      ]
+    },
+    {
+      "quantization_id": "q5_k_m",
+      "name": "GGUF Q5_K_M",
+      "scheme": "gguf_k",
+      "summary": "A llama.cpp k-quant, one of the types (Q2_K to Q6_K) that mix quant types per tensor. transcribe.cpp publishes Q5_K_M GGUFs of all eight core ASR models, and NVIDIA's NeMo-Speech.cpp converter can write Q5_K.",
+      "sources": [
+        "github-ggml-org-llama-cpp-quantize",
+        "github-transcribe-cpp",
+        "github-nvidia-nemo-speech-cpp-asr-models"
+      ]
+    },
+    {
+      "quantization_id": "q5_0",
+      "name": "GGUF Q5_0",
+      "scheme": "gguf_legacy",
+      "summary": "A ggml quantization level used by whisper.cpp: ggerganov's q5_0 Whisper large-v3-turbo file is 574 MB (547 MiB), against 874 MB at q8_0.",
+      "sources": [
+        "hf-ggerganov-whisper-cpp"
+      ]
+    },
+    {
+      "quantization_id": "q5_1",
+      "name": "GGUF Q5_1",
+      "scheme": "gguf_legacy",
+      "summary": "A ggml quantization level that the inference pages do not describe; the weights records list whisper.cpp ggml files of some Whisper models at this level."
+    },
+    {
+      "quantization_id": "q4_k_m",
+      "name": "GGUF Q4_K_M",
+      "scheme": "gguf_k",
+      "bits": 4.89,
+      "summary": "A llama.cpp k-quant at 4.89 bits per weight in llama.cpp's Llama-3.1-8B table, where text generation runs at 72 tokens/s against 29 at F16 (hardware not named). transcribe.cpp publishes Q4_K_M files of the core ASR models, costing at most about 0.2 WER points on LibriSpeech test-clean against Q8_0 except Qwen3-ASR-1.7B (1.62% to 1.81%); Canary-1B v2 is 735 MB at 1.91%, Parakeet v3 485 MB and Whisper turbo 536 MB. NeMo-Speech.cpp's converter can write Q4_K.",
+      "sources": [
+        "github-ggml-org-llama-cpp-quantize",
+        "github-transcribe-cpp",
+        "transcribe-cpp-canary-1b-v2",
+        "transcribe-cpp-parakeet-tdt-0.6b-v3",
+        "transcribe-cpp-whisper-large-v3-turbo",
+        "transcribe-cpp-qwen3-asr-1.7b",
+        "github-nvidia-nemo-speech-cpp-asr-models"
+      ]
+    },
+    {
+      "quantization_id": "q4_0",
+      "name": "GGUF Q4_0",
+      "scheme": "gguf_legacy",
+      "summary": "A GGUF 4-bit format used by quantization-aware training releases: Gemma 3 QAT (Google reports 54% less perplexity loss at Q4_0; 1B GGUF 1,003.5 MB, 4B 3,155.1 MB plus an 851.3 MB projector), Gemma 4 QAT (3,349.5 MB for E2B and 5,154.9 MB for E4B) and Liquid AI's LFM3-1.7B QAD-Q4_0 (1,049.6 MB). llama.cpp's ARM kernels are built around its own Q4/Q8 blocks.",
+      "sources": [
+        "google-blog-gemma-3-qat",
+        "hf-google-gemma-3-1b-it-qat-gguf",
+        "hf-google-gemma-3-4b-it-qat-gguf",
+        "hf-google-gemma-4-qat-gguf",
+        "hf-liquidai-lfm3-1-7b-gguf"
+      ]
+    },
+    {
+      "quantization_id": "iq4_xs",
+      "name": "GGUF IQ4_XS",
+      "scheme": "gguf_i",
+      "bits": 4.46,
+      "summary": "A llama.cpp i-quant at 4.46 bits per weight in llama.cpp's Llama-3.1-8B table. i-quants (IQ1 to IQ4) came with the importance matrix (imatrix) and are meant for 2- to 4-bit use.",
+      "sources": [
+        "github-ggml-org-llama-cpp-quantize"
+      ]
+    },
+    {
+      "quantization_id": "mxfp4",
+      "name": "MXFP4",
+      "scheme": "microscaling",
+      "summary": "The OCP microscaling format: 4-bit E2M1 values that share one power-of-two E8M0 scale per block. gpt-oss stores only its MoE expert weights in MXFP4 and was trained and evaluated at that precision; ggml-org's gpt-oss GGUFs keep MXFP4. Transformers runs it with Triton kernels on CUDA (compute capability 7.5 and up), XPU and CPU, and otherwise dequantizes to bf16. Mistral 5 Nano and Kimi K3 ship MXFP4; NeMo-Speech.cpp's converter can write MXFP4 speech GGUFs, with no WER figures found.",
+      "sources": [
+        "hf-docs-transformers-mxfp4",
+        "hf-openai-gpt-oss-20b",
+        "hf-ggml-org-gpt-oss-gguf",
+        "hf-mistralai-nemochonk-nano",
+        "hf-moonshotai-kimi-k3",
+        "github-nvidia-nemo-speech-cpp-asr-models"
+      ]
+    },
+    {
+      "quantization_id": "nvfp4",
+      "name": "NVFP4",
+      "scheme": "microscaling",
+      "summary": "A 4-bit floating-point weight format. NVIDIA's NeMo-Speech.cpp converter can write NVFP4 GGUFs of its speech models, with no WER figures found, and LFM3 has NVFP4 repositories.",
+      "sources": [
+        "github-nvidia-nemo-speech-cpp-asr-models",
+        "hf-liquidai-lfm3-1-7b"
+      ]
+    },
+    {
+      "quantization_id": "gptq",
+      "name": "GPTQ",
+      "scheme": "gptq",
+      "summary": "A one-shot, post-training method that quantizes weights to 3-4 bits using approximate second-order information; its authors report \"negligible\" accuracy loss and 3.25x (A100) and 4.5x (A6000) speed-ups. INT4 weight-only GPTQ-style quantization (W4A16) was competitive with 8-bit on Llama-3.1, and Meta's SpinQuant for Llama 3.2 combines rotation with GPTQ.",
+      "sources": [
+        "arxiv-2210-17323",
+        "arxiv-2411-02355",
+        "hf-meta-llama-3-2-1b-instruct"
+      ]
+    },
+    {
+      "quantization_id": "awq",
+      "name": "AWQ",
+      "scheme": "awq",
+      "summary": "Activation-aware weight quantization: keeps 4-bit weights but scales up the roughly 1% of channels that matter most, found from activation statistics, with no backpropagation; its authors report more than 3x speed-up over HF FP16 on desktop and mobile GPUs.",
+      "sources": [
+        "arxiv-2306-00978"
+      ]
+    },
+    {
+      "quantization_id": "qat",
+      "name": "Quantization-aware training",
+      "scheme": "qat",
+      "summary": "Training with quantization in the loop so the released low-bit model loses less. Gemma 3 QAT trains about 5,000 steps against the unquantized model's probabilities (54% less perplexity loss at Q4_0); Gemma 4 QAT releases Q4_0 checkpoints and a mobile format for E2B and E4B; Meta's Llama 3.2 QLoRA builds combine QAT with LoRA; Kimi K3 was trained with quantization awareness from the SFT stage to MXFP4 weights and MXFP8 activations.",
+      "sources": [
+        "google-blog-gemma-3-qat",
+        "google-blog-gemma-4-qat",
+        "hf-meta-llama-3-2-1b-instruct",
+        "hf-moonshotai-kimi-k3"
+      ]
+    },
+    {
+      "quantization_id": "w4a8",
+      "name": "W4A8 (RKLLM)",
+      "scheme": "npu",
+      "summary": "Rockchip RKLLM's 4-bit-weight, 8-bit-activation NPU quantization, added with W4A16 in RKLLM 2.0.0 on the RK3588 (older versions supported only W8A8). In Rockchip's table W4A8 roughly matches W4A16 on decode speed and uses the least memory; Rockchip publishes no accuracy loss for it.",
+      "sources": [
+        "github-airockchip-rknn-llm",
+        "tinycomputers-rk3588-npu"
+      ]
+    }
+  ]
+}

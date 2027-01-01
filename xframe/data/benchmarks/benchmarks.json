@@ -1,0 +1,200 @@
+{
+  "benchmark": [
+    {
+      "benchmark_id": "aishell-1",
+      "name": "AISHELL-1",
+      "kind": "asr_multilingual",
+      "audio": "Mandarin read speech",
+      "url": "https://www.openslr.org/33",
+      "note": "Scored as character error rate."
+    },
+    {
+      "benchmark_id": "ami",
+      "name": "AMI Meeting Corpus",
+      "kind": "asr_english",
+      "audio": "Meetings recorded with close-talking and far-field microphones, spontaneous overlapping speech.",
+      "url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "note": "Report the microphone condition (close-talking or far-field); the Open ASR Leaderboard now uses a cleaned set."
+    },
+    {
+      "benchmark_id": "bfcl",
+      "name": "Berkeley Function Calling Leaderboard (BFCL)",
+      "kind": "language_model",
+      "audio": "Function-calling tasks: single, parallel and serial calls, abstention and multi-turn agentic tasks.",
+      "url": "https://proceedings.mlr.press/v267/patil25a.html",
+      "note": "Calls are checked with an AST-based method; record the leaderboard version, since its task mix has changed over releases."
+    },
+    {
+      "benchmark_id": "common-voice",
+      "name": "Mozilla Common Voice",
+      "kind": "asr_multilingual",
+      "audio": "Crowdsourced read sentences from many speakers and microphones in many languages.",
+      "url": "https://arxiv.org/abs/1912.06670",
+      "note": "Results depend on the release version (the corpus grows); report the version and language. The Open ASR multilingual track uses MCV with its basic multilingual normalizer."
+    },
+    {
+      "benchmark_id": "covost2",
+      "name": "CoVoST 2",
+      "kind": "speech_translation",
+      "audio": "Read Common Voice speech with translations from 21 languages into English and from English into 15 languages.",
+      "url": "https://arxiv.org/abs/2007.10310",
+      "note": "Translation is scored with BLEU (or COMET); the Open ASR paper also uses its transcripts as an ASR test set for de, fr, it, es, pt."
+    },
+    {
+      "benchmark_id": "earnings22",
+      "name": "Earnings-22",
+      "kind": "asr_english",
+      "audio": "English earnings calls from global companies, many accents, finance vocabulary and numbers; 125 files, 119 hours.",
+      "url": "https://arxiv.org/abs/2203.15591",
+      "note": "WER; the paper proposes Individual Word Error Rate for key words. Current Open ASR sets use a cleaned, chunked version scored against session-level references."
+    },
+    {
+      "benchmark_id": "fleurs",
+      "name": "FLEURS",
+      "kind": "asr_multilingual",
+      "audio": "Read Wikipedia sentences, n-way parallel across 102 languages, about 12 hours per language.",
+      "url": "https://arxiv.org/abs/2205.12446",
+      "note": "WER, or CER for languages without spaces; the Open ASR multilingual track uses a basic multilingual normalizer (lower-case, no punctuation, diacritics optional) and CER for zh and ko."
+    },
+    {
+      "benchmark_id": "gigaspeech",
+      "name": "GigaSpeech",
+      "kind": "asr_english",
+      "audio": "English audiobooks, podcasts and YouTube, read and spontaneous.",
+      "url": "https://arxiv.org/abs/2106.06909",
+      "note": "WER; the Open ASR Leaderboard now uses a cleaned test set."
+    },
+    {
+      "benchmark_id": "gpqa-diamond",
+      "name": "GPQA Diamond",
+      "kind": "language_model",
+      "audio": "198 graduate-level multiple-choice questions in biology, physics and chemistry.",
+      "url": "https://epoch.ai/benchmarks/gpqa-diamond",
+      "note": "Accuracy in percent; the Diamond subset keeps questions both expert annotators answered correctly."
+    },
+    {
+      "benchmark_id": "ifeval",
+      "name": "IFEval",
+      "kind": "language_model",
+      "audio": "About 500 prompts with 25 kinds of automatically checkable instructions.",
+      "url": "https://arxiv.org/abs/2311.07911",
+      "note": "Accuracy in percent; record which aggregation (per prompt or per instruction) is reported."
+    },
+    {
+      "benchmark_id": "jfk-11s",
+      "name": "jfk.wav (11.0 s) speed sample",
+      "kind": "asr_english",
+      "audio": "One 11 s English speech clip used by transcribe.cpp and whisper.cpp for speed tests.",
+      "note": "Speed only; not an accuracy set."
+    },
+    {
+      "benchmark_id": "librispeech-test-clean",
+      "name": "LibriSpeech test-clean",
+      "kind": "asr_english",
+      "audio": "Read English audiobooks (LibriVox), 16 kHz, cleaner speakers.",
+      "url": "https://www.openslr.org/12",
+      "note": "WER in percent; most results use Whisper-style normalization, but older papers score upper-case unpunctuated references directly."
+    },
+    {
+      "benchmark_id": "librispeech-test-other",
+      "name": "LibriSpeech test-other",
+      "kind": "asr_english",
+      "audio": "Read English audiobooks (LibriVox), 16 kHz, harder speakers.",
+      "url": "https://www.openslr.org/12",
+      "note": "WER in percent; same normalization caveat as test-clean."
+    },
+    {
+      "benchmark_id": "mls",
+      "name": "Multilingual LibriSpeech (MLS)",
+      "kind": "asr_multilingual",
+      "audio": "Read audiobooks from LibriVox in 8 languages.",
+      "url": "https://arxiv.org/abs/2012.03411",
+      "note": "WER per language; the Open ASR paper uses fr, it, es, pt."
+    },
+    {
+      "benchmark_id": "mmau",
+      "name": "MMAU",
+      "kind": "audio_understanding",
+      "audio": "Sound, music and speech question answering",
+      "url": "https://sakshi113.github.io/mmau_homepage/",
+      "note": "Versions differ between papers (the Qwen3-Omni table uses v05.15.25)."
+    },
+    {
+      "benchmark_id": "mmlu",
+      "name": "MMLU",
+      "kind": "language_model",
+      "url": "https://github.com/hendrycks/test",
+      "note": "Four-option knowledge questions across 57 subjects."
+    },
+    {
+      "benchmark_id": "mmlu-pro",
+      "name": "MMLU-Pro",
+      "kind": "language_model",
+      "audio": "Multiple-choice knowledge and reasoning questions with ten options across many subjects.",
+      "url": "https://arxiv.org/abs/2406.01574",
+      "note": "Accuracy in percent; record the prompting (chain of thought, number of shots) used."
+    },
+    {
+      "benchmark_id": "open-asr-leaderboard",
+      "name": "Hugging Face Open ASR Leaderboard (English short-form average)",
+      "kind": "asr_leaderboard",
+      "audio": "Mix of English sets: meetings, earnings calls, audiobooks, podcasts and YouTube, parliament speech, noisy speech, Indian-accented speech and entity-dense read sentences, depending on the leaderboard version.",
+      "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+      "note": "Average WER is an unweighted mean of per-dataset WERs after the Whisper-derived English normalizer (lower-case, no punctuation, fillers removed, numbers to digits, US spelling). The paper's version averages AMI, Earnings22, GigaSpeech, LibriSpeech clean and other, SPGISpeech, TED-LIUM v3 and VoxPopuli, with RTFx on an A100 80GB at batch 64; the December 2026 code evaluates cleaned AMI, GigaSpeech and VoxPopuli sets, chunked Earnings22, SPGISpeech, URGENT 2024, Monsoon en-IN and entity sets on one H200, so averages from different versions are not comparable. RTFx = total audio duration / total transcription time, pooled over splits."
+    },
+    {
+      "benchmark_id": "open-asr-leaderboard-longform",
+      "name": "Open ASR Leaderboard long-form track",
+      "kind": "asr_leaderboard",
+      "audio": "Long English recordings (earnings calls, talks)",
+      "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+      "note": "Average WER over the long-form sets."
+    },
+    {
+      "benchmark_id": "open-asr-leaderboard-multilingual",
+      "name": "Open ASR Leaderboard multilingual track",
+      "kind": "asr_leaderboard",
+      "audio": "German, French, Italian, Spanish and Portuguese from public multilingual sets",
+      "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+      "note": "Average WER over the five languages, as in the leaderboard paper's Table 4."
+    },
+    {
+      "benchmark_id": "seed-tts-eval",
+      "name": "Seed-TTS eval",
+      "kind": "tts",
+      "audio": "Zero-shot TTS test sets (test-zh, test-en, test-hard); WER of recognised output",
+      "note": "Lower WER means the synthesised speech is more intelligible."
+    },
+    {
+      "benchmark_id": "spgispeech",
+      "name": "SPGISpeech",
+      "kind": "asr_english",
+      "audio": "Professionally transcribed earnings calls with fully formatted references; non-commercial licence.",
+      "url": "https://arxiv.org/abs/2104.02014",
+      "note": "WER after normalization; references include punctuation, casing and formatted numbers that are removed before scoring."
+    },
+    {
+      "benchmark_id": "tedlium",
+      "name": "TED-LIUM 3",
+      "kind": "asr_english",
+      "audio": "Prepared English talks (TED).",
+      "url": "https://arxiv.org/abs/1805.04699",
+      "note": "WER; the Open ASR paper uses it in both the short-form and long-form tracks."
+    },
+    {
+      "benchmark_id": "voicebench",
+      "name": "VoiceBench",
+      "kind": "audio_understanding",
+      "audio": "Spoken instructions and questions for voice assistants",
+      "note": "Makers report it differently: Qwen2.5-Omni and Kimi-Audio give an average over mixed scales, Qwen3-Omni an overall score."
+    },
+    {
+      "benchmark_id": "voxpopuli",
+      "name": "VoxPopuli",
+      "kind": "asr_multilingual",
+      "audio": "European Parliament speeches; 1.8K transcribed hours in 16 languages.",
+      "url": "https://arxiv.org/abs/2101.00390",
+      "note": "The Open ASR Leaderboard uses its English test set (now a cleaned version)."
+    }
+  ]
+}
