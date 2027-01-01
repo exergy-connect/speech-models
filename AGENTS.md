@@ -72,7 +72,7 @@ Pages must use "GitHub Actions" as its source (Settings > Pages); otherwise the 
 | Tool | Does | Changes the page |
 | --- | --- | --- |
 | `get_page_state` | The view, sort, map axes, search, fits, language and liked filters, the open model or record, the family the link limits the page to, the models shown, the study's topics and records, and every value each control accepts | No |
-| `find_models` | Look up models by `text`, `kind`, `language`, `fits`, `max_parameters_m`, `streaming`, `license_commercial` and `liked_only`, sorted and limited | No |
+| `find_models` | Look up models by `text`, `kind`, `language`, `fits`, `max_parameters_m`, `streaming`, `license_commercial`, `license` (a kind of licence or a licence id) and `liked_only`, sorted and limited | No |
 | `get_model` | One model's whole profile: identity, architecture, parameters, modalities and languages, limits, licence, weights, runtimes, results with their evidence, limitations, recommendations, sources | No |
 | `compare_with_canary` | What replacing Canary-1B v2 with a model would change in micro-root, beside Canary's own figures | No |
 | `get_topic` | One topic with its findings, their evidence, sources and the records they are about | No |
@@ -83,6 +83,7 @@ Pages must use "GitHub Actions" as its source (Settings > Pages); otherwise the 
 | `search` | Type into the search box; empty text clears it | Yes |
 | `set_fits_filter` | Pick in the Fits menu (Orange Pi 5B, laptop, GPU), or none | Yes |
 | `set_language_filter` | Pick in the Language menu, or none | Yes |
+| `set_licence_filter` | Pick a kind of licence (public domain, permissive, Creative Commons, copyleft, custom) or one licence in the Licence menu, or none | Yes |
 | `set_liked_filter` | Show only liked models, or all | Yes |
 | `like_model` | Like or unlike a model, as the green heart does | Yes, in this browser's local storage |
 | `open_model` | Open a model full screen | Yes |
