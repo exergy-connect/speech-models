@@ -1,0 +1,5478 @@
+{
+  "model": [
+    {
+      "model_id": "deepseek-v4-1-flash",
+      "name": "DeepSeek-V4.1-Flash",
+      "family_id": "deepseek-v4",
+      "license_id": "mit",
+      "architecture_id": "moe-transformer",
+      "about": {
+        "summary": "DeepSeek's September 2026 Flash model: a 552B-backbone MoE with 8B active in prefill and 16B in decode, image input, 1M context and adjustable reasoning, under MIT.",
+        "verified": "2027-01-01",
+        "provenance": "DeepSeek; 40-layer causal encoder-decoder MoE (20 + 20 layers, 384 routed + 1 shared experts, 6 active), DeepSeek-ViT vision encoder, 196B-parameter Engram conditional memory, DSpark speculative decoding.",
+        "released": "2026-09-10",
+        "card": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash"
+      },
+      "build": {
+        "parameters_m": 763000,
+        "context": 1048576,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "llm",
+        "multimodal"
+      ],
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "reasoning"
+      ],
+      "limitations": [
+        "The Hub header counts 763B parameters while the card and DeepSeek's news give 552B; the difference is not explained.",
+        "The only MMLU-Pro figure is for the base model, not the instruct model.",
+        "The card gives no hardware requirements; it is a multi-GPU server model."
+      ],
+      "recommendations": [
+        "Out of reach for commodity and embedded hardware; use it through a server or API.",
+        "For local work, a 3B-active MoE such as Qwen4-35B-A3B or gpt-oss-20b is the practical substitute."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "fp8 + bf16 (mixed)",
+          "status": "official",
+          "publisher": "DeepSeek",
+          "where": {
+            "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+            "note": "Tensor types BF16, F32, F8_E4M3 and I8; FP4 KV cache at run time. The Hub lists 146 community quantizations."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-deepseek-v4-1-flash"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sglang"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-deepseek-v4-1-flash"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-deepseek-v4-1-flash"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "apple"
+          ],
+          "note": "Only through community quantizations linked from the card.",
+          "source_id": "hf-deepseek-v4-1-flash"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 74.1,
+            "setup": "Base model, 5-shot exact match, DeepSeek's internal framework"
+          },
+          "evidence": "published",
+          "source_id": "hf-deepseek-v4-1-flash",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 90.9,
+            "setup": "Instruct, maximum reasoning effort (100), temperature 1.0"
+          },
+          "evidence": "published",
+          "source_id": "hf-deepseek-v4-1-flash",
+          "benchmark_id": "gpqa-diamond"
+        }
+      ],
+      "sources": [
+        "hf-deepseek-v4-1-flash",
+        "deepseek-news-260910"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "gemma-3-1b",
+      "name": "Gemma 3 1B",
+      "family_id": "gemma-3",
+      "license_id": "gemma",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Google's smallest Gemma 3: a text-only 1B model with 32K context and an official quantization-aware Q4_0 GGUF of about 1 GB.",
+        "verified": "2027-01-01",
+        "provenance": "Google DeepMind; trained on 2 trillion tokens with an August 2024 cutoff.",
+        "released": "2025-03-12",
+        "card": "https://huggingface.co/google/gemma-3-1b-it"
+      },
+      "build": {
+        "parameters_m": 1000,
+        "context": 32768,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "slm",
+        "llm"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "fine_tuning"
+      ],
+      "limitations": [
+        "Its MMLU-Pro (14.7) and GPQA Diamond (19.2) are near chance, so it knows and reasons little.",
+        "Google's safety evaluations were run only with English prompts."
+      ],
+      "recommendations": [
+        "Use the official QAT Q4_0 GGUF (1.0 GB) rather than quantizing the BF16 weights yourself; Google reports QAT cuts the perplexity drop of Q4_0 by 54%.",
+        "Good for rewriting or classifying short text on very small boards; pair it with a grammar when the output must be machine-readable."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-3-1b-it"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_0 (QAT)",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-3-1b-it-qat-q4_0-gguf",
+            "note": "Quantization-aware trained checkpoint."
+          },
+          "size_mb": 1003.5
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Google ships the QAT GGUF for llama.cpp.",
+          "source_id": "google-blog-gemma-3-qat"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Google states all Gemma 3 QAT models run natively in Ollama.",
+          "source_id": "google-blog-gemma-3-qat"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "QAT models for MLX collected on Hugging Face.",
+          "source_id": "google-blog-gemma-3-qat"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Launch runtime.",
+          "source_id": "google-blog-gemma-3"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Launch runtime.",
+          "source_id": "google-blog-gemma-3"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 14.7,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3-model-card",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 19.2,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3-model-card",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 80.2,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3-model-card",
+          "benchmark_id": "ifeval"
+        }
+      ],
+      "sources": [
+        "google-gemma-3-model-card",
+        "google-blog-gemma-3",
+        "google-blog-gemma-3-qat",
+        "hf-google-gemma-3-1b-it-qat-gguf",
+        "google-gemma-terms"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "gemma-3-4b",
+      "name": "Gemma 3 4B",
+      "family_id": "gemma-3",
+      "license_id": "gemma",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Gemma 3's 4B model with image input and 128K context; a strong instruction follower (IFEval 90.2) with an official QAT Q4_0 GGUF.",
+        "verified": "2027-01-01",
+        "provenance": "Google DeepMind; trained on 4 trillion tokens with an August 2024 cutoff.",
+        "released": "2025-03-12",
+        "card": "https://huggingface.co/google/gemma-3-4b-it"
+      },
+      "build": {
+        "parameters_m": 4000,
+        "context": 131072,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "slm",
+        "llm",
+        "multimodal"
+      ],
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "structured_output",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "Google states function calling and structured output are supported but the card gives no tool-calling benchmark.",
+        "Its GPQA Diamond score is 30.8, so hard reasoning is weak.",
+        "Safety evaluations were English-only."
+      ],
+      "recommendations": [
+        "Use the official QAT Q4_0 GGUF (3.2 GB plus a 0.85 GB vision projector); Google puts weight memory at about 2.6 GB at int4.",
+        "Leave out the vision projector when only text is needed to save memory on an 8 GB board."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-3-4b-it"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_0 (QAT)",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-3-4b-it-qat-q4_0-gguf",
+            "note": "The vision projector mmproj f16 is a separate 851.3 MB file."
+          },
+          "size_mb": 3155.1
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Official QAT GGUF.",
+          "source_id": "google-blog-gemma-3-qat"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Gemma 3 QAT models supported natively.",
+          "source_id": "google-blog-gemma-3-qat"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "QAT MLX checkpoints.",
+          "source_id": "google-blog-gemma-3-qat"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Launch runtime.",
+          "source_id": "google-blog-gemma-3"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Launch runtime.",
+          "source_id": "google-blog-gemma-3"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 43.6,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3-model-card",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 30.8,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3-model-card",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 90.2,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3-model-card",
+          "benchmark_id": "ifeval"
+        }
+      ],
+      "sources": [
+        "google-gemma-3-model-card",
+        "google-blog-gemma-3",
+        "google-blog-gemma-3-qat",
+        "hf-google-gemma-3-4b-it-qat-gguf",
+        "google-gemma-terms"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "gemma-3n-e2b",
+      "name": "Gemma 3n E2B",
+      "family_id": "gemma-3n",
+      "license_id": "gemma",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Mobile-first Gemma with about 5B raw parameters but a memory footprint like a 2B model, taking text, images and audio clips of up to 30 seconds (speech recognition and speech translation).",
+        "verified": "2027-01-01",
+        "provenance": "Google DeepMind; MatFormer design with per-layer embeddings, a USM-based audio encoder and a MobileNet-V5 vision encoder; trained on data in over 140 languages.",
+        "released": "2025-06-26",
+        "card": "https://huggingface.co/google/gemma-3n-E2B-it"
+      },
+      "build": {
+        "parameters_m": 5000,
+        "max_audio_s": 30,
+        "context": 32768,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "slm",
+        "multimodal",
+        "asr",
+        "speech_translation",
+        "audio_understanding"
+      ],
+      "inputs": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "transcription",
+        "translation",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "Audio clips were limited to 30 seconds at launch, so long recordings must be cut up.",
+        "Google publishes no ASR word error rates for it, so speech accuracy must be measured before relying on it.",
+        "Its GPQA Diamond score is in the low 20s, so reasoning is weak.",
+        "Support for its audio and vision inputs differs between runtimes, so check the runtime before planning on them."
+      ],
+      "recommendations": [
+        "Per-layer embeddings can stay in CPU RAM, so Google puts its footprint at about 2 GB; the ggml-org Q8_0 GGUF is 4.8 GB on disk.",
+        "Use it when one small model must both hear short commands and answer, instead of running a separate ASR model and LLM.",
+        "For steady low-latency transcription a dedicated ASR model is still the safer choice."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-3n-E2B-it"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/gemma-3n-E2B-it-GGUF"
+          },
+          "size_mb": 4788.1
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "f16",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/gemma-3n-E2B-it-GGUF"
+          },
+          "size_mb": 8918.8
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Transformers 4.53 or later, including audio and image.",
+          "source_id": "hf-google-gemma-3n-e4b-it"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-google-gemma-3n-e4b-it"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Named by Google as a launch runtime; GGUFs by ggml-org.",
+          "source_id": "google-blog-gemma-3n-dev-guide"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Named by Google as a launch runtime.",
+          "source_id": "google-blog-gemma-3n-dev-guide"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "Named by Google as a launch runtime.",
+          "source_id": "google-blog-gemma-3n-dev-guide"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "rknn"
+          },
+          "support": "official",
+          "hardware": [
+            "npu"
+          ],
+          "note": "RKLLM 2.0.0 benchmarks the E2B text model on RK3588.",
+          "source_id": "github-airockchip-rknn-llm"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 40.5,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3n-model-card",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 24.8,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3n-model-card",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 1957.9,
+            "setup": "RKLLM 2.0.0, W4A8, text only, 128 input and 64 output tokens; published as 1867.16 MiB; decode 14.70 tok/s"
+          },
+          "evidence": "published",
+          "source_id": "github-airockchip-rknn-llm",
+          "hardware_id": "rk3588-npu"
+        }
+      ],
+      "sources": [
+        "hf-google-gemma-3n-e4b-it",
+        "google-gemma-3n-model-card",
+        "google-blog-gemma-3n-dev-guide",
+        "hf-ggml-org-gemma-3n-gguf",
+        "google-gemma-terms",
+        "github-airockchip-rknn-llm"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "gemma-3n-e4b",
+      "name": "Gemma 3n E4B",
+      "family_id": "gemma-3n",
+      "license_id": "gemma",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Mobile-first Gemma with about 8B raw parameters but a memory footprint like a 4B model, taking text, images and audio clips of up to 30 seconds (speech recognition and speech translation).",
+        "verified": "2027-01-01",
+        "provenance": "Google DeepMind; MatFormer design with per-layer embeddings, a USM-based audio encoder and a MobileNet-V5 vision encoder; trained on data in over 140 languages.",
+        "released": "2025-06-26",
+        "card": "https://huggingface.co/google/gemma-3n-E4B-it"
+      },
+      "build": {
+        "parameters_m": 8000,
+        "max_audio_s": 30,
+        "context": 32768,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "slm",
+        "multimodal",
+        "asr",
+        "speech_translation",
+        "audio_understanding"
+      ],
+      "inputs": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "transcription",
+        "translation",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "Audio clips were limited to 30 seconds at launch, so long recordings must be cut up.",
+        "Google publishes no ASR word error rates for it, so speech accuracy must be measured before relying on it.",
+        "Its GPQA Diamond score is in the low 20s, so reasoning is weak.",
+        "Support for its audio and vision inputs differs between runtimes, so check the runtime before planning on them."
+      ],
+      "recommendations": [
+        "Per-layer embeddings can stay in CPU RAM, so Google puts its footprint at about 3 GB; the ggml-org Q8_0 GGUF is 7.4 GB on disk.",
+        "Use it when one small model must both hear short commands and answer, instead of running a separate ASR model and LLM.",
+        "For steady low-latency transcription a dedicated ASR model is still the safer choice."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-3n-E4B-it"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/gemma-3n-E4B-it-GGUF"
+          },
+          "size_mb": 7353.3
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "f16",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/gemma-3n-E4B-it-GGUF"
+          },
+          "size_mb": 13740.1
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Transformers 4.53 or later, including audio and image.",
+          "source_id": "hf-google-gemma-3n-e4b-it"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-google-gemma-3n-e4b-it"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Named by Google as a launch runtime; GGUFs by ggml-org.",
+          "source_id": "google-blog-gemma-3n-dev-guide"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Named by Google as a launch runtime.",
+          "source_id": "google-blog-gemma-3n-dev-guide"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "Named by Google as a launch runtime.",
+          "source_id": "google-blog-gemma-3n-dev-guide"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 50.6,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3n-model-card",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 23.7,
+            "setup": "Instruction-tuned, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-3n-model-card",
+          "benchmark_id": "gpqa-diamond"
+        }
+      ],
+      "sources": [
+        "hf-google-gemma-3n-e4b-it",
+        "google-gemma-3n-model-card",
+        "google-blog-gemma-3n-dev-guide",
+        "hf-ggml-org-gemma-3n-gguf",
+        "google-gemma-terms"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "gemma-4-e2b",
+      "name": "Gemma 4 E2B",
+      "family_id": "gemma-4",
+      "license_id": "apache-2.0",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Gemma 4's smaller edge model: 2.3B effective parameters (5.1B with per-layer embeddings), 128K context, and native image, video and 30-second audio input for speech recognition and speech translation, under Apache 2.0.",
+        "verified": "2027-01-01",
+        "provenance": "Google DeepMind; hybrid sliding-window and global attention with per-layer embeddings, a vision encoder of about 150M and an audio encoder of about 300M parameters; pretrained on 140+ languages.",
+        "released": "2026-04-02",
+        "card": "https://huggingface.co/google/gemma-4-E2B-it",
+        "paper": "https://arxiv.org/abs/2607.02770"
+      },
+      "build": {
+        "parameters_m": 5100.0,
+        "max_audio_s": 30,
+        "context": 131072,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "slm",
+        "multimodal",
+        "asr",
+        "speech_translation",
+        "audio_understanding"
+      ],
+      "inputs": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "transcription",
+        "translation",
+        "tool_calling",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "Audio input is limited to 30 seconds and video to 60 seconds at one frame per second.",
+        "The ASR figure is a single FLEURS number without a language list, so per-language accuracy is unknown.",
+        "Per-layer embeddings make the files larger than the effective size suggests (the QAT Q4_0 GGUF is 3.3 GB).",
+        "The model card gives no IFEval or BFCL score, so tool-calling quality is not documented."
+      ],
+      "recommendations": [
+        "On a Raspberry Pi 5 CPU, Google measures about 8 tokens/s decode and 7.8 s to the first token with LiteRT-LM, which is usable for short spoken replies.",
+        "Use Google's QAT Q4_0 checkpoints instead of post-training quantization, and leave out the audio or vision encoder when it is not needed.",
+        "For continuous dictation keep a dedicated streaming ASR model; use Gemma 4 for short clips where understanding matters more than latency."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-4-E2B-it"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_0 (QAT)",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf",
+            "note": "The multimodal projector is a separate 986.8 MB file."
+          },
+          "size_mb": 3349.5
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "other",
+          "precision": "litert-lm",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://developers.google.com/edge/litert-lm/models/gemma-4",
+            "note": "LiteRT-LM bundle used for Google's device figures; quantization scheme not stated on the page."
+          },
+          "size_mb": 2580
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Reference usage on the card.",
+          "source_id": "hf-google-gemma-4-e2b-it"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Day-one runtime; llama.cpp's own quantize docs use gemma-4-E2B-it as the example.",
+          "source_id": "google-blog-gemma-4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "litert-lm"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "other_gpu",
+            "mobile",
+            "apple"
+          ],
+          "note": "Google publishes per-device figures for Android, iOS, macOS, Windows, Linux and Raspberry Pi 5.",
+          "source_id": "google-litert-lm-gemma-4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers-js"
+          },
+          "support": "official",
+          "hardware": [
+            "browser"
+          ],
+          "note": "Named for web deployment of QAT models.",
+          "source_id": "google-blog-gemma-4-qat"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Day-one runtime.",
+          "source_id": "google-blog-gemma-4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "Day-one runtime.",
+          "source_id": "google-blog-gemma-4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Day-one runtime; compressed-tensors QAT checkpoints.",
+          "source_id": "google-blog-gemma-4-qat"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "rknn"
+          },
+          "support": "official",
+          "hardware": [
+            "npu"
+          ],
+          "note": "RKLLM 2.0.0 demo runs the E2B model with separate vision and audio encoders on RK3588.",
+          "source_id": "github-airockchip-rknn-llm"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 60.0,
+            "setup": "Instruction-tuned; thinking setting not stated"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-4-model-card",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 43.4,
+            "setup": "Instruction-tuned"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-4-model-card",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "wer",
+            "value": 9,
+            "setup": "Printed as 0.09 (lower is better) and shown here in percent; languages and normalization not stated"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-4-model-card",
+          "benchmark_id": "fleurs"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 33.47,
+            "setup": "Card row 'CoVoST'; metric not named (likely BLEU)"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-4-model-card",
+          "benchmark_id": "covost2"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 1546,
+            "setup": "LiteRT-LM, CPU backend, peak CPU memory; prefill 133 tok/s, decode 8 tok/s, 7.8 s to first token"
+          },
+          "evidence": "published",
+          "source_id": "google-litert-lm-gemma-4",
+          "hardware_id": "raspberry-pi-5"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 1703.5,
+            "setup": "RKLLM 2.0.0, W4A8, text only, 128 input and 64 output tokens; published as 1624.59 MiB; decode 17.76 tok/s"
+          },
+          "evidence": "published",
+          "source_id": "github-airockchip-rknn-llm",
+          "hardware_id": "rk3588-npu"
+        }
+      ],
+      "sources": [
+        "google-gemma-4-model-card",
+        "hf-google-gemma-4-e2b-it",
+        "google-blog-gemma-4",
+        "google-blog-gemma-4-qat",
+        "hf-google-gemma-4-qat-gguf",
+        "google-litert-lm-gemma-4",
+        "github-airockchip-rknn-llm"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "gemma-4-e4b",
+      "name": "Gemma 4 E4B",
+      "family_id": "gemma-4",
+      "license_id": "apache-2.0",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Gemma 4's larger edge model: 4.5B effective parameters (8B with per-layer embeddings), 128K context, and native image, video and 30-second audio input for speech recognition and speech translation, under Apache 2.0.",
+        "verified": "2027-01-01",
+        "provenance": "Google DeepMind; hybrid sliding-window and global attention with per-layer embeddings, a vision encoder of about 150M and an audio encoder of about 300M parameters; pretrained on 140+ languages.",
+        "released": "2026-04-02",
+        "card": "https://huggingface.co/google/gemma-4-E4B-it",
+        "paper": "https://arxiv.org/abs/2607.02770"
+      },
+      "build": {
+        "parameters_m": 8000,
+        "max_audio_s": 30,
+        "context": 131072,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "slm",
+        "multimodal",
+        "asr",
+        "speech_translation",
+        "audio_understanding"
+      ],
+      "inputs": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "transcription",
+        "translation",
+        "tool_calling",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "Audio input is limited to 30 seconds and video to 60 seconds at one frame per second.",
+        "The ASR figure is a single FLEURS number without a language list, so per-language accuracy is unknown.",
+        "Per-layer embeddings make the files larger than the effective size suggests (the QAT Q4_0 GGUF is 5.2 GB).",
+        "The model card gives no IFEval or BFCL score, so tool-calling quality is not documented."
+      ],
+      "recommendations": [
+        "On a Raspberry Pi 5 CPU, Google measures only about 3 tokens/s decode and 20.5 s to the first token, so E4B needs a GPU or NPU for live use.",
+        "Use Google's QAT Q4_0 checkpoints instead of post-training quantization, and leave out the audio or vision encoder when it is not needed.",
+        "For continuous dictation keep a dedicated streaming ASR model; use Gemma 4 for short clips where understanding matters more than latency."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-4-E4B-it"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_0 (QAT)",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf",
+            "note": "The multimodal projector is a separate 991.6 MB file."
+          },
+          "size_mb": 5154.9
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "other",
+          "precision": "litert-lm",
+          "status": "official",
+          "publisher": "Google",
+          "where": {
+            "url": "https://developers.google.com/edge/litert-lm/models/gemma-4",
+            "note": "LiteRT-LM bundle used for Google's device figures; quantization scheme not stated on the page."
+          },
+          "size_mb": 3650
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Reference usage on the card.",
+          "source_id": "hf-google-gemma-4-e2b-it"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Day-one runtime; llama.cpp's own quantize docs use gemma-4-E2B-it as the example.",
+          "source_id": "google-blog-gemma-4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "litert-lm"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "other_gpu",
+            "mobile",
+            "apple"
+          ],
+          "note": "Google publishes per-device figures for Android, iOS, macOS, Windows, Linux and Raspberry Pi 5.",
+          "source_id": "google-litert-lm-gemma-4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers-js"
+          },
+          "support": "official",
+          "hardware": [
+            "browser"
+          ],
+          "note": "Named for web deployment of QAT models.",
+          "source_id": "google-blog-gemma-4-qat"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Day-one runtime.",
+          "source_id": "google-blog-gemma-4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "Day-one runtime.",
+          "source_id": "google-blog-gemma-4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Day-one runtime; compressed-tensors QAT checkpoints.",
+          "source_id": "google-blog-gemma-4-qat"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 69.4,
+            "setup": "Instruction-tuned; thinking setting not stated"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-4-model-card",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 58.6,
+            "setup": "Instruction-tuned"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-4-model-card",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "wer",
+            "value": 8,
+            "setup": "Printed as 0.08 (lower is better) and shown here in percent; languages and normalization not stated"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-4-model-card",
+          "benchmark_id": "fleurs"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 35.54,
+            "setup": "Card row 'CoVoST'; metric not named (likely BLEU)"
+          },
+          "evidence": "published",
+          "source_id": "google-gemma-4-model-card",
+          "benchmark_id": "covost2"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 3069,
+            "setup": "LiteRT-LM, CPU backend, peak CPU memory; prefill 51 tok/s, decode 3 tok/s, 20.5 s to first token"
+          },
+          "evidence": "published",
+          "source_id": "google-litert-lm-gemma-4",
+          "hardware_id": "raspberry-pi-5"
+        }
+      ],
+      "sources": [
+        "google-gemma-4-model-card",
+        "hf-google-gemma-4-e2b-it",
+        "google-blog-gemma-4",
+        "google-blog-gemma-4-qat",
+        "hf-google-gemma-4-qat-gguf",
+        "google-litert-lm-gemma-4"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "gpt-oss-120b",
+      "name": "gpt-oss-120b",
+      "family_id": "gpt-oss",
+      "license_id": "apache-2.0",
+      "architecture_id": "moe-transformer",
+      "about": {
+        "summary": "OpenAI's open-weight reasoning MoE with 116.8B total and 5.1B active parameters, shipped with MXFP4 expert weights so it runs in about 80 GB, with low/medium/high reasoning and native tool use.",
+        "verified": "2027-01-01",
+        "provenance": "OpenAI; 36 layers, 128 experts per MoE block with top-4 routing; trained for the harmony chat format with the o200k_harmony tokenizer.",
+        "released": "2025-08-05",
+        "card": "https://huggingface.co/openai/gpt-oss-120b",
+        "paper": "https://arxiv.org/abs/2508.10925"
+      },
+      "build": {
+        "parameters_m": 116830,
+        "context": 131072,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "llm"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "structured_output",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "It must be used with the harmony format.",
+        "It is text-only.",
+        "Weights alone are about 61 GiB, so no commodity board can hold it."
+      ],
+      "recommendations": [
+        "It needs an 80 GB GPU, or a machine with well over 64 GB of unified or system memory for the 63.4 GB MXFP4 GGUF; it is out of reach for 8-16 GB boards.",
+        "On a large-memory CPU server its 5.1B active parameters keep decoding usable with the experts in RAM."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "mxfp4 (MoE) + bf16",
+          "status": "official",
+          "publisher": "OpenAI",
+          "where": {
+            "url": "https://huggingface.co/openai/gpt-oss-120b",
+            "note": "Experts in MXFP4, other tensors bf16; checkpoint size from the model card paper (60.8 GiB)."
+          },
+          "size_mb": 65283.5
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "mxfp4",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF",
+            "note": "Keeps the native MXFP4 experts; EAGLE3 drafter GGUFs are in the same repo."
+          },
+          "size_mb": 63387.3
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "MXFP4 Triton kernels on CUDA (compute capability 7.5+), XPU and CPU; otherwise dequantized to bf16.",
+          "source_id": "hf-docs-transformers-mxfp4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Tool calls with the openai parser.",
+          "source_id": "vllm-docs-tool-calling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Launch partner; native Harmony tool-call handler in llama-server.",
+          "source_id": "github-ggml-org-llama-cpp-function-calling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Launch partner.",
+          "source_id": "openai-introducing-gpt-oss"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sglang"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-openai-gpt-oss-120b"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 80.1,
+            "setup": "Reasoning high, no tools"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2508-10925",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 73.1,
+            "setup": "Reasoning medium, no tools"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2508-10925",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 90.0,
+            "setup": "Reasoning high"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2508-10925",
+          "benchmark_id": "mmlu"
+        }
+      ],
+      "sources": [
+        "hf-openai-gpt-oss-120b",
+        "openai-introducing-gpt-oss",
+        "arxiv-2508-10925",
+        "hf-ggml-org-gpt-oss-gguf",
+        "hf-docs-transformers-mxfp4",
+        "vllm-docs-tool-calling",
+        "github-ggml-org-llama-cpp-function-calling"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "gpt-oss-20b",
+      "name": "gpt-oss-20b",
+      "family_id": "gpt-oss",
+      "license_id": "apache-2.0",
+      "architecture_id": "moe-transformer",
+      "about": {
+        "summary": "OpenAI's open-weight reasoning MoE with 20.9B total and 3.6B active parameters, shipped with MXFP4 expert weights so it runs in about 16 GB, with low/medium/high reasoning and native tool use.",
+        "verified": "2027-01-01",
+        "provenance": "OpenAI; 24 layers, 32 experts per MoE block with top-4 routing; trained for the harmony chat format with the o200k_harmony tokenizer.",
+        "released": "2025-08-05",
+        "card": "https://huggingface.co/openai/gpt-oss-20b",
+        "paper": "https://arxiv.org/abs/2508.10925"
+      },
+      "build": {
+        "parameters_m": 20910,
+        "context": 131072,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "llm"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "structured_output",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "It must be prompted in OpenAI's harmony format; other chat templates break it.",
+        "MXFP4 experts cannot be fine-tuned directly in Transformers; they must first be dequantized.",
+        "It is text-only."
+      ],
+      "recommendations": [
+        "The 12.1 GB MXFP4 GGUF fits a 16 GB board, and only 3.6B parameters are active per token, so CPU decoding is possible though slow on four A76 cores.",
+        "It does not fit 8 GB boards; use a 4B-class model there instead.",
+        "Use reasoning low for interactive use; high reasoning multiplies the tokens generated."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "mxfp4 (MoE) + bf16",
+          "status": "official",
+          "publisher": "OpenAI",
+          "where": {
+            "url": "https://huggingface.co/openai/gpt-oss-20b",
+            "note": "Experts in MXFP4, other tensors bf16; checkpoint size from the model card paper (12.8 GiB)."
+          },
+          "size_mb": 13743.9
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "mxfp4",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF",
+            "note": "Keeps the native MXFP4 experts; EAGLE3 drafter GGUFs are in the same repo."
+          },
+          "size_mb": 12109.6
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "MXFP4 Triton kernels on CUDA (compute capability 7.5+), XPU and CPU; otherwise dequantized to bf16.",
+          "source_id": "hf-docs-transformers-mxfp4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Tool calls with the openai parser.",
+          "source_id": "vllm-docs-tool-calling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Launch partner; native Harmony tool-call handler in llama-server.",
+          "source_id": "github-ggml-org-llama-cpp-function-calling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Launch partner.",
+          "source_id": "openai-introducing-gpt-oss"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sglang"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-openai-gpt-oss-20b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Microsoft ships a GPU-optimized gpt-oss-20b for Windows via ONNX Runtime and Foundry Local.",
+          "source_id": "openai-introducing-gpt-oss"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 71.5,
+            "setup": "Reasoning high, no tools"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2508-10925",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 66.0,
+            "setup": "Reasoning medium, no tools"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2508-10925",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 85.3,
+            "setup": "Reasoning high"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2508-10925",
+          "benchmark_id": "mmlu"
+        }
+      ],
+      "sources": [
+        "hf-openai-gpt-oss-20b",
+        "openai-introducing-gpt-oss",
+        "arxiv-2508-10925",
+        "hf-ggml-org-gpt-oss-gguf",
+        "hf-docs-transformers-mxfp4",
+        "vllm-docs-tool-calling",
+        "github-ggml-org-llama-cpp-function-calling"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "kimi-k3",
+      "name": "Kimi K3",
+      "family_id": "kimi",
+      "license_id": "kimi-k3",
+      "architecture_id": "moe-transformer",
+      "about": {
+        "summary": "Moonshot AI's 2.8-trillion-parameter MoE (104B active) released in July 2026, the largest open-weight model here, with image input, 1M context and always-on thinking.",
+        "verified": "2027-01-01",
+        "provenance": "Moonshot AI; 93 layers mixing 69 KDA linear-attention and 24 gated MLA layers, 896 experts with 16 selected plus 2 shared, MoonViT-V2 vision encoder; quantization-aware trained to MXFP4 from the SFT stage.",
+        "released": "2026-07-27",
+        "card": "https://huggingface.co/moonshotai/Kimi-K3"
+      },
+      "build": {
+        "parameters_m": 2800000,
+        "encoder_m": 401,
+        "context": 1048576,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "llm",
+        "multimodal"
+      ],
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "structured_output",
+        "reasoning"
+      ],
+      "limitations": [
+        "Thinking cannot be turned off, and earlier reasoning must be passed back in multi-turn and tool-use calls.",
+        "The weights are about 1.4 TB and need a multi-node GPU cluster, per The New Stack.",
+        "Large MaaS providers and very large products face licence conditions."
+      ],
+      "recommendations": [
+        "Out of reach for local deployment; use it through a provider or as a remote tool behind a small local model.",
+        "When it is called from a device, keep the device-side model small and send only the task, not long context."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "mxfp4 (QAT) + bf16",
+          "status": "official",
+          "publisher": "Moonshot AI",
+          "where": {
+            "url": "https://huggingface.co/moonshotai/Kimi-K3",
+            "note": "MXFP4 weights with MXFP8 activations; about 1.4 TB per The New Stack."
+          },
+          "size_mb": 1400000
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Recommended on the card.",
+          "source_id": "hf-moonshotai-kimi-k3"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sglang"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Recommended on the card.",
+          "source_id": "hf-moonshotai-kimi-k3"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 93.5,
+            "setup": "Maximum reasoning effort"
+          },
+          "evidence": "published",
+          "source_id": "hf-moonshotai-kimi-k3",
+          "benchmark_id": "gpqa-diamond"
+        }
+      ],
+      "sources": [
+        "hf-moonshotai-kimi-k3",
+        "hf-moonshotai-kimi-k3-license",
+        "thenewstack-kimi-k3"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "lfm3-1-7b",
+      "name": "LFM3-1.7B",
+      "family_id": "lfm",
+      "license_id": "lfm-open-1.0",
+      "architecture_id": "hybrid-conv-attention",
+      "about": {
+        "summary": "Liquid AI's October 2026 text model: 1.7B parameters, mostly short convolutions with a few attention layers, 256K context, thinking on by default and high published instruction-following and tool-calling scores.",
+        "verified": "2027-01-01",
+        "provenance": "Liquid AI; the text member of six LFM3 models branched from LFM3-1.7B-Base (others add vision, audio in and out, and omni input); the card lists 16 languages.",
+        "released": "2026-10-27",
+        "card": "https://huggingface.co/LiquidAI/LFM3-1.7B"
+      },
+      "build": {
+        "parameters_m": 1730,
+        "context": 262144,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "slm",
+        "llm"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "Free commercial use is limited to companies under USD 10 million annual revenue.",
+        "Turning thinking off can be inconsistent on reasoning-heavy tasks, per the card.",
+        "Liquid reports only relative device speeds, not absolute tokens per second.",
+        "MMLU-Pro is not reported, so its general knowledge cannot be compared on that scale."
+      ],
+      "recommendations": [
+        "The official Q4_K_M GGUF is 1.1 GB and the card puts 4-bit memory at about 1 GB, so it fits even 2 GB boards.",
+        "Its small KV cache (1.6 GB at 128K tokens, per Liquid) makes it the best fit here for long documents on 8 GB boards.",
+        "Check the revenue limit in the licence before shipping it in a commercial product."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Liquid AI",
+          "where": {
+            "url": "https://huggingface.co/LiquidAI/LFM3-1.7B"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "official",
+          "publisher": "Liquid AI",
+          "where": {
+            "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF"
+          },
+          "size_mb": 1099.6
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "q4_0 (QAD)",
+          "status": "official",
+          "publisher": "Liquid AI",
+          "where": {
+            "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF",
+            "note": "Named QAD-Q4_0 in the repo; the method is not described on the card."
+          },
+          "size_mb": 1049.6
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "official",
+          "publisher": "Liquid AI",
+          "where": {
+            "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF"
+          },
+          "size_mb": 1846.2
+        },
+        {
+          "weights_key": {
+            "position": 5
+          },
+          "format": "onnx",
+          "precision": "not stated",
+          "status": "official",
+          "publisher": "Liquid AI",
+          "where": {
+            "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-ONNX"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 6
+          },
+          "format": "mlx",
+          "precision": "4bit",
+          "status": "official",
+          "publisher": "Liquid AI",
+          "where": {
+            "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-MLX-4bit"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 7
+          },
+          "format": "openvino",
+          "precision": "int4",
+          "status": "official",
+          "publisher": "Liquid AI",
+          "where": {
+            "url": "https://huggingface.co/LiquidAI/LFM3-1.7B",
+            "note": "OpenVINO int4 repo linked from the card; FP8 and NVFP4 repos are also listed."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Official GGUFs; Liquid's device tests used llama.cpp Q4_0 at 32K context.",
+          "source_id": "liquid-blog-lfm3"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-liquidai-lfm3-1-7b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Listed on the card; vLLM's tool-calling docs list no LFM parser.",
+          "source_id": "hf-liquidai-lfm3-1-7b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-liquidai-lfm3-1-7b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "Official MLX 4-bit repo.",
+          "source_id": "hf-liquidai-lfm3-1-7b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu"
+          ],
+          "note": "Official ONNX repo.",
+          "source_id": "hf-liquidai-lfm3-1-7b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "openvino"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "other_gpu",
+            "npu"
+          ],
+          "note": "Official OpenVINO int4 repo.",
+          "source_id": "hf-liquidai-lfm3-1-7b"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 63.37,
+            "setup": "Makers' table; thinking default"
+          },
+          "evidence": "published",
+          "source_id": "hf-liquidai-lfm3-1-7b",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 96.66,
+            "setup": "Makers' table"
+          },
+          "evidence": "published",
+          "source_id": "hf-liquidai-lfm3-1-7b",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 71.39,
+            "setup": "BFCL V4, makers' table"
+          },
+          "evidence": "published",
+          "source_id": "hf-liquidai-lfm3-1-7b",
+          "benchmark_id": "bfcl"
+        }
+      ],
+      "sources": [
+        "hf-liquidai-lfm3-1-7b",
+        "liquid-blog-lfm3",
+        "hf-liquidai-lfm3-1-7b-gguf",
+        "liquid-docs-model-license"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "llama-3-2-1b",
+      "name": "Llama 3.2 1B",
+      "family_id": "llama-3-2",
+      "license_id": "llama-3.2",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Meta's 1B text-only model for devices, with 128K context and official 4-bit SpinQuant and QLoRA builds for ExecuTorch.",
+        "verified": "2027-01-01",
+        "provenance": "Meta; pretraining data cutoff December 2023; trained on more languages than the eight it officially supports.",
+        "released": "2024-09-25",
+        "card": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct"
+      },
+      "build": {
+        "parameters_m": 1230,
+        "context": 131072,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "slm",
+        "llm"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "fine_tuning"
+      ],
+      "languages": [
+        "en",
+        "de",
+        "fr",
+        "it",
+        "pt",
+        "hi",
+        "es",
+        "th"
+      ],
+      "limitations": [
+        "The quantized ExecuTorch builds are limited to 8K context.",
+        "Tool-call quality drops with 4-bit SpinQuant (BFCL V2 25.7 to 15.9).",
+        "Its knowledge stops at December 2023, older than every other model here.",
+        "The licence needs 'Built with Llama' attribution and the weights are gated on Hugging Face."
+      ],
+      "recommendations": [
+        "A 4-bit GGUF is about 0.8 GB and runs on any 2 GB board; Meta measures 50 tokens/s decode for SpinQuant on a phone CPU.",
+        "Prefer the QLoRA over the SpinQuant builds when tool calling matters; Meta's table shows QLoRA keeps more of the BFCL score.",
+        "Newer models of the same size (Qwen3.5, Gemma 4, LFM3) publish higher scores; choose Llama 3.2 where its broad runtime support matters more."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Meta",
+          "where": {
+            "url": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "other",
+          "precision": "spinquant int4 (ExecuTorch .pte)",
+          "status": "official",
+          "publisher": "Meta",
+          "where": {
+            "url": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct",
+            "note": "4-bit groupwise (32) linear weights, 8-bit embeddings and classifier; size from Meta's table."
+          },
+          "size_mb": 1083
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "other",
+          "precision": "qlora int4 (ExecuTorch .pte)",
+          "status": "official",
+          "publisher": "Meta",
+          "where": {
+            "url": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct",
+            "note": "QAT plus LoRA adapters; size from Meta's table."
+          },
+          "size_mb": 1127
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "community",
+          "publisher": "bartowski",
+          "where": {
+            "url": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF"
+          },
+          "size_mb": 807.7
+        },
+        {
+          "weights_key": {
+            "position": 5
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "bartowski",
+          "where": {
+            "url": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF"
+          },
+          "size_mb": 1321.1
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "executorch"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "mobile"
+          ],
+          "note": "Meta's quantized builds and mobile benchmarks target ExecuTorch.",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Transformers 4.43 or later.",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Tool calls with the llama3_json parser; parallel calls unsupported.",
+          "source_id": "vllm-docs-tool-calling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Native Llama 3.x tool-call handler in llama-server.",
+          "source_id": "github-ggml-org-llama-cpp-function-calling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "llama3.2 is in the Ollama library and was benchmarked independently on a Raspberry Pi 5.",
+          "source_id": "github-geerlingguy-ai-benchmarks"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 59.5,
+            "setup": "bf16, instruction-tuned"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 25.7,
+            "setup": "BFCL V2, bf16"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct",
+          "benchmark_id": "bfcl"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 27.2,
+            "setup": "GPQA (Diamond subset not stated), bf16"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 58.4,
+            "setup": "SpinQuant 4-bit (ExecuTorch)"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 15.9,
+            "setup": "BFCL V2, SpinQuant 4-bit"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct",
+          "benchmark_id": "bfcl"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 3185,
+            "setup": "ExecuTorch BF16 on a OnePlus 12 (Arm CPU), RSS"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        },
+        {
+          "result_key": {
+            "position": 7
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 1921,
+            "setup": "ExecuTorch SpinQuant 4-bit on a OnePlus 12, RSS"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        }
+      ],
+      "sources": [
+        "hf-meta-llama-3-2-1b-instruct",
+        "hf-bartowski-llama-3-2-gguf",
+        "github-ggml-org-llama-cpp-function-calling",
+        "vllm-docs-tool-calling",
+        "github-geerlingguy-ai-benchmarks"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "llama-3-2-3b",
+      "name": "Llama 3.2 3B",
+      "family_id": "llama-3-2",
+      "license_id": "llama-3.2",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Meta's 3B text-only model for devices, with 128K context and official 4-bit SpinQuant and QLoRA builds for ExecuTorch.",
+        "verified": "2027-01-01",
+        "provenance": "Meta; pretraining data cutoff December 2023; trained on more languages than the eight it officially supports.",
+        "released": "2024-09-25",
+        "card": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
+      },
+      "build": {
+        "parameters_m": 3210,
+        "context": 131072,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "slm",
+        "llm"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "fine_tuning"
+      ],
+      "languages": [
+        "en",
+        "de",
+        "fr",
+        "it",
+        "pt",
+        "hi",
+        "es",
+        "th"
+      ],
+      "limitations": [
+        "The quantized ExecuTorch builds are limited to 8K context.",
+        "Tool-call quality drops with 4-bit SpinQuant (BFCL V2 67.0 to 60.1).",
+        "Its knowledge stops at December 2023, older than every other model here.",
+        "The licence needs 'Built with Llama' attribution and the weights are gated on Hugging Face."
+      ],
+      "recommendations": [
+        "Jeff Geerling measured 4.88 tokens/s with Ollama on a Raspberry Pi 5 16GB CPU, a useful baseline for four-core Cortex-A76 boards.",
+        "Prefer the QLoRA over the SpinQuant builds when tool calling matters; Meta's table shows QLoRA keeps more of the BFCL score.",
+        "Newer models of the same size (Qwen3.5, Gemma 4, LFM3) publish higher scores; choose Llama 3.2 where its broad runtime support matters more."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Meta",
+          "where": {
+            "url": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "other",
+          "precision": "spinquant int4 (ExecuTorch .pte)",
+          "status": "official",
+          "publisher": "Meta",
+          "where": {
+            "url": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct",
+            "note": "4-bit groupwise (32) linear weights, 8-bit embeddings and classifier; size from Meta's table."
+          },
+          "size_mb": 2435
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "other",
+          "precision": "qlora int4 (ExecuTorch .pte)",
+          "status": "official",
+          "publisher": "Meta",
+          "where": {
+            "url": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct",
+            "note": "QAT plus LoRA adapters; size from Meta's table."
+          },
+          "size_mb": 2529
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "community",
+          "publisher": "bartowski",
+          "where": {
+            "url": "https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF"
+          },
+          "size_mb": 2019.4
+        },
+        {
+          "weights_key": {
+            "position": 5
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "bartowski",
+          "where": {
+            "url": "https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF"
+          },
+          "size_mb": 3421.9
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "executorch"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "mobile"
+          ],
+          "note": "Meta's quantized builds and mobile benchmarks target ExecuTorch.",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Transformers 4.43 or later.",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Tool calls with the llama3_json parser; parallel calls unsupported.",
+          "source_id": "vllm-docs-tool-calling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Native Llama 3.x tool-call handler in llama-server.",
+          "source_id": "github-ggml-org-llama-cpp-function-calling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "llama3.2 is in the Ollama library and was benchmarked independently on a Raspberry Pi 5.",
+          "source_id": "github-geerlingguy-ai-benchmarks"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 77.4,
+            "setup": "bf16, instruction-tuned"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 67.0,
+            "setup": "BFCL V2, bf16"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct",
+          "benchmark_id": "bfcl"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 32.8,
+            "setup": "GPQA (Diamond subset not stated), bf16"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 73.5,
+            "setup": "SpinQuant 4-bit (ExecuTorch)"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 60.1,
+            "setup": "BFCL V2, SpinQuant 4-bit"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct",
+          "benchmark_id": "bfcl"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 7419,
+            "setup": "ExecuTorch BF16 on a OnePlus 12 (Arm CPU), RSS"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        },
+        {
+          "result_key": {
+            "position": 7
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 3726,
+            "setup": "ExecuTorch SpinQuant 4-bit on a OnePlus 12, RSS"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-3-2-1b-instruct"
+        }
+      ],
+      "sources": [
+        "hf-meta-llama-3-2-1b-instruct",
+        "hf-bartowski-llama-3-2-gguf",
+        "github-ggml-org-llama-cpp-function-calling",
+        "vllm-docs-tool-calling",
+        "github-geerlingguy-ai-benchmarks"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "llama-4-scout-17b-16e-instruct",
+      "name": "Llama 4 Scout 17B-16E Instruct",
+      "family_id": "llama-4",
+      "license_id": "llama-4",
+      "architecture_id": "moe-transformer",
+      "about": {
+        "summary": "Meta's 2025 multimodal MoE with 109B total and 17B active parameters, 16 experts, image input and a 10M-token context window.",
+        "verified": "2027-01-01",
+        "provenance": "Meta; natively multimodal model pretrained on about 200 languages with an August 2024 cutoff, 12 officially supported.",
+        "released": "2025-04-05",
+        "card": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct"
+      },
+      "build": {
+        "parameters_m": 109000,
+        "context": 10000000,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "llm",
+        "multimodal"
+      ],
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "fine_tuning"
+      ],
+      "languages": [
+        "ar",
+        "en",
+        "fr",
+        "de",
+        "hi",
+        "id",
+        "it",
+        "pt",
+        "es",
+        "tl",
+        "th",
+        "vi"
+      ],
+      "limitations": [
+        "Image understanding was tested with up to five images.",
+        "Only 12 languages are officially supported.",
+        "Its GPQA Diamond (57.2) is now well below 2026 models with far fewer active parameters.",
+        "Access is gated behind Meta's licence form."
+      ],
+      "recommendations": [
+        "Even a 2-bit community GGUF is about 42 GB; it is a workstation or server model, not a board model.",
+        "In vLLM use the llama4_pythonic tool parser with its matching template."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Meta",
+          "where": {
+            "url": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct",
+            "note": "Meta notes it fits one H100 with on-the-fly int4 quantization."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF",
+            "note": "Text-only GGUF; UD-Q2_K_XL is 42.4 GB."
+          },
+          "size_mb": 65400
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF"
+          },
+          "size_mb": 115000
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Transformers 4.51.0 or later.",
+          "source_id": "hf-meta-llama-4-scout-instruct"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "llama4_pythonic tool parser.",
+          "source_id": "vllm-docs-tool-calling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sglang"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-meta-llama-4-scout-instruct"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "apple"
+          ],
+          "note": "Community GGUFs are text-only.",
+          "source_id": "hf-unsloth-llama-4-scout-gguf"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 74.3,
+            "setup": "Instruction-tuned, bf16, 0-shot, macro average"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-4-scout-instruct",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 57.2,
+            "setup": "Instruction-tuned, bf16, 0-shot"
+          },
+          "evidence": "published",
+          "source_id": "hf-meta-llama-4-scout-instruct",
+          "benchmark_id": "gpqa-diamond"
+        }
+      ],
+      "sources": [
+        "hf-meta-llama-4-scout-instruct",
+        "hf-unsloth-llama-4-scout-gguf",
+        "vllm-docs-tool-calling"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "mistral-5-nano-preview",
+      "name": "Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview)",
+      "family_id": "mistral-5",
+      "license_id": "mistral-5-ecosystem",
+      "architecture_id": "moe-transformer",
+      "about": {
+        "summary": "Mistral's newest open-weight model, a December 2026 preview: 95.2B total and 6.7B active parameters, MXFP4 weights, a linear-attention hybrid with 1M context and image input.",
+        "verified": "2027-01-01",
+        "provenance": "Mistral AI, pretrained jointly with NVIDIA; 512 routed experts (top-10) plus a shared expert, multi-token prediction; pretrained in MXFP8.",
+        "released": "2026-12-17",
+        "card": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+      },
+      "build": {
+        "parameters_m": 95200,
+        "context": 1048576,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "llm",
+        "multimodal"
+      ],
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "reasoning"
+      ],
+      "limitations": [
+        "It is labelled a preview.",
+        "Organizations above USD 1 billion revenue and Model-as-a-Service businesses need a separate agreement.",
+        "The card reports none of MMLU-Pro, GPQA Diamond, IFEval or BFCL, only Artificial Analysis indices.",
+        "Mistral publishes no GGUF; community GGUFs needed chat-template fixes, per Unsloth."
+      ],
+      "recommendations": [
+        "A 4-bit community GGUF is about 53 GB, so it needs a 64 GB machine; it is not an option for 8-16 GB boards.",
+        "Serve it with Mistral's vLLM fork on one H100 or H200 for the documented path."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "mxfp4",
+          "status": "official",
+          "publisher": "Mistral AI",
+          "where": {
+            "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "ud-q4_k_xl",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://unsloth.ai/docs/models/mistral-5-nemochonk",
+            "note": "Unsloth Dynamic quant; UD-IQ2_XXS is 26.76 GB."
+          },
+          "size_mb": 53380
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Mistral-maintained vLLM fork with the mistral tool-call parser.",
+          "source_id": "hf-mistralai-nemochonk-nano"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "apple"
+          ],
+          "note": "Runs from community GGUFs; Unsloth's fork fixes chat-template divergences.",
+          "source_id": "unsloth-docs-mistral-5-nemochonk"
+        }
+      ],
+      "sources": [
+        "hf-mistralai-nemochonk-nano",
+        "docs-mistral-models-overview",
+        "unsloth-docs-mistral-5-nemochonk"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "phi-4-mini-instruct",
+      "name": "Phi-4-mini-instruct",
+      "family_id": "phi-4",
+      "license_id": "mit",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Microsoft's 3.8B model with a 200K vocabulary, 128K context and function calling, under MIT, with official int4 ONNX builds for CPU and mobile.",
+        "verified": "2027-01-01",
+        "provenance": "Microsoft, February 2025; trained mainly on English synthetic and filtered public data with a focus on reasoning.",
+        "card": "https://huggingface.co/microsoft/Phi-4-mini-instruct"
+      },
+      "build": {
+        "parameters_m": 3800,
+        "context": 131072,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "slm",
+        "llm"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "fine_tuning"
+      ],
+      "languages": [
+        "ar",
+        "zh",
+        "cs",
+        "da",
+        "nl",
+        "en",
+        "fi",
+        "fr",
+        "de",
+        "he",
+        "hu",
+        "it",
+        "ja",
+        "ko",
+        "no",
+        "pl",
+        "pt",
+        "ru",
+        "es",
+        "sv",
+        "th",
+        "tr",
+        "uk"
+      ],
+      "limitations": [
+        "In function calling it can invent function names or URLs, so calls must be validated.",
+        "It was trained mostly on English and performs worse in other languages.",
+        "Its small capacity for facts makes factual errors likely without retrieval.",
+        "Microsoft names IFEval and BFCL among its evaluations but gives no scores for them."
+      ],
+      "recommendations": [
+        "On CPU-only machines the official ONNX int4 build is the documented fast path; Microsoft measured about 3.5 to 24 tokens/s across laptop and server CPUs.",
+        "A Q4_K_M GGUF is about 2.5 GB and fits an 8 GB board.",
+        "Check every tool call against its JSON schema, or constrain it with a grammar, because of the hallucination risk the card names."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Microsoft",
+          "where": {
+            "url": "https://huggingface.co/microsoft/Phi-4-mini-instruct"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "onnx",
+          "precision": "int4 (RTN, block 32)",
+          "status": "official",
+          "publisher": "Microsoft",
+          "where": {
+            "url": "https://huggingface.co/microsoft/Phi-4-mini-instruct-onnx",
+            "note": "cpu_and_mobile and gpu (CUDA, DirectML) folders."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "community",
+          "publisher": "bartowski",
+          "where": {
+            "url": "https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+            "note": "Q4_0 is 2331.4 MB."
+          },
+          "size_mb": 2491.9
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "bartowski",
+          "where": {
+            "url": "https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF"
+          },
+          "size_mb": 4084.6
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Integrated in Transformers 4.49.",
+          "source_id": "hf-microsoft-phi-4-mini-instruct"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "vLLM 0.7.3 or later; vLLM's tool-calling docs list no Phi-4-mini parser.",
+          "source_id": "hf-microsoft-phi-4-mini-instruct"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "mobile"
+          ],
+          "note": "ONNX Runtime GenAI with CPU, CUDA and DirectML builds.",
+          "source_id": "hf-microsoft-phi-4-mini-instruct-onnx"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Via community GGUFs.",
+          "source_id": "hf-microsoft-phi-4-mini-instruct"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Via community GGUFs.",
+          "source_id": "hf-microsoft-phi-4-mini-instruct"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 52.8,
+            "setup": "0-shot, CoT"
+          },
+          "evidence": "published",
+          "source_id": "hf-microsoft-phi-4-mini-instruct",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 25.2,
+            "setup": "GPQA (Diamond subset not stated), 0-shot CoT"
+          },
+          "evidence": "published",
+          "source_id": "hf-microsoft-phi-4-mini-instruct"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 67.3,
+            "setup": "5-shot"
+          },
+          "evidence": "published",
+          "source_id": "hf-microsoft-phi-4-mini-instruct",
+          "benchmark_id": "mmlu"
+        }
+      ],
+      "sources": [
+        "hf-microsoft-phi-4-mini-instruct",
+        "hf-microsoft-phi-4-mini-instruct-onnx",
+        "hf-bartowski-phi-4-mini-gguf",
+        "vllm-docs-tool-calling"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "qwen2-5-omni-7b",
+      "name": "Qwen2.5-Omni-7B",
+      "family_id": "qwen-omni",
+      "license_id": "apache-2.0",
+      "architecture_id": "thinker-talker",
+      "about": {
+        "summary": "Alibaba's end-to-end omni model: a Thinker LLM reads text, images, audio and video, and a Talker turns its output into streaming speech, all in one checkpoint.",
+        "provenance": "Qwen team, Alibaba; Thinker-Talker architecture with TMRoPE time-aligned position embeddings; a 3B sibling followed on 2025-04-30 and official GPTQ-Int4 and AWQ versions on 2025-05-16.",
+        "released": "2025-03-26",
+        "card": "https://huggingface.co/Qwen/Qwen2.5-Omni-7B",
+        "paper": "https://arxiv.org/abs/2503.20215",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 11000,
+        "sample_rate": 24000,
+        "streaming": "chunked"
+      },
+      "kinds": [
+        "multimodal",
+        "speech_to_speech",
+        "realtime_conversation",
+        "asr",
+        "speech_translation",
+        "audio_understanding"
+      ],
+      "inputs": [
+        "text",
+        "audio",
+        "image",
+        "video"
+      ],
+      "outputs": [
+        "text",
+        "audio"
+      ],
+      "capabilities": [
+        "transcription",
+        "translation",
+        "streaming"
+      ],
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "limitations": [
+        "BF16 needs at least 31 GB of GPU memory for a 15 s video, and the makers say real use is at least 1.2x higher.",
+        "Speech output works only with the makers' fixed system prompt and offers two voices (Chelsie, Ethan).",
+        "The name says 7B but the Hugging Face card counts 11B parameters including the Talker and encoders.",
+        "llama.cpp runs only its audio and image input, not its speech output.",
+        "The makers publish no measured end-to-end latency for a voice turn."
+      ],
+      "recommendations": [
+        "Use the official AWQ or GPTQ-Int4 versions to roughly halve GPU memory (11.6-11.8 GB for 15 s video).",
+        "For text-out voice understanding on commodity hardware, run the ggml-org GGUF in llama.cpp and pair it with a separate TTS.",
+        "Consider the 3B sibling or MNN's edge build when memory is tight."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Qwen (Alibaba)",
+          "where": {
+            "url": "https://huggingface.co/Qwen/Qwen2.5-Omni-7B",
+            "note": "Thinker and Talker."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "safetensors",
+          "precision": "gptq-int4",
+          "status": "official",
+          "publisher": "Qwen (Alibaba)",
+          "where": {
+            "url": "https://huggingface.co/Qwen/Qwen2.5-Omni-7B-GPTQ-Int4",
+            "note": "4-bit GPTQ; LibriSpeech test-other WER 3.71 against 3.4."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "safetensors",
+          "precision": "awq-int4",
+          "status": "official",
+          "publisher": "Qwen (Alibaba)",
+          "where": {
+            "url": "https://huggingface.co/Qwen/Qwen2.5-Omni-7B-AWQ",
+            "note": "4-bit AWQ; LibriSpeech test-other WER 3.91."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "gguf",
+          "precision": "various",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/Qwen2.5-Omni-7B-GGUF",
+            "note": "For llama.cpp; audio and vision input only."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 5
+          },
+          "format": "other",
+          "precision": "mnn",
+          "status": "community",
+          "publisher": "taobao-mnn",
+          "where": {
+            "url": "https://huggingface.co/taobao-mnn",
+            "note": "MNN build for edge devices, linked from the README."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Qwen2_5OmniForConditionalGeneration; FlashAttention 2 recommended.",
+          "source_id": "github-qwenlm-qwen2-5-omni"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Audio output supported from the 2025-04-11 vLLM version.",
+          "source_id": "github-qwenlm-qwen2-5-omni"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "apple"
+          ],
+          "note": "llama.cpp multimodal docs list audio and vision input.",
+          "source_id": "github-ggml-org-llama-cpp-multimodal"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mnn"
+          },
+          "support": "community",
+          "hardware": [
+            "mobile",
+            "cpu"
+          ],
+          "note": "MNN Chat App support from 2025-05-13.",
+          "source_id": "github-qwenlm-qwen2-5-omni"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "wer",
+            "value": 1.8,
+            "setup": "LibriSpeech test-clean, makers' table"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen2-5-omni",
+          "benchmark_id": "librispeech-test-clean"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "wer",
+            "value": 3.4,
+            "setup": "LibriSpeech test-other, makers' table"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen2-5-omni",
+          "benchmark_id": "librispeech-test-other"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "wer",
+            "value": 7.6,
+            "setup": "Common Voice 15 English"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen2-5-omni",
+          "benchmark_id": "common-voice"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "wer",
+            "value": 4.1,
+            "setup": "FLEURS English"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen2-5-omni",
+          "benchmark_id": "fleurs"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 65.6,
+            "setup": "MMAU average accuracy % (sound 67.87, music 69.16, speech 59.76)"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen2-5-omni",
+          "benchmark_id": "mmau"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "score",
+            "value": 74.12,
+            "setup": "VoiceBench average (makers' table)"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen2-5-omni",
+          "benchmark_id": "voicebench"
+        },
+        {
+          "result_key": {
+            "position": 7
+          },
+          "metric": {
+            "name": "wer",
+            "value": 2.32,
+            "setup": "Seed-TTS test-en, RL-tuned speech output"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen2-5-omni",
+          "benchmark_id": "seed-tts-eval"
+        },
+        {
+          "result_key": {
+            "position": 8
+          },
+          "metric": {
+            "name": "vram_mb",
+            "value": 31110,
+            "setup": "BF16, 15 s video, FlashAttention 2, theoretical minimum"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen2-5-omni-7b"
+        }
+      ],
+      "sources": [
+        "github-qwenlm-qwen2-5-omni",
+        "hf-qwen-qwen2-5-omni-7b",
+        "arxiv-2503-20215",
+        "github-ggml-org-llama-cpp-multimodal"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "qwen3-5-0-8b",
+      "name": "Qwen3.5-0.8B",
+      "family_id": "qwen3-5",
+      "license_id": "apache-2.0",
+      "architecture_id": "hybrid-linear-attention",
+      "about": {
+        "summary": "The smallest Qwen3.5 model: a 0.8B hybrid Gated DeltaNet language model with a vision encoder, thinking off by default. micro-root already runs it from a Q4_0 GGUF.",
+        "verified": "2027-01-01",
+        "provenance": "Alibaba Qwen Team; post-trained instruct model with image and video input; the family claims 201 languages and dialects.",
+        "released": "2026-03-02",
+        "card": "https://huggingface.co/Qwen/Qwen3.5-0.8B"
+      },
+      "build": {
+        "parameters_m": 800,
+        "context": 262144,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "slm",
+        "llm",
+        "multimodal"
+      ],
+      "inputs": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "The card presents it for prototyping, task-specific fine-tuning and research rather than general use.",
+        "In thinking mode it is more prone to endless thinking loops than larger Qwen3.5 models.",
+        "Its reasoning scores are low (GPQA 11.9 even with thinking), so it should not be trusted with multi-step reasoning.",
+        "The Hub counts 0.9B parameters because the vision encoder is added to the 0.8B language model."
+      ],
+      "recommendations": [
+        "Use a Q4_0 or Q4_K_M GGUF (about 0.5 GB) on boards with 2 GB or more of RAM; it is the lightest Qwen3.5 option for command parsing or short replies.",
+        "Keep thinking off and give it narrow, structured tasks such as intent extraction, where a JSON grammar can hold the output in shape.",
+        "On an RK3588, Rockchip's RKLLM build (W4A8) reaches about 42 tokens/s decode in under 1 GB, which is a reason to use the NPU rather than the CPU cores."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Qwen",
+          "where": {
+            "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B",
+            "note": "Original release (F32 and BF16 tensors)."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_0",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF",
+            "note": "The file micro-root pins (SHA-256 57d19977...)."
+          },
+          "size_mb": 563.0
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF",
+            "note": "Unsloth also offers Q4_0 (507.2 MB) and imatrix 2-bit to 8-bit variants."
+          },
+          "size_mb": 532.5
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF"
+          },
+          "size_mb": 811.8
+        },
+        {
+          "weights_key": {
+            "position": 5
+          },
+          "format": "gguf",
+          "precision": "bf16",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF",
+            "note": "The vision projector mmproj-F16 is a separate 205.0 MB file."
+          },
+          "size_mb": 1516.7
+        },
+        {
+          "weights_key": {
+            "position": 6
+          },
+          "format": "rknn",
+          "precision": "w4a8",
+          "status": "community",
+          "publisher": "Rockchip",
+          "where": {
+            "url": "https://github.com/airockchip/rknn-llm",
+            "note": "RKLLM conversion for the RK3588 NPU; published by the runtime's maker, not by Qwen."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Reference implementation and transformers serve.",
+          "source_id": "hf-qwen-qwen3-5-0-8b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Serve with --reasoning-parser qwen3 and --tool-call-parser qwen3_coder.",
+          "source_id": "github-qwenlm-qwen3-5"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sglang"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-qwen-qwen3-5-0-8b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "The Qwen README states llama.cpp supports Qwen3.5 text and vision; GGUFs come from ggml-org, Unsloth and others.",
+          "source_id": "github-qwenlm-qwen3-5"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Via community GGUF quantizations.",
+          "source_id": "hf-qwen-qwen3-5-0-8b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "mlx-lm (text) and mlx-vlm (vision) support Qwen3.5 per the Qwen README.",
+          "source_id": "github-qwenlm-qwen3-5"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "rknn"
+          },
+          "support": "official",
+          "hardware": [
+            "npu"
+          ],
+          "note": "RKLLM 2.0.0 lists Qwen3.5 and benchmarks 0.8B at W4A8, W4A16 and W8A8 on RK3588.",
+          "source_id": "github-airockchip-rknn-llm"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "micro-root"
+          },
+          "support": "micro_root",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Own Zig decoder with 2,048-token context and greedy decoding; T480 decode 31.40 ms/token on 8 CPU threads, 13.79 ms/token on the MX150, about 36 ms/token on the UHD 620.",
+          "source_id": "micro-root-qwen-readme"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 29.7,
+            "setup": "Non-thinking, instruct, makers' harness"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-0-8b",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 42.3,
+            "setup": "Thinking mode"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-0-8b",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 52.1,
+            "setup": "Non-thinking"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-0-8b",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 44.0,
+            "setup": "Thinking mode"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-0-8b",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 25.3,
+            "setup": "BFCL-V4, thinking mode"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-0-8b",
+          "benchmark_id": "bfcl"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "score",
+            "value": 11.9,
+            "setup": "GPQA (row label on the card; Diamond subset not stated), thinking mode"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-0-8b"
+        },
+        {
+          "result_key": {
+            "position": 7
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 832.5,
+            "setup": "RKLLM 2.0.0, W4A8, 128 input and 64 output tokens; published as 793.96 MiB; decode 41.93 tok/s, prefill 677.32 tok/s"
+          },
+          "evidence": "published",
+          "source_id": "github-airockchip-rknn-llm",
+          "hardware_id": "rk3588-npu"
+        }
+      ],
+      "sources": [
+        "hf-qwen-qwen3-5-0-8b",
+        "github-qwenlm-qwen3-5",
+        "hf-unsloth-qwen3-5-0-8b-gguf",
+        "micro-root-qwen-readme",
+        "github-airockchip-rknn-llm"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "qwen3-5-4b",
+      "name": "Qwen3.5-4B",
+      "family_id": "qwen3-5",
+      "license_id": "apache-2.0",
+      "architecture_id": "hybrid-linear-attention",
+      "about": {
+        "summary": "A 4B hybrid Gated DeltaNet model with a vision encoder and thinking on by default; the Qwen3.5 successor to Qwen3-4B for devices.",
+        "verified": "2027-01-01",
+        "provenance": "Alibaba Qwen Team; instruct model with image and video input.",
+        "released": "2026-03-02",
+        "card": "https://huggingface.co/Qwen/Qwen3.5-4B"
+      },
+      "build": {
+        "parameters_m": 4000,
+        "context": 262144,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "slm",
+        "llm",
+        "multimodal"
+      ],
+      "inputs": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "The card does not say whether its benchmark table was run with thinking on or off.",
+        "Its BFCL-V4 score (50.3) is well below the 9B's (66.1), so tool calling is less reliable.",
+        "Context can be stretched to about 1M tokens only with static YaRN scaling, which the family cards warn can hurt short texts."
+      ],
+      "recommendations": [
+        "A Q4_K_M GGUF is about 2.7 GB, so it fits an 8 GB board with room for a long context.",
+        "Turn thinking off for interactive replies; thinking adds many tokens at a few tokens per second on an ARM CPU.",
+        "On an RK3588 NPU, Rockchip measures about 10.8 tokens/s decode at W4A8 in about 2.9 GB."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Qwen",
+          "where": {
+            "url": "https://huggingface.co/Qwen/Qwen3.5-4B"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF",
+            "note": "Q4_0 is 2583.2 MB; the vision mmproj-F16 is 672.4 MB."
+          },
+          "size_mb": 2740.9
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF"
+          },
+          "size_mb": 4482.4
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "gguf",
+          "precision": "bf16",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF"
+          },
+          "size_mb": 8424.4
+        },
+        {
+          "weights_key": {
+            "position": 5
+          },
+          "format": "rknn",
+          "precision": "w4a8",
+          "status": "community",
+          "publisher": "Rockchip",
+          "where": {
+            "url": "https://github.com/airockchip/rknn-llm",
+            "note": "RKLLM conversion benchmarked by Rockchip."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Reference implementation.",
+          "source_id": "hf-qwen-qwen3-5-4b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "qwen3 reasoning parser and qwen3_coder tool parser.",
+          "source_id": "github-qwenlm-qwen3-5"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Text and vision per the Qwen README.",
+          "source_id": "github-qwenlm-qwen3-5"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "mlx-lm and mlx-vlm.",
+          "source_id": "github-qwenlm-qwen3-5"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "rknn"
+          },
+          "support": "official",
+          "hardware": [
+            "npu"
+          ],
+          "note": "Benchmarked at W4A8 and W8A8 on RK3588.",
+          "source_id": "github-airockchip-rknn-llm"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 79.1,
+            "setup": "Makers' table; thinking is the default but the mode is not stated"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-4b",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 76.2,
+            "setup": "Makers' table; mode not stated"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-4b",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 89.8,
+            "setup": "Makers' table; mode not stated"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-4b",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 50.3,
+            "setup": "BFCL-V4; mode not stated"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-4b",
+          "benchmark_id": "bfcl"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "peak_ram_mb",
+            "value": 2918.1,
+            "setup": "RKLLM 2.0.0, W4A8, 128 input and 64 output tokens; published as 2782.96 MiB; decode 10.77 tok/s"
+          },
+          "evidence": "published",
+          "source_id": "github-airockchip-rknn-llm",
+          "hardware_id": "rk3588-npu"
+        }
+      ],
+      "sources": [
+        "hf-qwen-qwen3-5-4b",
+        "github-qwenlm-qwen3-5",
+        "hf-unsloth-qwen3-5-4b-gguf",
+        "github-airockchip-rknn-llm"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "qwen3-5-9b",
+      "name": "Qwen3.5-9B",
+      "family_id": "qwen3-5",
+      "license_id": "apache-2.0",
+      "architecture_id": "hybrid-linear-attention",
+      "about": {
+        "summary": "The largest small Qwen3.5 model: 9B hybrid Gated DeltaNet with vision, strong published reasoning and tool-calling scores for its size. micro-root runs it from a Q4_0 GGUF.",
+        "verified": "2027-01-01",
+        "provenance": "Alibaba Qwen Team; instruct model with image and video input; 201 languages and dialects claimed for the family.",
+        "released": "2026-03-02",
+        "card": "https://huggingface.co/Qwen/Qwen3.5-9B"
+      },
+      "build": {
+        "parameters_m": 9000,
+        "context": 262144,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "llm",
+        "multimodal"
+      ],
+      "inputs": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "The Hub lists 10B parameters because the vision encoder is counted; the card gives 9B for the language model.",
+        "The card advises keeping at least 128K context to preserve thinking, which is more KV memory than small boards have.",
+        "Raising presence_penalty to stop repetition can cause language mixing and slightly lower scores.",
+        "Published scores are the makers' own and were not reproduced here."
+      ],
+      "recommendations": [
+        "Needs at least 8 GiB of RAM at Q4_0 (about 5.4 GB of weights); micro-root documents that floor for its own build.",
+        "On an 8-core ARM board expect low single-digit tokens per second on the CPU; use it for background tasks, not live conversation.",
+        "Prefer it over the 4B when tool calls must be right the first time (BFCL-V4 66.1 versus 50.3)."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Qwen",
+          "where": {
+            "url": "https://huggingface.co/Qwen/Qwen3.5-9B"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_0",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF",
+            "note": "The file micro-root pins (5,379,417,312 bytes)."
+          },
+          "size_mb": 5379.4
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF",
+            "note": "Size as the page rounds it (5.68 GB); imatrix 2-bit to 8-bit variants also offered."
+          },
+          "size_mb": 5680
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF",
+            "note": "Size as the page rounds it."
+          },
+          "size_mb": 9530
+        },
+        {
+          "weights_key": {
+            "position": 5
+          },
+          "format": "gguf",
+          "precision": "bf16",
+          "status": "community",
+          "publisher": "Unsloth",
+          "where": {
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF",
+            "note": "Size as the page rounds it."
+          },
+          "size_mb": 17900
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Reference implementation.",
+          "source_id": "hf-qwen-qwen3-5-9b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "qwen3 reasoning parser, qwen3_coder tool parser.",
+          "source_id": "github-qwenlm-qwen3-5"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sglang"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-qwen-qwen3-5-9b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Text and vision per the Qwen README.",
+          "source_id": "github-qwenlm-qwen3-5"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Via community GGUFs.",
+          "source_id": "hf-qwen-qwen3-5-9b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "mlx-lm and mlx-vlm.",
+          "source_id": "github-qwenlm-qwen3-5"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "micro-root"
+          },
+          "support": "micro_root",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu"
+          ],
+          "note": "Own Zig decoder from the Unsloth Q4_0 GGUF; 224-238 ms/token on six i7-10850H cores; the NVIDIA path needs about 4.5 GiB VRAM for full residency.",
+          "source_id": "micro-root-qwen-readme"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 82.5,
+            "setup": "Makers' table (thinking is the default)"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-9b",
+          "benchmark_id": "mmlu-pro"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 81.7,
+            "setup": "Makers' table"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-9b",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 91.5,
+            "setup": "Makers' table"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-9b",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 66.1,
+            "setup": "BFCL-V4, makers' table"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen3-5-9b",
+          "benchmark_id": "bfcl"
+        }
+      ],
+      "sources": [
+        "hf-qwen-qwen3-5-9b",
+        "github-qwenlm-qwen3-5",
+        "hf-unsloth-qwen3-5-9b-gguf",
+        "micro-root-qwen-readme"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "qwen3-omni-30b-a3b-instruct",
+      "name": "Qwen3-Omni-30B-A3B-Instruct",
+      "family_id": "qwen-omni",
+      "license_id": "apache-2.0",
+      "architecture_id": "thinker-talker",
+      "about": {
+        "summary": "Alibaba's mixture-of-experts omni model with 19 speech-input and 10 speech-output languages, a 234 ms theoretical first-packet latency, and ASR close to dedicated recognizers.",
+        "provenance": "Qwen team, Alibaba; MoE Thinker and Talker with an AuT audio encoder and a multi-codebook speech design; Thinking (text-only output) and Captioner variants share the base.",
+        "released": "2025-09-22",
+        "card": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct",
+        "paper": "https://arxiv.org/abs/2509.17765",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 35000,
+        "streaming": "chunked"
+      },
+      "kinds": [
+        "multimodal",
+        "speech_to_speech",
+        "realtime_conversation",
+        "asr",
+        "speech_translation",
+        "audio_understanding"
+      ],
+      "inputs": [
+        "text",
+        "audio",
+        "image",
+        "video"
+      ],
+      "outputs": [
+        "text",
+        "audio"
+      ],
+      "capabilities": [
+        "transcription",
+        "translation",
+        "streaming",
+        "tool_calling",
+        "long_form"
+      ],
+      "languages": [
+        "en",
+        "zh",
+        "ko",
+        "ja",
+        "de",
+        "ru",
+        "it",
+        "fr",
+        "es",
+        "pt",
+        "ms",
+        "nl",
+        "id",
+        "tr",
+        "vi",
+        "ar",
+        "ur"
+      ],
+      "limitations": [
+        "BF16 inference needs at least 78.85 GB of GPU memory for a 15 s video with the Instruct model.",
+        "Inference through Transformers is slow for this MoE model; the makers steer users to vLLM.",
+        "The 234 ms first-packet figure is theoretical and cold-start, not a measured conversation.",
+        "llama.cpp runs its audio and image input but not its speech output.",
+        "Speech output covers 10 languages, fewer than the 19 it understands."
+      ],
+      "recommendations": [
+        "Disable the Talker when you only need text; the makers say it saves about 10 GB.",
+        "For local use, run the ggml-org GGUF in llama.cpp as an audio-understanding LLM and pair it with a separate TTS.",
+        "Plan for a large GPU or a high-memory Apple or CPU box; it does not fit small boards."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Qwen (Alibaba)",
+          "where": {
+            "url": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct",
+            "note": "Thinker and Talker."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "various",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/Qwen3-Omni-30B-A3B-Instruct-GGUF",
+            "note": "For llama.cpp; audio and vision input only."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Qwen3OmniMoeForConditionalGeneration; Transformers 5.2.0+ recommended.",
+          "source_id": "github-qwenlm-qwen3-omni"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Recommended for speed; tensor parallelism supported.",
+          "source_id": "github-qwenlm-qwen3-omni"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "apple"
+          ],
+          "note": "Audio and vision input.",
+          "source_id": "github-ggml-org-llama-cpp-multimodal"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "wer",
+            "value": 1.22,
+            "setup": "LibriSpeech test-clean, makers' table"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni",
+          "benchmark_id": "librispeech-test-clean"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "wer",
+            "value": 2.48,
+            "setup": "LibriSpeech test-other, makers' table"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni",
+          "benchmark_id": "librispeech-test-other"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "wer",
+            "value": 2.72,
+            "setup": "FLEURS English"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni",
+          "benchmark_id": "fleurs"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "wer",
+            "value": 5.33,
+            "setup": "FLEURS average over 19 languages"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni",
+          "benchmark_id": "fleurs"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "wer",
+            "value": 6.05,
+            "setup": "Common Voice 15 English"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni",
+          "benchmark_id": "common-voice"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "bleu",
+            "value": 31.08,
+            "setup": "FLEURS xx-to-English speech translation"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni",
+          "benchmark_id": "fleurs"
+        },
+        {
+          "result_key": {
+            "position": 7
+          },
+          "metric": {
+            "name": "score",
+            "value": 85.5,
+            "setup": "VoiceBench overall"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni",
+          "benchmark_id": "voicebench"
+        },
+        {
+          "result_key": {
+            "position": 8
+          },
+          "metric": {
+            "name": "score",
+            "value": 77.5,
+            "setup": "MMAU v05.15.25 accuracy %"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni",
+          "benchmark_id": "mmau"
+        },
+        {
+          "result_key": {
+            "position": 9
+          },
+          "metric": {
+            "name": "wer",
+            "value": 1.39,
+            "setup": "Seed-TTS test-en, zero-shot speech generation"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni",
+          "benchmark_id": "seed-tts-eval"
+        },
+        {
+          "result_key": {
+            "position": 10
+          },
+          "metric": {
+            "name": "first_partial_ms",
+            "value": 234,
+            "setup": "Theoretical end-to-end first-packet latency, cold start"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2509-17765"
+        },
+        {
+          "result_key": {
+            "position": 11
+          },
+          "metric": {
+            "name": "vram_mb",
+            "value": 78850,
+            "setup": "BF16, 15 s video, FlashAttention 2, theoretical minimum"
+          },
+          "evidence": "published",
+          "source_id": "github-qwenlm-qwen3-omni"
+        }
+      ],
+      "sources": [
+        "github-qwenlm-qwen3-omni",
+        "hf-qwen-qwen3-omni-30b-a3b-instruct",
+        "arxiv-2509-17765",
+        "github-ggml-org-llama-cpp-multimodal"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "qwen4-35b-a3b",
+      "name": "Qwen4-35B-A3B",
+      "family_id": "qwen4",
+      "license_id": "apache-2.0",
+      "architecture_id": "moe-transformer",
+      "about": {
+        "summary": "The first open Qwen4 model (December 2026): a multimodal MoE with about 35B main parameters and 3B active per token, plus about 20B n-gram embedding parameters that can live in host memory, with 1M context.",
+        "verified": "2027-01-01",
+        "provenance": "Alibaba Qwen Team; 40 layers repeating three Gated DeltaNet layers and one Qwen Sparse Attention layer, 256 experts (8 routed + 1 shared), four gated residual streams, per-layer n-gram embeddings and an MTP drafter.",
+        "released": "2026-12-04",
+        "card": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+      },
+      "build": {
+        "parameters_m": 57000,
+        "context": 1048576,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "llm",
+        "multimodal"
+      ],
+      "inputs": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "limitations": [
+        "The Hub counts 57B parameters (35B main, 20B n-gram embeddings, 2B MTP); every part must be stored even though few are active.",
+        "Most of its benchmark figures are published only as an image; the card's text gives GPQA Diamond and a few agentic scores.",
+        "Lower reasoning effort can make multi-turn agent tasks fail and retry more, per the card.",
+        "It is too new for independent evaluations to exist."
+      ],
+      "recommendations": [
+        "The ggml-org Q4_K_M GGUF totals about 32.9 GB, so it needs a 48-64 GB machine; it does not fit 8-16 GB boards.",
+        "On Apple Silicon or large-RAM PCs, enable the MTP drafter in llama.cpp; Hugging Face measured 22% faster generation with 3 draft tokens on an M5.",
+        "Use reasoning_effort 'off' or 'low' for interactive replies."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Qwen",
+          "where": {
+            "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+            "note": "FP8 checkpoints are also announced in the Hugging Face blog."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF",
+            "note": "Three shards; vision mmproj Q8_0 is 614.2 MB and the MTP drafter Q4_0 1087.2 MB."
+          },
+          "size_mb": 32897.8
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF",
+            "note": "Three shards."
+          },
+          "size_mb": 49004.0
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "mlx",
+          "precision": "oq4e",
+          "status": "community",
+          "publisher": "mlx-community",
+          "where": {
+            "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e",
+            "note": "oMLX quant; per-layer embeddings can be offloaded to SSD."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "image-text-to-text pipeline; reasoning_effort in the chat template; tool calling via tools=.",
+          "source_id": "hf-blog-qwen4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Day-0 support for text and vision, with MTP speculative decoding.",
+          "source_id": "github-qwenlm-qwen4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Dedicated qwen4 image; recipe on one H200 with MTP, tool calling and reasoning.",
+          "source_id": "hf-blog-qwen4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sglang"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Dedicated qwen4 image.",
+          "source_id": "hf-blog-qwen4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "mlx-vlm and oMLX; mlx-lm text support was pending at release.",
+          "source_id": "hf-blog-qwen4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "litert-lm"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "mobile"
+          ],
+          "note": "Named in the Qwen4 README.",
+          "source_id": "github-qwenlm-qwen4"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "ollama"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Via quantizations, per the card.",
+          "source_id": "hf-qwen-qwen4-35b-a3b"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 86.9,
+            "setup": "Makers' figure; reasoning effort not stated"
+          },
+          "evidence": "published",
+          "source_id": "hf-qwen-qwen4-35b-a3b",
+          "benchmark_id": "gpqa-diamond"
+        }
+      ],
+      "sources": [
+        "hf-qwen-qwen4-35b-a3b",
+        "github-qwenlm-qwen4",
+        "hf-blog-qwen4",
+        "hf-ggml-org-qwen4-35b-a3b-gguf"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "smollm3-3b",
+      "name": "SmolLM3-3B",
+      "family_id": "smollm",
+      "license_id": "apache-2.0",
+      "architecture_id": "decoder-only-transformer",
+      "about": {
+        "summary": "Hugging Face's fully open 3B model with switchable thinking, 64K trained context (128K with YaRN), six native European languages and two tool-call formats.",
+        "verified": "2027-01-01",
+        "provenance": "Hugging Face; trained with a published recipe and data mixture.",
+        "released": "2025-07-08",
+        "card": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B"
+      },
+      "build": {
+        "parameters_m": 3000,
+        "context": 65536,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "slm",
+        "llm"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "tool_calling",
+        "reasoning",
+        "fine_tuning"
+      ],
+      "languages": [
+        "en",
+        "fr",
+        "es",
+        "de",
+        "it",
+        "pt"
+      ],
+      "limitations": [
+        "Only six languages are fully supported; Arabic, Chinese and Russian had lighter training.",
+        "128K context needs manual YaRN configuration.",
+        "Thinking is on by default and lowers its IFEval score (76.7 to 71.2).",
+        "The card does not say which BFCL version its tool-calling figure uses."
+      ],
+      "recommendations": [
+        "Use /no_think for commands and tool calls, where it scores higher on IFEval and BFCL.",
+        "A Q4_K_M GGUF is about 1.9 GB and fits 4 GB boards.",
+        "A good choice when full training transparency matters, for example for audits or re-training."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Hugging Face",
+          "where": {
+            "url": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B"
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "q4_k_m",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF"
+          },
+          "size_mb": 1915.3
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "gguf",
+          "precision": "q8_0",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF"
+          },
+          "size_mb": 3275.6
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "gguf",
+          "precision": "f16",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF"
+          },
+          "size_mb": 6158.3
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "Transformers 4.53 or later.",
+          "source_id": "hf-huggingfacetb-smollm3-3b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "other_gpu"
+          ],
+          "note": "Listed on the card.",
+          "source_id": "hf-huggingfacetb-smollm3-3b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "apple"
+          ],
+          "note": "The card names llama.cpp among local runtimes.",
+          "source_id": "hf-huggingfacetb-smollm3-3b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu"
+          ],
+          "note": "The card links an ONNX checkpoint collection.",
+          "source_id": "hf-huggingfacetb-smollm3-3b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "The card links MLX checkpoints.",
+          "source_id": "hf-huggingfacetb-smollm3-3b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "executorch"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "mobile"
+          ],
+          "note": "The card links ExecuTorch checkpoints.",
+          "source_id": "hf-huggingfacetb-smollm3-3b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "rknn"
+          },
+          "support": "official",
+          "hardware": [
+            "npu"
+          ],
+          "note": "RKLLM lists SmolLM3 as supported.",
+          "source_id": "github-airockchip-rknn-llm"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 35.7,
+            "setup": "No extended thinking"
+          },
+          "evidence": "published",
+          "source_id": "hf-huggingfacetb-smollm3-3b",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 41.7,
+            "setup": "Extended thinking"
+          },
+          "evidence": "published",
+          "source_id": "hf-huggingfacetb-smollm3-3b",
+          "benchmark_id": "gpqa-diamond"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 76.7,
+            "setup": "No extended thinking"
+          },
+          "evidence": "published",
+          "source_id": "hf-huggingfacetb-smollm3-3b",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 71.2,
+            "setup": "Extended thinking"
+          },
+          "evidence": "published",
+          "source_id": "hf-huggingfacetb-smollm3-3b",
+          "benchmark_id": "ifeval"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 92.3,
+            "setup": "No extended thinking; BFCL version not stated"
+          },
+          "evidence": "published",
+          "source_id": "hf-huggingfacetb-smollm3-3b",
+          "benchmark_id": "bfcl"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "score",
+            "value": 88.8,
+            "setup": "Extended thinking; BFCL version not stated"
+          },
+          "evidence": "published",
+          "source_id": "hf-huggingfacetb-smollm3-3b",
+          "benchmark_id": "bfcl"
+        }
+      ],
+      "sources": [
+        "hf-huggingfacetb-smollm3-3b",
+        "hf-blog-smollm3",
+        "hf-ggml-org-smollm3-gguf",
+        "github-airockchip-rknn-llm"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exergy ∞ Speech Models - Continuous</title>
+<!--
+  A continuous UI for the speech and language model collection, adapted from the Cooking repository's
+  continuous.html, which was adapted from the Physics repository's.
+  Interaction ideas (progressive disclosure, semantic zoom, object constancy across views) from
+  Chuanqi Sun, "Continuous UI for Generative Media", https://github.com/chuanqisun/continuous-ui.
+
+  One card element exists per model for the lifetime of the page. Views only change where cards
+  sit; focus and zoom only change how big they are; CSS container queries decide what fits, from a
+  coloured row with the parameter count to a full card to the open model's profile.
+  The Adjacent possible view sets the models micro-root could use in place of Canary-1B v2 against it.
+-->
+<style>
+:root {
+  color-scheme: light dark;
+  /* A sound studio: paper and graphite, with a signal teal for what is active */
+  --bg: light-dark(#eceff1, #12161a);
+  --paper: light-dark(#f7f9fa, #1a2026);
+  --ink: light-dark(#1c252d, #e3e9ee);
+  --soft: light-dark(#5c6b77, #9aa9b5);
+  --line: light-dark(#cfd7dd, #2f3a44);
+  --field: light-dark(#dfe5e9, #252e36);
+  --accent: light-dark(#0f7c7a, #4fc3bd);
+  --dark-line: light-dark(#1c252d, #000000);
+  --on-colour: #1c252d;
+  --shade: linear-gradient(180deg, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / .78) 100%);
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--bg); color: var(--ink); overflow: hidden;
+  font: 15px/1.45 Optima, Candara, "Noto Sans", "Source Sans 3", "Segoe UI", sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-variant-numeric: lining-nums;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---- Bars ---- */
+header, footer { display: flex; align-items: center; gap: 8px 18px; padding: 8px 16px; }
+header { border-bottom: 1px solid var(--line); flex-wrap: wrap; background: var(--paper); }
+h1 { font: 600 21px/1.2 var(--serif); margin: 0; white-space: nowrap; letter-spacing: .01em; }
+#fromNote { font-size: 13px; color: var(--soft); white-space: nowrap; }
+#fromNote a { color: inherit; }
+nav { display: flex; }
+nav button {
+  background: none; border: 0; padding: 0 12px; height: 36px; color: var(--soft); border-radius: 4px;
+}
+nav button[aria-pressed=true] { background: var(--accent); color: var(--paper); }
+#sortWrap, #axes, #axes label, #fitsWrap, #langWrap { display: flex; align-items: center; gap: 6px; color: var(--soft); }
+#likedOnly { all: unset; display: flex; align-items: center; gap: 6px; height: 36px; cursor: pointer; color: var(--soft); white-space: nowrap; }
+#likedOnly svg { width: 24px; height: 24px; }
+#likedOnly path { fill: transparent; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; transition: fill .2s; }
+#likedOnly[aria-pressed=true] { color: var(--ink); }
+#likedOnly:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+#axes { gap: 14px; }
+#sortWrap[hidden], #axes[hidden], nav button[hidden] { display: none; }
+select, #q {
+  height: 36px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink);
+  padding: 0 10px;
+}
+#find { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+#q { width: 230px; }
+#count { color: var(--soft); white-space: nowrap; font-size: 14px; }
+#count:empty { display: none; }
+footer { border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); background: var(--paper); }
+#legend { display: flex; align-items: center; gap: 8px; }
+#ramp { width: clamp(70px, 14vw, 190px); height: 10px; }
+#hint { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#zoomer { display: flex; align-items: center; gap: 6px; }
+#zoomer button { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); font-size: 18px; line-height: 1; }
+#zoom { width: 120px; accent-color: var(--accent); }
+footer a { color: inherit; }
+
+/* ---- Stage ---- */
+#stage { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* Backdrop: no photo, a faint wash of the accent so the cards stay readable */
+#stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 110%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+  opacity: .5;
+}
+#axis { z-index: 600; }
+#stage.panning { cursor: grabbing; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#msg { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; }
+#msg[hidden] { display: none; }
+
+/* ---- Card: one element, one title, detail revealed by the room it has ---- */
+.card {
+  position: absolute; left: 0; top: 0; overflow: hidden; contain: strict;
+  container: card / size; border-radius: 3px; cursor: pointer;
+  background: var(--c); color: var(--on-colour); transition: opacity .25s;
+}
+.card.undated { box-shadow: inset 0 0 0 1px light-dark(#b8bcc2, #6d737c); }
+/* Face: the parameter count, a square at the start of a row, the whole card once there is room */
+.face { position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 1; display: none; place-items: center; pointer-events: none; overflow: hidden;
+  background: color-mix(in srgb, var(--c) 58%, #000); color: #fff; }
+.face span { font: 600 clamp(8px, 34cqh, 15px)/1 var(--serif); white-space: nowrap; letter-spacing: -.01em; }
+.card .shade { position: absolute; inset: 0; background: var(--shade); display: none; pointer-events: none; }
+.card .tint { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); display: none; z-index: 1; }
+.card.dim { opacity: .3; }
+.card.off { opacity: .12; }
+.card.open { cursor: default; border-radius: 0; opacity: 1; }
+.in { height: 100%; display: flex; flex-direction: column; }
+.head {
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px;
+  padding: 0 clamp(5px, 2.4cqw, 34px); height: 100%;
+}
+.title {
+  all: unset; cursor: inherit; display: block; font-weight: 600; text-align: left;
+  font-size: clamp(11px, calc(8.5px + 5.5cqh), 42px); line-height: 1.12; padding-bottom: .08em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.title:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.val { font-size: clamp(10.5px, calc(8px + 2.4cqh), 14px); line-height: 1; font-variant-numeric: lining-nums tabular-nums; display: none; }
+.kind, .sum, .mid, .body, .acts, .bar, .badges { display: none; }
+/* Like: a heart, outlined until liked, then filled green with a little beat.
+   In the card's corner once there is room, beside the title in a row when liked or pointed at */
+:root { --heart: #2fbf5b; }
+.like {
+  all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 2px; top: 50%; translate: 0 -50%;
+  width: clamp(16px, 70cqh, 30px); aspect-ratio: 1; display: none; cursor: pointer;
+}
+.like svg, .heart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.like path, .heart path { fill: transparent; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; transition: fill .2s, stroke .2s; }
+.like { color: var(--on-colour); opacity: .6; }
+.liked .like { display: block; opacity: 1; }
+.liked .like path, .heart[aria-pressed=true] path, #likedOnly[aria-pressed=true] path { fill: var(--heart); stroke: #12602a; }
+.like:hover, .like:focus-visible { opacity: 1; }
+.like:hover svg, .heart:hover svg { scale: 1.12; }
+.like:focus-visible, .heart:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
+.beat svg { animation: beat .45s ease-out; }
+@keyframes beat { 0% { scale: 1; } 30% { scale: 1.35; } 60% { scale: .92; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .beat svg { animation: none; } }
+.card.open .like { display: none !important; }
+.liked .head, .card:hover .head, .card.focus .head { padding-right: calc(clamp(16px, 70cqh, 30px) + 8px); }
+.card .acts button.heart, .card.open .acts button.heart { all: unset; box-sizing: border-box; width: 40px; height: 40px; padding: 4px; cursor: pointer; color: var(--on-colour); }
+.showval .val { display: block; }
+/* Sorted value as a bar inside the row: the row fades beyond its value */
+.spectrum .card:not(.focus):not(.open) .bar {
+  display: block; position: absolute; inset: 0 0 0 auto; width: calc(100% - var(--v) * 100%);
+  background: var(--bg); opacity: .62;
+}
+.spectrum .card.anomaly:not(.focus):not(.open) .bar { opacity: .4; }
+.spectrum .card:not(.focus) .head { position: relative; }
+
+@container card (max-height: 10.5px) { .head { visibility: hidden; } }
+@container card (max-width: 40px) { .head { visibility: hidden; } }
+@container card (min-height: 29px) { .title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } }
+@container card (max-height: 15px) { .liked .like { display: none; } }
+@container card (min-height: 22px) and (min-width: 96px) { .card:hover .like, .card.focus .like { display: block; } }
+@container card (min-height: 22px) and (min-width: 96px) and (max-height: 83.9px) {
+  .face { display: grid; } .head { padding-left: calc(100cqh * 1.0 + clamp(6px, 2.4cqw, 12px)); }
+}
+@container card (min-height: 84px) and (min-width: 120px) {
+  .face { display: grid; width: 100%; aspect-ratio: auto; place-items: start; padding: 4px clamp(8px, 2.4cqw, 20px); }
+  .face span { font-size: clamp(34px, 44cqh, 140px); opacity: .34; }
+  .shade, .tint { display: block; }
+  .in { position: relative; z-index: 1; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .55); }
+  .head { position: relative; }
+  .title { font-family: var(--serif); }
+  .in { justify-content: flex-end; }
+  .like { display: block; top: 8px; right: 8px; translate: none; width: 34px; opacity: 1; color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .6)); }
+}
+@container card (min-height: 84px) {
+  .head { height: auto; padding-top: clamp(8px, 4cqh, 26px); align-items: start; }
+  .title { -webkit-line-clamp: 3; }
+  .kind { display: block; grid-column: 1 / -1; font-size: 13px; line-height: 1.3; margin-bottom: 3px; letter-spacing: .03em; text-transform: uppercase; opacity: .92; }
+  .val { display: none !important; }
+  .sum {
+    margin: 6px 0 0; padding: 0 clamp(8px, 2.4cqw, 34px); max-width: 74ch;
+    font-size: clamp(13px, calc(11px + .8cqh), 19px); line-height: 1.4; overflow: hidden; flex: none;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;
+  }
+}
+@container card (min-height: 170px) {
+  .mid { display: block; flex: none; padding: 8px clamp(8px, 2.4cqw, 34px) 12px; font-size: clamp(13px, calc(10px + 1.2cqh), 16px); }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+}
+.badges span { font-size: 11.5px; line-height: 1; padding: 4px 7px; border-radius: 99px; background: rgb(255 255 255 / .2); backdrop-filter: blur(4px); text-shadow: none; }
+@container card (min-height: 400px) {
+  .mid, .face, .shade, .tint, .like, .liked .like { display: none; }
+  .in { color: var(--on-colour); text-shadow: none; justify-content: flex-start; background: var(--c); }
+  .sum { display: block; margin-bottom: 18px; font-size: clamp(17px, calc(12px + .62cqw), 23px); max-width: 64ch; }
+  .acts { display: flex; gap: 8px; grid-column: 1 / -1; margin-bottom: 14px; }
+  .body { display: block; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; background: var(--paper); color: var(--ink); user-select: text; -webkit-user-select: text;
+    font-size: clamp(17px, calc(12px + .62cqw), 23px); line-height: 1.55; }
+}
+.acts button {
+  height: 36px; padding: 0 14px; border: 1px solid currentColor; border-radius: 4px; background: none;
+}
+.acts button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.acts .say { align-self: center; font-size: 13px; opacity: .85; }
+.acts .say:empty { display: none; }
+.mid p { margin: 0; }
+.mid .links { display: flex; flex-wrap: wrap; gap: 2px 12px; max-height: 60px; overflow: hidden; margin-top: 3px; }
+.mid .links button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; line-height: 20px; }
+.mid .links button:focus-visible { outline: 2px solid currentColor; }
+
+/* ---- Dossier ---- */
+.facts { display: flex; flex-wrap: wrap; gap: .6em 1.8em; padding: 18px clamp(12px, 2.4cqw, 34px) 0; }
+.facts div { display: grid; }
+.facts b { font: 600 1.45em/1.15 var(--serif); }
+.facts span { font-size: .8em; color: var(--soft); text-transform: uppercase; letter-spacing: .04em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font-size: .86em; padding: .2em .7em; border-radius: 99px; background: var(--field); }
+.chips .no { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); }
+.cols h3 { font-size: .84em; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); margin: 14px 0 4px; font-weight: 600; }
+/* Tables of weights, runtimes and results; tags say whose figure or file it is */
+.tbl { width: 100%; border-collapse: collapse; font-size: .82em; line-height: 1.4; }
+.tbl th { text-align: left; font-weight: 600; color: var(--soft); font-size: .84em; text-transform: uppercase; letter-spacing: .04em; padding: .3em .6em .3em 0; }
+.tbl td { border-top: 1px solid var(--line); padding: .45em .6em .45em 0; vertical-align: top; overflow-wrap: anywhere; }
+.tbl td.num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.tbl small { display: block; margin: 0; }
+.tbl tr.group td { border-top: 0; padding-top: 1em; }
+.tag { display: inline-block; font-size: .78em; line-height: 1.3; padding: .1em .6em; border-radius: 99px; background: var(--field); white-space: nowrap; }
+.tag.ev-independent { box-shadow: inset 0 0 0 1px var(--ink); background: none; }
+.tag.ev-micro_root, .tag.st-micro_root, .tag.st-in_use, .tag.st-in_micro_root { background: var(--accent); color: var(--paper); }
+.tag.ev-estimate { background: none; box-shadow: inset 0 0 0 1px var(--soft); font-style: italic; }
+.tag.st-community { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.tag.st-out_of_reach, .tag.v-no, .tag.v-worse { background: var(--dark-line); color: #fff; }
+.tag.v-better { background: var(--accent); color: var(--paper); }
+.verdicts { display: flex; flex-wrap: wrap; gap: 6px; margin: .5em 0; }
+.cols { display: grid; gap: 1.6em 2.4em; padding: 24px clamp(12px, 2.4cqw, 34px) 48px; max-width: 1800px; }
+@container card (min-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr); } }
+.cols section + section { margin-top: 1.6em; }
+.cols h2 { font: 600 1.4em/1.2 var(--serif); margin: 0 0 .5em; padding-bottom: .25em; border-bottom: 2px solid var(--accent); display: inline-block; }
+.cols ul { list-style: none; margin: 0; padding: 0; }
+.cols li { padding: .5em 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.cols p { margin: 0; max-width: 68ch; }
+.cols small { display: block; font-size: .88em; color: var(--soft); margin-top: 3px; }
+.cols a { color: inherit; text-underline-offset: 3px; }
+.go {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 0 10px;
+  width: 100%; min-height: 28px;
+}
+.go i { width: 14px; height: 14px; margin-top: 4px; border-radius: 2px; background: var(--c); }
+.go i.dark { background: var(--dark-line); box-shadow: 0 0 0 1px light-dark(transparent, #6d737c); }
+.go small { grid-column: 2; margin: 0; }
+.go:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.go:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hit { display: inline-block; margin-top: 6px; }
+.hit .go { background: var(--dark-line); color: #fff; padding: 3px 10px; border-radius: 3px; display: block; font-size: .88em; box-shadow: inset 0 0 0 1px light-dark(transparent, #6d737c); }
+
+@media (max-width: 760px) {
+  header { padding: 6px 10px; gap: 6px 10px; }
+  h1 { font-size: 16px; }
+  nav { order: 3; width: 100%; } nav button { flex: 1 1 auto; padding: 0 4px; height: 40px; font-size: 14px; }
+  #likedOnly { order: 1; } #find { flex: 1 1 130px; } #q { width: 100%; font-size: 16px; } /* the search beside the Liked filter, where there is room for it */
+  #sortWrap, #axes { order: 4; width: 100%; } #axes label { flex: 1; } select { flex: 1; font-size: 16px; }
+  footer { padding: 6px 10px; } #hint { display: none; } #zoomer { margin-left: auto; }
+  #src { display: none; }
+}
+/* Open card on a phone, either way up: the summary scrolls with the contents, and the top can shrink to one row */
+.acts [data-act=mini], .cols .lead { display: none; }
+@media (max-width: 760px), (max-height: 520px) {
+  .card.open .head { display: block; height: auto; padding: 10px 16px 12px; }
+  .card.open .kind { display: block; }
+  .card.open .title { font-size: 26px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .card.open .sum, .card.open .mid { display: none; }
+  .card.open .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .card.open .acts button { height: 40px; padding: 0 12px; white-space: nowrap; }
+  .card.open .acts [data-act=mini] { display: block; margin-left: auto; }
+  .card.open .body { display: block; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; background: var(--paper); color: var(--ink); font-size: 18px; line-height: 1.5; }
+  .cols { padding: 18px 16px 40px; }
+  .cols .lead { display: block; grid-column: 1 / -1; }
+  .mini .card.open .head { display: flex; align-items: center; gap: 10px; padding: 4px 16px; }
+  .mini .card.open .title { order: -1; flex: 1; font-size: 16px; line-height: 1.15; padding: 0; -webkit-line-clamp: 2; }
+  .mini .card.open .kind, .mini .card.open [data-act=orbit] { display: none; }
+  .mini .card.open .acts { margin: 0; flex-wrap: nowrap; }
+  .mini .card.open .acts .say { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Exergy ∞ Speech Models</h1>
+  <span id="fromNote" hidden></span>
+  <nav aria-label="View">
+    <button data-view="timeline">Timeline</button>
+    <button data-view="orbit">Orbit</button>
+    <button data-view="grid">Grid</button>
+    <button data-view="spectrum">Spectrum</button>
+    <button data-view="map">Map</button>
+    <button data-view="canary" title="What micro-root would gain and lose with another model in place of Canary-1B v2">Adjacent possible</button>
+  </nav>
+  <label id="sortWrap" hidden>Sort by
+    <select id="sort">
+      <option value="released">Released</option>
+      <option value="parameters">Parameters</option>
+      <option value="weights">Smallest weights</option>
+      <option value="wer">English WER</option>
+      <option value="languages">Languages</option>
+      <option value="rtfx">Speed (RTFx)</option>
+    </select>
+  </label>
+  <span id="axes" hidden>
+    <label>Down <select id="down"></select></label>
+    <label>Across <select id="across"></select></label>
+  </span>
+  <label id="fitsWrap" title="Dims models whose smallest published weights are larger than the memory named">Fits <select id="fits">
+    <option value="">Anywhere</option>
+    <option value="orange_pi">Orange Pi 5B (2 GB of weights)</option>
+    <option value="laptop">Laptop CPU (8 GB)</option>
+    <option value="gpu">GPU (24 GB)</option>
+  </select></label>
+  <label id="langWrap" title="Dims models that do not list the language">Language <select id="lang"><option value="">Any</option></select></label>
+  <button id="likedOnly" aria-pressed="false" title="Show only the models you liked in this browser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C5.4 14.6 2 11.5 2 7.7 2 4.6 4.4 2.2 7.5 2.2c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.8-3.4 6.9-8.7 11.7L12 20.6z"/></svg>Liked <span id="likedCount"></span></button>
+  <div id="find">
+    <span id="count" role="status"></span>
+    <input id="q" type="search" placeholder="Model, maker, architecture, language, runtime" aria-label="Search" autocomplete="off">
+  </div>
+</header>
+
+<main id="stage">
+  <canvas id="wires" aria-hidden="true"></canvas>
+  <canvas id="axis" aria-hidden="true"></canvas>
+  <div id="msg">Loading the models…</div>
+</main>
+
+<footer>
+  <div id="legend"><span id="y0"></span><canvas id="ramp" style="position:static" aria-hidden="true"></canvas><span id="y1"></span></div>
+  <div id="hint">Point to preview, scroll to zoom in, click to open. Colour shows the parameter count.</div>
+  <div id="zoomer">
+    <button id="out" aria-label="Zoom out">−</button>
+    <input id="zoom" type="range" min="0" max="100" value="0" aria-label="Zoom">
+    <button id="inn" aria-label="Zoom in">+</button>
+  </div>
+  <a id="src" href="https://github.com/exergy-connect/speech-models#readme">About the data</a>
+</footer>
+<!-- The workflow writes the models to data/ when it publishes. In a checkout there is no data/, so it falls back to the consolidator's own output. -->
+<script src="data/consolidated_data.js"></script>
+<script>if (typeof getConsolidatedData !== 'function') document.write('<script src="../xframe/output/consolidated_data.js"><\/script>');</script>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const REPO = 'https://github.com/exergy-connect/speech-models', BLOB = REPO + '/blob/main/';
+/* Family: a link can show only the models of one family, ?family=<family_id>. The limit comes from the link alone: it is
+   not kept in this browser, every address and shared link the page makes carries it, and the page has no control to
+   change or lift it. */
+const FAMILY = new URLSearchParams(location.search).has('family') ? new URLSearchParams(location.search).get('family') : null;
+const t = s => s;                 // the page is in English; words go through t() where the Cooking page translated them
+const stage = $('stage'), under = $('wires').getContext('2d'), over = $('axis').getContext('2d');
+let ctx = under;                 // wires sit under the cards, the date axis over them
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const list = v => Array.isArray(v) ? v : [];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const ZMAX = 4, VIEWS = ['timeline', 'orbit', 'grid', 'spectrum', 'map', 'canary'];
+// Timeline lanes, by the first of a model's kinds: the data lists its main kind first
+const LANES = ['Speech recognition', 'Voice pipeline', 'Speech output and speech-to-speech', 'Language models', 'Multimodal'];
+const SHORT = ['Recognition', 'Pipeline', 'Speech out', 'Language', 'Multimodal'];
+const LANE_OF = { asr: 0, speech_translation: 0, phone_recognition: 0, vad: 1, diarization: 1, turn_detection: 1,
+  tts: 2, speech_to_speech: 2, realtime_conversation: 2, llm: 3, slm: 3, multimodal: 4, audio_understanding: 4 };
+const KIND = { asr: 'ASR', speech_translation: 'Speech translation', phone_recognition: 'Phone recognition', vad: 'VAD', diarization: 'Diarization',
+  turn_detection: 'Turn detection', tts: 'TTS', speech_to_speech: 'Speech-to-speech', realtime_conversation: 'Real-time conversation', llm: 'LLM', slm: 'SLM',
+  multimodal: 'Multimodal', audio_understanding: 'Audio understanding' };
+const GROUP = { encoder_decoder: 'Encoder-decoder', transducer: 'Transducer (RNN-T, TDT)', ctc: 'CTC', speech_llm: 'Speech LLM', decoder_only: 'Decoder-only LM',
+  codec_lm: 'Codec language model', tts_acoustic: 'TTS acoustic model', classifier: 'Classifier' };
+const STREAM = { native: 'Native streaming', chunked: 'Chunked', offline: 'Offline', not_applicable: 'Not applicable' };
+const EVIDENCE = { published: 'Published', independent: 'Independent', micro_root: 'Measured on micro-root', estimate: 'Estimate' };
+const STATUS = { in_use: 'In use', in_micro_root: 'In micro-root', port_needed: 'Port needed', new_work: 'New work', out_of_reach: 'Out of reach' };
+const WEIGHT_STATUS = { official: 'Official', community: 'Community', micro_root: 'micro-root' };
+const SUPPORT = { official: 'Official', community: 'Community', micro_root: 'micro-root', experimental: 'Experimental', none: 'Does not run' };
+const VERDICT = { better: 'better', similar: 'similar', worse: 'worse', no: 'does not fit' };
+const HW = { cpu: 'CPU', nvidia_gpu: 'NVIDIA GPU', other_gpu: 'Other GPU', apple: 'Apple', npu: 'NPU', browser: 'Browser', mobile: 'Mobile' };
+const FITS = { orange_pi: ['Orange Pi 5B', 2000], laptop: ['Laptop CPU', 8000], gpu: ['GPU', 24000] };
+const GENERIC = new Set(['pytorch', 'transformers']);   // every model runs there: sharing them says nothing
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dateOf = s => /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || '');
+const fmtDate = s => { const m = dateOf(s); return m ? `${m[3] ? +m[3] + ' ' : ''}${MONTHS[m[2] - 1]} ${m[1]}` : 'Undated'; };
+const fmtYk = (k, short) => { const y = Math.floor(k / 12), m = Math.floor(k - y * 12); return short ? `${MONTHS[m]} ’${String(y).slice(2)}` : `${MONTHS[m]} ${y}`; };
+const fmtParams = m => m == null ? '–' : m >= 1000 ? `${m >= 100000 ? Math.round(m / 1000) : +(m / 1000).toFixed(1)}B` : `${m >= 100 ? Math.round(m) : +m.toFixed(m < 10 ? 1 : 0)}M`;
+const fmtMb = mb => mb == null ? '–' : mb >= 1000 ? `${+(mb / 1000).toFixed(mb >= 10000 ? 0 : 1)} GB` : `${Math.round(mb)} MB`;
+const METRIC = { wer: ['WER', v => v + '%'], cer: ['CER', v => v + '%'], bleu: ['BLEU', v => v], comet: ['COMET', v => v], rtfx: ['RTFx', v => v + '×'],
+  rtf: ['RTF', v => v], first_partial_ms: ['First partial', v => v + ' ms'], final_ms: ['Final transcript', v => v + ' ms'], peak_ram_mb: ['Peak RAM', fmtMb],
+  vram_mb: ['VRAM', fmtMb], load_s: ['Load', v => v + ' s'], score: ['Score', v => v] };
+const metricText = m => { const f = METRIC[m?.name]; return f ? [f[0], f[1](m.value)] : [m?.name || '', String(m?.value ?? '')]; };
+const words = s => s ? String(s).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : '';
+
+let nodes = [], byId = new Map(), schemes = [], axes = [], W = 0, H = 0, world = { w: 0, h: 0 }, decor = {}, D = {};
+let view = 'timeline', sort = 'released', centre = null, query = '', fits = '', language = '', likedOnly = false, shown = '';
+/* Likes stay in this browser only */
+let liked = new Set(), hiddenLikes = [];
+try { liked = new Set(JSON.parse(localStorage.getItem('liked') || '[]').filter(x => typeof x === 'string')); } catch { /* storage blocked or unreadable */ }
+let focus = null, pinned = false, immersed = null, last = null;
+const cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
+
+/* ================= Model: models to nodes and typed links ================= */
+function build(d) {
+  D = { organization: d.organization || {}, family: d.family || {}, architecture: d.architecture || {}, language: d.language || {}, license: d.license || {},
+    benchmark: d.benchmark || {}, hardware: d.hardware || {}, runtime: d.runtime || {}, source: d.source || {}, alternative: d.alternative || {} };
+  const alts = new Map(Object.values(D.alternative).map(a => [a.model_id, a]));
+  for (const r of Object.values(d.model || {})) {
+    const fam = D.family[r.family_id] || { family_id: r.family_id, name: r.family_id };
+    const org = D.organization[fam.organization_id] || { organization_id: fam.organization_id, name: fam.organization_id || fam.name };
+    const arch = D.architecture[r.architecture_id] || { architecture_id: r.architecture_id, name: r.architecture_id };
+    const dt = dateOf(r.about?.released), kinds = list(r.kinds);
+    const n = { id: r.model_id, type: 'model', name: r.name, raw: r, family: fam, org, arch, group: org.name || fam.name,
+      licence: D.license[r.license_id] || { license_id: r.license_id, name: r.license_id },
+      date: dt ? r.about.released : null, ym: dt ? +dt[1] * 12 + (+dt[2] - 1) + ((+dt[3] || 1) - 1) / 31 : null,
+      summary: r.about?.summary || '', params: r.build?.parameters_m ?? null, kinds, lane: LANE_OF[kinds[0]] ?? 0,
+      alt: alts.get(r.model_id) || null, links: [], kin: [] };
+    const sized = list(r.weights).filter(w => w.size_mb > 0), own = sized.filter(w => w.status !== 'community');
+    n.weightsMb = own.length ? Math.min(...own.map(w => w.size_mb)) : null;     // the smallest file its makers or micro-root publish
+    // The smallest file anyone publishes; with no size known, the parameters at 16 bits
+    n.smallestMb = sized.length ? Math.min(...sized.map(w => w.size_mb)) : n.params != null ? n.params * 2 : null;
+    n.runtimes = list(r.runtimes).filter(x => x.support !== 'none').map(x => x.runtime_key?.runtime_id).filter(Boolean);
+    const res = list(r.results), pick = (name, best) => {
+      const rows = res.filter(x => x.benchmark_id === 'open-asr-leaderboard' && x.metric?.name === name);
+      const p = rows.filter(x => x.evidence === 'published');
+      return (p.length ? p : rows).map(x => x.metric.value).reduce((a, b) => a == null ? b : best(a, b), null);
+    };
+    n.wer = pick('wer', Math.min); n.rtfx = pick('rtfx', Math.max);
+    nodes.push(n); byId.set(n.id, n);
+  }
+  const link = (a, b, ab, ba, kind) => {
+    if (!a || !b || a === b || a.links.some(l => l.to === b)) return;
+    a.links.push({ to: b, rel: ab, kind }); b.links.push({ to: a, rel: ba, kind });
+  };
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = nodes[i], b = nodes[j];
+    if (a.raw.family_id && a.raw.family_id === b.raw.family_id) link(a, b, 'Same family as', 'Same family as', 'part');
+    else if (a.raw.architecture_id && a.raw.architecture_id === b.raw.architecture_id) link(a, b, 'Same architecture as', 'Same architecture as', 'arch');
+  }
+  // Weaker ties: runtimes in common, beyond the ones every model has
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = nodes[i], b = nodes[j], mine = new Set(a.runtimes);
+    const via = [...new Set(b.runtimes)].filter(id => mine.has(id) && !GENERIC.has(id)).map(id => D.runtime[id]?.name || id);
+    if (via.length >= 2 && !a.links.some(l => l.to === b)) { a.kin.push({ to: b, via }); b.kin.push({ to: a, via }); }
+  }
+
+  // Facets to cross in the Map view, in the shape the Physics map expects: a scheme of subfields, one home per model
+  const facet = (scheme_id, short_name, vals, pick) => {
+    const s = { scheme_id, short_name, subfields: vals.map(([id, name]) => ({ subfield_id: id, name })) };
+    for (const n of nodes) { const f = s.subfields.find(f => f.subfield_id === pick(n)); if (f) (n.home ??= {})[scheme_id] = f; }
+    return s;
+  };
+  const band = m => m == null ? null : m < 100 ? 's' : m < 1000 ? 'm' : m < 10000 ? 'l' : 'x';
+  const orgs = [...new Map(nodes.map(n => [n.org.organization_id, n.org.name])).entries()].filter(([id]) => id).sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+  schemes = [
+    facet('kind', 'Kind', LANES.map((l, i) => [String(i), l]), n => String(n.lane)),
+    facet('architecture', 'Architecture', Object.entries(GROUP), n => n.arch.group),
+    facet('streaming', 'Streaming', Object.entries(STREAM), n => n.raw.build?.streaming),
+    facet('licence', 'Licence', [['yes', 'Commercial use allowed'], ['no', 'Non-commercial or restricted']], n => n.licence.commercial == null ? null : n.licence.commercial ? 'yes' : 'no'),
+    facet('maker', 'Maker', orgs, n => n.org.organization_id),
+    facet('size', 'Size', [['s', 'Under 100M'], ['m', '100M to 1B'], ['l', '1B to 10B'], ['x', 'Over 10B']], n => band(n.params)),
+  ];
+  axes = [schemes[0], schemes.at(-1)];
+  for (const s of schemes) $('down').add(new Option(s.short_name, s.scheme_id)), $('across').add(new Option(s.short_name, s.scheme_id));
+  const spoken = new Map();
+  for (const n of nodes) for (const l of new Set(list(n.raw.languages))) spoken.set(l, (spoken.get(l) || 0) + 1);
+  for (const [id, k] of [...spoken].sort((a, b) => String(D.language[a[0]]?.name || a[0]).localeCompare(String(D.language[b[0]]?.name || b[0]))))
+    $('lang').add(new Option(`${D.language[id]?.name || id} (${k})`, id));
+
+  for (const n of nodes) {
+    const r = n.raw;
+    n.search = [n.name, n.id, n.summary, r.about?.provenance, n.group, n.family.name, n.arch.name, GROUP[n.arch.group], n.licence.name, fmtDate(n.date),
+      ...n.kinds.map(k => KIND[k] || k), ...list(r.languages).flatMap(l => [l, D.language[l]?.name]), ...n.runtimes.map(id => D.runtime[id]?.name || id),
+      ...list(r.capabilities).map(words), ...list(r.weights).flatMap(w => [w.format, w.precision, w.publisher])]
+      .join(' ').toLowerCase().replace(/[–—]/g, '-');
+    n.metric = { released: n.ym ?? 1e9, parameters: n.params, weights: n.weightsMb, wer: n.wer, languages: list(r.languages).length || null, rtfx: n.rtfx };
+  }
+  // Colour: the parameter count on a log scale, from a few million to hundreds of billions; models without one stay neutral
+  const logs = nodes.filter(n => n.params > 0).map(n => Math.log10(n.params));
+  const l0 = logs.length ? Math.min(...logs) : 0, l1 = logs.length ? Math.max(...logs) : 1;
+  const colour = f => `oklch(0.8 0.11 ${mix(185, 320, f).toFixed(1)})`; // teal, blue, violet
+  const yms = nodes.map(n => n.ym).filter(y => y != null), y0 = yms.length ? Math.min(...yms) : 0, y1 = yms.length ? Math.max(...yms) : 0;
+  for (const n of nodes) {
+    n.yk = n.ym ?? y1 + Math.max(3, (y1 - y0) * .04); // undated sit after the newest
+    n.colour = n.params > 0 ? colour(l1 > l0 ? (Math.log10(n.params) - l0) / (l1 - l0) : .5) : 'oklch(0.86 0.02 250)';
+  }
+  $('y0').textContent = fmtParams(10 ** l0); $('y1').textContent = fmtParams(10 ** l1) + ' parameters';
+  const rr = $('ramp'); rr.width = 200; rr.height = 1;
+  const rc = rr.getContext('2d');
+  for (let i = 0; i < 200; i++) { rc.fillStyle = colour(i / 199); rc.fillRect(i, 0, 1, 1); }
+  nodes.sort((a, b) => a.yk - b.yk || a.name.localeCompare(b.name));
+  nodes.forEach((n, i) => n.order = i);
+}
+const baseline = () => nodes.find(n => n.alt?.status === 'in_use') || null;
+
+/* ================= Cards ================= */
+const label = f => `${f.code || ''} ${f.name}`.trim();
+const top = f => { while (f?.up) f = f.up; return f; };
+const homes = n => schemes.filter(s => n.home?.[s.scheme_id]).map(s => [s, n.home[s.scheme_id]]);
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+// The share sheet where the system has one for links and a touch screen (phones and tablets); elsewhere the link is copied
+const canShare = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C5.4 14.6 2 11.5 2 7.7 2 4.6 4.4 2.2 7.5 2.2c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.8-3.4 6.9-8.7 11.7L12 20.6z"/></svg>';
+function midText(n) {
+  const r = n.raw, langs = list(r.languages).length;
+  return [n.params != null && `${fmtParams(n.params)} parameters`, n.licence.name, langs && plural(langs, 'language'), r.build?.streaming && r.build.streaming !== 'not_applicable' && STREAM[r.build.streaming]].filter(Boolean).join(' · ');
+}
+const kindBadges = n => n.kinds.map(k => `<span>${esc(KIND[k] || words(k))}</span>`).join('');
+const altBadges = n => n.alt ? [`<span>${esc(STATUS[n.alt.status] || words(n.alt.status))}</span>`,
+  `<span>Orange Pi: ${esc(VERDICT[n.alt.fit?.orange_pi] || '–')}</span>`, `<span>T480: ${esc(VERDICT[n.alt.fit?.t480] || '–')}</span>`,
+  `<span>${esc(EVIDENCE[n.alt.fit?.evidence] || 'Estimate')}</span>`].join('') : kindBadges(n);
+function makeCard(n) {
+  const el = document.createElement('div');
+  el.className = 'card ' + n.type + (n.date == null ? ' undated' : '');
+  el.dataset.id = n.id;
+  el.style.setProperty('--c', n.colour);
+  el.innerHTML = `<div class="face" aria-hidden="true"><span>${esc(n.params != null ? fmtParams(n.params) : KIND[n.kinds[0]] || '')}</span></div><div class="shade"></div><div class="tint"></div><div class="bar"></div><div class="in"><div class="head">
+      <div class="acts"><button data-act="close">${t('Zoom out')}</button><button data-act="orbit">${t('Show in orbit')}</button>${n.alt ? `<button data-act="canary">${n.alt.status === 'in_use' ? 'Show the alternatives' : 'Compare with Canary'}</button>` : ''}<button class="heart" data-act="like" aria-pressed="false">${HEART}</button><button data-act="share">${t(canShare ? 'Share' : 'Copy link')}</button><span class="say" role="status"></span><button data-act="mini"></button></div>
+      <div class="kind">${esc(n.group)} · ${esc(n.date ? fmtDate(n.date).replace(/^\d+ /, '') : 'Undated')}</div>
+      <button class="title" tabindex="-1">${esc(n.name)}</button><span class="val"></span></div>
+    <p class="sum">${esc(n.summary)}</p>
+    <div class="mid"><p>${esc(midText(n))}</p><div class="badges">${kindBadges(n)}</div></div>
+    <div class="body"></div></div><button class="like" data-act="like" aria-pressed="false" aria-label="Like ${esc(n.name)}" tabindex="-1">${HEART}</button>`;
+  n.el = el; showLike(n); n.title = el.querySelector('.title'); n.valEl = el.querySelector('.val'); n.body = el.querySelector('.body'); n.badgeEl = el.querySelector('.badges');
+  n.title.addEventListener('focus', () => { if (n.title.matches(':focus-visible') && !immersed) setFocus(n, true); });
+  stage.append(el);
+}
+function showLike(n) {
+  const on = liked.has(n.id);
+  n.el.classList.toggle('liked', on);
+  for (const b of n.el.querySelectorAll('[data-act=like]')) {
+    b.setAttribute('aria-pressed', on);
+    b.setAttribute('aria-label', `${t(on ? 'Unlike' : 'Like')} ${n.name}`);
+    b.title = on ? 'Liked: click to unlike' : 'Like';
+  }
+}
+function countLiked() { $('likedCount').textContent = liked.size ? `(${liked.size})` : ''; }
+function like(n) {
+  if (liked.has(n.id)) liked.delete(n.id); else liked.add(n.id);
+  if (!pair) try { localStorage.setItem('liked', JSON.stringify([...new Set([...hiddenLikes, ...liked])])); } catch { /* storage blocked: the like lasts until the page closes */ }
+  showLike(n); countLiked(); tell();
+  if (liked.has(n.id)) for (const b of n.el.querySelectorAll('[data-act=like]')) { b.classList.remove('beat'); void b.offsetWidth; b.classList.add('beat'); }
+  if (likedOnly) search($('q').value);
+}
+const goBtn = (n, note) => `<button class="go" data-go="${esc(n.id)}"><i style="--c:${n.colour}"></i><span>${esc(n.name)}</span>${note ? `<small>${esc(note)}</small>` : ''}</button>`;
+const section = (title, items, extra = '') => items.length ? `<section><h2>${title}</h2>${extra}<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></section>` : '';
+const block = (title, html) => html ? `<section><h2>${title}</h2>${html}</section>` : '';
+const ext = (url, text) => /^https?:\/\//i.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
+const tag = (text, cls = '') => `<span class="tag ${cls}">${esc(text)}</span>`;
+const srcLink = id => { const s = D.source[id]; return s ? (s.link?.url ? ext(s.link.url, s.title) : esc(s.title)) : esc(id || ''); };
+const table = (head, rows) => rows.length ? `<table class="tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>` : '';
+const chips = (all, on, name) => `<div class="chips">${all.map(x => `<span class="${on.includes(x) ? '' : 'no'}">${esc(name(x))}</span>`).join('')}</div>`;
+// What another model would change in micro-root, set against Canary-1B v2 as micro-root runs it
+function compareHtml(n) {
+  const a = n.alt, b = baseline();
+  if (!a) return '';
+  const f = a.fit || {}, bf = b?.alt?.fit || {}, same = b === n;
+  const row = (k, v, w) => `<tr><td>${k}</td><td class="num">${v}</td>${same ? '' : `<td class="num">${w}</td>`}</tr>`;
+  const facts = `<table class="tbl"><thead><tr><th></th><th>${esc(n.name)}</th>${same ? '' : `<th>${esc(b?.name || 'Canary-1B v2')}</th>`}</tr></thead><tbody>` +
+    row('Status', tag(STATUS[a.status] || words(a.status), 'st-' + a.status), b ? tag(STATUS[b.alt.status], 'st-' + b.alt.status) : '–') +
+    row('Weights micro-root would load', esc(fmtMb(f.weights_mb ?? n.smallestMb)), esc(fmtMb(bf.weights_mb ?? b?.smallestMb))) +
+    row('A 2 s command on the Orange Pi 5B', `${f.latency_ms != null ? esc(f.latency_ms + ' ms') : '–'}<small>${esc(EVIDENCE[f.evidence] || '')}</small>`,
+      `${bf.latency_ms != null ? esc(bf.latency_ms + ' ms') : '–'}<small>${esc(EVIDENCE[bf.evidence] || '')}</small>`) +
+    row('Orange Pi 5B', tag(VERDICT[f.orange_pi] || '–', 'v-' + f.orange_pi), b ? tag('baseline') : '') +
+    row('ThinkPad T480', tag(VERDICT[f.t480] || '–', 'v-' + f.t480), b ? tag('baseline') : '') + '</tbody></table>';
+  const items = (h, xs) => xs.length ? `<h3>${h}</h3><ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  return `<section><h2>${same ? 'Canary-1B v2 in micro-root, the baseline' : 'Compared with Canary-1B v2 in micro-root'}</h2><p>${esc(a.summary)}</p>${facts}` +
+    items('What micro-root would gain', list(a.gains)) + items('What it would lose', list(a.losses)) + items('What micro-root would have to build', list(a.work)) +
+    (a.note ? `<small>${esc(a.note)}</small>` : '') + '</section>';
+}
+function fillBody(n, force) {
+  if (n.filled && !force) return;
+  n.filled = true;
+  const r = n.raw, ab = r.about || {}, bd = r.build || {}, langs = list(r.languages);
+  const facts = [[fmtParams(n.params), 'Parameters'], [fmtDate(n.date), 'Released'], [fmtMb(n.weightsMb ?? n.smallestMb), 'Smallest weights'],
+    langs.length && [String(langs.length), plural(langs.length, 'Language').replace(/^\d+ /, '')], [n.licence.name, 'Licence'],
+    bd.streaming && [STREAM[bd.streaming] || words(bd.streaming), 'Streaming']].filter(Boolean)
+    .map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const identity = block('Identity and provenance', `<p>${esc(n.summary)}</p>` + (ab.provenance ? `<small>${esc(ab.provenance)}</small>` : '') +
+    `<small>${esc([n.group, n.family.name && `${n.family.name} family`, n.date && `released ${fmtDate(n.date)}`].filter(Boolean).join(' · '))}</small>` +
+    `<small>${[ab.card && ext(ab.card, 'Model card'), ab.paper && ext(ab.paper, 'Paper'), n.family.url && ext(n.family.url, 'Family')].filter(Boolean).join(' · ')}</small>` +
+    (ab.verified ? `<small>Last checked against its sources on ${esc(fmtDate(ab.verified))}.</small>` : ''));
+  const a = n.arch, archHtml = block('Architecture', `<p>${a.page ? ext(BLOB + a.page, a.name) : esc(a.name)}</p>` +
+    `<small>${esc([GROUP[a.group], a.streaming && STREAM[a.streaming]].filter(Boolean).join(' · '))}</small>${a.summary ? `<small>${esc(a.summary)}</small>` : ''}`);
+  const size = section('Parameters', [[bd.parameters_m, 'In all'], [bd.encoder_m, 'Encoder'], [bd.decoder_m, 'Decoder or language model']]
+    .filter(([v]) => v != null).map(([v, k]) => `${esc(fmtParams(v))}<small>${esc(k)}</small>`));
+  const modal = block('Modalities and languages', `<p>${esc(list(r.inputs).map(words).join(', ') || '–')} in, ${esc(list(r.outputs).map(words).join(', ') || '–')} out</p>` +
+    `<div class="chips" style="margin:.5em 0">${n.kinds.map(k => `<span>${esc(KIND[k] || words(k))}</span>`).join('')}${list(r.capabilities).map(c => `<span class="no">${esc(words(c))}</span>`).join('')}</div>` +
+    (langs.length ? `<small>${esc(langs.map(l => D.language[l]?.name || l).join(', '))}</small>` : ''));
+  const limits = section('Context and input limits', [bd.sample_rate && [`${bd.sample_rate / 1000} kHz`, 'Audio sample rate'], bd.max_audio_s && [`${bd.max_audio_s} s`, 'Longest audio in one pass'],
+    bd.context && [`${bd.context.toLocaleString('en')} tokens`, 'Context window'], bd.streaming && [STREAM[bd.streaming] || bd.streaming, 'Live audio']].filter(Boolean)
+    .map(([v, k]) => `${esc(v)}<small>${esc(k)}</small>`));
+  const lic = n.licence, licHtml = section('Licence', [`${ext(lic.url, lic.name)}<small>${lic.commercial == null ? '' : lic.commercial ? 'Commercial use allowed.' : 'Not for commercial use without another agreement.'}${lic.note ? ' ' + esc(lic.note) : ''}</small>`]);
+  const weights = block('Weights and quantizations', table(['Format', 'Precision', 'Size', 'Who publishes it'], list(r.weights).map(w =>
+    `<tr><td>${esc(String(w.format || '').toUpperCase())}</td><td>${esc(w.precision)}</td><td class="num">${esc(fmtMb(w.size_mb))}</td><td>${tag(WEIGHT_STATUS[w.status] || w.status, 'st-' + w.status)} ${w.where?.url ? ext(w.where.url, w.publisher) : esc(w.publisher)}${w.where?.note ? `<small>${esc(w.where.note)}</small>` : ''}</td></tr>`)));
+  const runtimes = block('Runtimes', table(['Runtime', 'Support', 'Hardware'], list(r.runtimes).map(x => {
+    const rt = D.runtime[x.runtime_key?.runtime_id] || { name: x.runtime_key?.runtime_id };
+    return `<tr><td>${ext(rt.url, rt.name)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</td><td>${tag(SUPPORT[x.support] || x.support, 'st-' + x.support)}${x.source_id ? `<small>${srcLink(x.source_id)}</small>` : ''}</td><td>${esc(list(x.hardware).map(h => HW[h] || h).join(', '))}</td></tr>`;
+  })));
+  const order = Object.keys(EVIDENCE), res = list(r.results).slice().sort((x, y) => order.indexOf(x.evidence) - order.indexOf(y.evidence));
+  const resRows = [];
+  for (const e of order) {
+    const rows = res.filter(x => x.evidence === e);
+    if (!rows.length) continue;
+    resRows.push(`<tr class="group"><td colspan="4">${tag(EVIDENCE[e], 'ev-' + e)}</td></tr>`);
+    for (const x of rows) {
+      const [k, v] = metricText(x.metric), where = [x.benchmark_id && (D.benchmark[x.benchmark_id]?.name || x.benchmark_id), x.hardware_id && (D.hardware[x.hardware_id]?.name || x.hardware_id)].filter(Boolean).join(', ');
+      resRows.push(`<tr><td>${esc(EVIDENCE[e])}</td><td>${esc(where || '–')}<small>${esc(x.metric?.setup || '')}</small></td><td>${esc(k)}</td><td class="num">${esc(v)}<small>${srcLink(x.source_id)}${x.note ? ' · ' + esc(x.note) : ''}</small></td></tr>`);
+    }
+  }
+  const results = block('Results', table(['Evidence', 'Test set or hardware', 'Metric', 'Value'], resRows));
+  const related = section(t('Linked'), n.links.map(l => goBtn(l.to, `${l.rel} ${n.name}`.replace(/ as .*$/, '')))) +
+    section('Shares runtimes', n.kin.slice().sort((a, b) => b.via.length - a.via.length).slice(0, 6).map(k => goBtn(k.to, k.via.slice(0, 3).join(', '))));
+  const three = compareHtml(n) + section('Known limitations', list(r.limitations).map(x => `<p>${esc(x)}</p>`)) +
+    section('Deployment recommendations', list(r.recommendations).map(x => `<p>${esc(x)}</p>`)) + related +
+    section(t('Sources'), list(r.sources).map(id => D.source[id]).filter(Boolean).map(s => (s.link?.url ? ext(s.link.url, s.title) : esc(s.title)) +
+      `<small>${esc([s.published?.author, s.published?.date && fmtDate(s.published.date), words(s.kind), s.verified ? (s.link?.accessed ? `read ${fmtDate(s.link.accessed)}` : '') : 'cited second-hand, not read'].filter(Boolean).join(', '))}</small>`)) +
+    section('Contributions', list(r.contributions).map(c => `${esc(c.contributor || 'anonymous')}<small>${esc([fmtDate(c.date), words(c.change), c.note].filter(Boolean).join(' · '))}</small>`));
+  n.body.innerHTML = `<div class="facts">${facts}</div><div class="cols">${n.summary ? `<p class="lead">${esc(n.summary)}</p>` : ''}<div>${identity}${archHtml}${size}${modal}${limits}${licHtml}</div><div>${weights}${runtimes}${results}</div><div>${three}</div></div>`;
+}
+
+/* ================= Views: each only assigns a resting place and size ================= */
+const ASC = new Set(['weights', 'wer']);     // smaller is better: smallest first
+const sorted = () => nodes.slice().sort((a, b) => {
+  if (sort === 'released') return a.order - b.order;
+  const x = a.metric[sort], y = b.metric[sort];
+  if (x == null || y == null) return (x == null) - (y == null) || a.order - b.order; // models without the figure go last
+  return (ASC.has(sort) ? x - y : y - x) || a.order - b.order;
+});
+const layouts = {
+  // Release months keep their order and stretch only where cards would otherwise collide
+  timeline() {
+    const across = W >= 1000, lanes = LANES.map((_, l) => nodes.filter(n => n.lane === l));
+    const years = [...new Set(nodes.map(n => n.yk))].sort((a, b) => a - b);
+    const HEAD = 22, AXIS = 30, rowH = H > 600 ? 37 : 31; // taller rows fit two-line names
+    const rows = lanes.map(() => across ? 2 : 1);
+    if (across) for (let left = Math.floor((H - AXIS - HEAD * LANES.length - 8) / rowH) - 2 * LANES.length; left > 0; left--) {
+      let k = 0; lanes.forEach((l, i) => { if (l.length / rows[i] > lanes[k].length / rows[k]) k = i; }); rows[k]++;
+    }
+    const start = across ? 16 : HEAD + 4, avail = (across ? W - 16 : H - 8) - start;
+    const solve = (size, s) => {
+      const ends = rows.map(r => Array(r).fill(0)), at = new Map(), place = new Map();
+      let p = 0, prev = years[0], end = 0;
+      for (const y of years) {
+        p += s * (y - prev); prev = y;
+        const here = lanes.map(l => l.filter(n => n.yk === y));
+        here.forEach((g, l) => { if (g.length) p = Math.max(p, ends[l].slice().sort((a, b) => a - b)[Math.min(g.length, rows[l]) - 1]); });
+        at.set(y, p);
+        here.forEach((g, l) => g.forEach(n => {
+          const r = ends[l].indexOf(Math.min(...ends[l])), q = Math.max(p, ends[l][r]);
+          ends[l][r] = q + size; place.set(n, [q, r]); end = Math.max(end, q + size);
+        }));
+      }
+      return { at, place, end };
+    };
+    let size = across ? 176 : 28;
+    const least = across ? 96 : 21;
+    while (size > least && solve(size, 0).end > avail * .93) size -= across ? 6 : 1;
+    let lo = 0, hi = 200;
+    for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; solve(size, m).end > avail ? hi = m : lo = m; }
+    const sol = solve(size, lo), tops = [];
+    let y = 4;
+    rows.forEach(r => { tops.push(y); y += HEAD + r * rowH; });
+    const spare = across ? Math.max(0, H - AXIS - y) / LANES.length : 0, gutter = 38, colW = (W - gutter - 6) / LANES.length;
+    for (const [n, [q, r]] of sol.place) {
+      if (across) { n.w = size - 6; n.h = rowH - 5; n.x = start + q + n.w / 2; n.y = tops[n.lane] + n.lane * spare + HEAD + r * rowH + n.h / 2; }
+      else { n.w = colW - 4; n.h = size - 3; n.x = gutter + n.lane * colW + n.w / 2; n.y = start + q + n.h / 2; }
+    }
+    decor = { across, tops: tops.map((t, i) => t + i * spare), colW, gutter, ticks: years.map(yr => ({ yr, p: start + sol.at.get(yr) })) };
+    return { w: Math.max(W, across ? start + sol.end + 10 : 0), h: Math.max(H, across ? 0 : start + sol.end + 8) };
+  },
+  // The same family inside, the same architecture next, shared runtimes after, everything else outside
+  orbit() {
+    centre ??= byId.get('canary-1b-v2') || nodes[0];
+    const fam = new Set(centre.links.filter(l => l.kind === 'part').map(l => l.to)), arc = new Set(centre.links.filter(l => l.kind === 'arch').map(l => l.to));
+    const kin = new Set(centre.kin.map(k => k.to));
+    const rings = [nodes.filter(n => fam.has(n)), nodes.filter(n => arc.has(n)), nodes.filter(n => kin.has(n) && !fam.has(n) && !arc.has(n)),
+      nodes.filter(n => n !== centre && !fam.has(n) && !arc.has(n) && !kin.has(n))];
+    const cw = clamp(W * .11, 82, 156), ch = 26, cx = W / 2, cy = H / 2;
+    Object.assign(centre, { x: cx, y: cy, w: cw * 1.25, h: 42 });
+    const f = W < 760 ? [[.7, .4], [1, .62], [1.16, .8], [1.26, .97]] : [[.3, .3], [.52, .53], [.76, .76], [1, .97]];
+    decor = { rings: [] };
+    rings.forEach((g, i) => {
+      const rx = (W / 2 - cw / 2 - 8) * f[i][0], ry = (H / 2 - 22) * f[i][1];
+      decor.rings.push({ rx, ry, n: g.length, label: ['Same family', 'Same architecture', 'Shares runtimes', 'Everything else'][i] });
+      if (!g.length) return;
+      // Walk the ellipse in units of "one chip" so labels never collide
+      const N = 720, acc = [0], pt = k => { const a = k / N * 2 * Math.PI - Math.PI / 2; return [Math.cos(a) * rx, Math.sin(a) * ry]; };
+      for (let k = 1; k <= N; k++) { const [a, b] = pt(k - 1), [c, d] = pt(k); acc.push(acc[k - 1] + Math.max(Math.abs(c - a) / (cw + 6), Math.abs(d - b) / (ch + 5))); }
+      const dots = acc[N] < g.length || (W < 760 && i > 0); // no room for a label: a dot
+      g.forEach((n, j) => {
+        const want = (j + .5) / g.length * acc[N]; let k = 0; while (acc[k] < want) k++;
+        const [x, y] = pt(k);
+        Object.assign(n, { x: cx + x, y: cy + y, w: dots ? 16 : cw, h: dots ? 16 : ch });
+      });
+    });
+    return { w: W, h: H };
+  },
+  grid() {
+    const g = sorted(), cols = Math.max(2, Math.floor((W - 24) / 232)), rows = Math.ceil(g.length / cols);
+    const cw = (W - 24) / cols, rh = Math.max(26, Math.min(190, (H - 20) / rows));
+    g.forEach((n, i) => Object.assign(n, { x: 12 + cw * (i % cols + .5), y: 10 + rh * (Math.floor(i / cols) + .5), w: cw - 8, h: Math.min(176, rh - (rh > 40 ? 8 : 4)) }));
+    decor = {};
+    return { w: W, h: Math.max(H, rows * rh + 20) };
+  },
+  spectrum() {
+    const g = sorted(), rh = Math.max(12.4, (H - 16) / g.length), w = Math.min(680, W - 20);
+    g.forEach((n, i) => Object.assign(n, { x: W / 2, y: 8 + rh * (i + .5), w, h: rh - 1 }));
+    decor = {};
+    return { w: W, h: Math.max(H, g.length * rh + 16) };
+  },
+  // Two schemes crossed: gaps keep a thin row or column, so what is missing stays visible
+  map() {
+    const [down, along] = axes, slim = W < 760; // slim: row names go above their cards, not beside them
+    const BAND = slim ? 20 : 0, PAD = 4, face = getComputedStyle(document.body).fontFamily;
+    const home = (n, s) => top(n.home?.[s.scheme_id]), tops = s => s.subfields.filter(f => !f.up);
+    const axis = s => nodes.some(n => !home(n, s)) ? [...tops(s), { name: 'Not in ' + s.short_name, none: true }] : tops(s);
+    const rows = axis(down), cols = axis(along), same = (n, s, f) => (home(n, s) || null) === (f.none ? null : f);
+    const cells = rows.map(r => cols.map(c => nodes.filter(n => same(n, down, r) && same(n, along, c))));
+    const live = cols.map((_, j) => cells.some(r => r[j].length)), used = live.filter(Boolean).length, blank = cols.length - used;
+    over.font = `13px ${face}`;
+    const LEFT = slim ? 0 : clamp(Math.max(...rows.map(r => over.measureText(r.name).width)) + (rows.some(r => r.code) ? 86 : 54), 150, Math.max(200, W * .19));
+    over.font = `11.5px ${face}`; // an empty column is as wide as its longest word, if there is room
+    const wide = Math.max(74, ...cols.filter((_, j) => !live[j]).flatMap(f => f.name.split(' ')).map(w => over.measureText(w).width + 9));
+    // Roomy first, then tighter until the whole map fits the window: empty columns turn their names sideways, empty rows and cards get slimmer
+    const plan = (THIN, TOP, SLOT, CH, GAP) => {
+      const per = live.map((l, j) => !l ? 0 : slim ? clamp(Math.ceil(Math.max(...cells.map(r => r[j].length)) / 8), 1, 3) : 1), seats = per.reduce((a, b) => a + b); // a phone scrolls anyway: long columns go double or triple
+      const lines = r => Math.max(...r.map((c, j) => per[j] ? Math.ceil(c.length / per[j]) : 0));
+      const width = Math.max(W, LEFT + blank * THIN + used * 2 * PAD + seats * SLOT) - LEFT - blank * THIN - used * 2 * PAD;
+      const total = () => cells.reduce((h, r) => h + lines(r), 0);
+      for (let n = Math.floor(width / SLOT) - seats; n > 0; n--) { // each spare slot goes where it shortens the map most
+        let best = 0, low = Infinity;
+        per.forEach((p, j) => { if (!p) return; per[j]++; const h = total() - Math.max(...cells.map(r => r[j].length)) / per[j] / 1e3; per[j]--; if (h < low) { low = h; best = j; } });
+        per[best]++;
+      }
+      const cw = width / per.reduce((a, b) => a + b), tall = cells.map(r => lines(r) ? lines(r) * CH + 2 * PAD + BAND : GAP);
+      const w = LEFT + blank * THIN + used * 2 * PAD + width, h = TOP + tall.reduce((a, b) => a + b);
+      return { THIN, TOP, CH, per, cw, tall, w, h, over: Math.max(0, w - W - 1) + Math.max(0, h - H) };
+    };
+    const tries = slim ? [[wide, 88, 100, 23, 28], [30, 112, 100, 23, 28]] : [[wide, 88, 97, 23, 31], [30, 112, 97, 23, 31], [30, 112, 97, 23, 20], [28, 112, 84, 21, 18], [26, 104, 72, 19, 15]];
+    let fit; for (const t of tries) { const p = plan(...t); if (!fit || p.over < fit.over) fit = p; if (!fit.over) break; }
+    const { THIN, TOP, CH, per, cw, tall } = fit, spare = Math.max(0, H - fit.h) / rows.length;
+    const xs = [], ys = []; let x = LEFT, y = TOP;
+    cols.forEach((_, j) => { xs.push(x); x += per[j] ? per[j] * cw + 2 * PAD : THIN; }); xs.push(x);
+    rows.forEach((_, i) => { ys.push(y); y += tall[i] + spare; }); ys.push(y);
+    cells.forEach((r, i) => r.forEach((c, j) => c.forEach((n, k) => Object.assign(n, {
+      x: xs[j] + PAD + (k % per[j] + .5) * cw, y: ys[i] + BAND + PAD + (Math.floor(k / per[j]) + .5) * CH, w: cw - 4, h: CH - 3,
+    }))));
+    decor = { down, along, rows, cols, xs, ys, LEFT, TOP, slim, count: cells.map(r => r.map(c => c.length)) };
+    return { w: Math.max(W, x), h: y > H + 1 ? y + 16 : H }; // a margin, so the last row is clearly the last
+  },
+  // The adjacent possible: Canary-1B v2 as micro-root runs it on the left; every other candidate by its time for a 2 s
+  // command on the Orange Pi 5B (across, log) and the weights micro-root would load (up, log). Models that are not
+  // candidates wait as dots along the foot; candidates without a time stand in a column on the right.
+  canary() {
+    const slim = W < 760, alts = nodes.filter(n => n.alt), base = alts.find(n => n.alt.status === 'in_use'), rest = nodes.filter(n => !n.alt);
+    const lat = n => n.alt.fit?.latency_ms, mb = n => n.alt.fit?.weights_mb ?? n.smallestMb;
+    const others = alts.filter(n => n !== base), placed = others.filter(n => lat(n) > 0 && mb(n) > 0), loose = others.filter(n => !placed.includes(n));
+    const cw = clamp(W * .12, 104, 168), ch = 24, LEFT = slim ? 0 : clamp(W * .2, 180, 290), TOP = slim ? 92 : 44, FOOT = rest.length ? 40 : 0, AX = 34;
+    if (base) Object.assign(base, slim ? { x: W / 2, y: 48, w: Math.min(W - 24, 280), h: 44 } : { x: LEFT / 2, y: (TOP + H - AX - FOOT) / 2, w: LEFT - 28, h: 64 });
+    const right = loose.length ? cw + 24 : 0, x0 = LEFT + cw / 2 + 12, x1 = Math.max(x0 + 40, W - right - cw / 2 - 12), y0 = TOP + ch / 2 + 16, y1 = Math.max(y0 + 40, H - AX - FOOT - ch / 2 - 6);
+    const vals = [...placed, ...(base && lat(base) > 0 ? [base] : [])], L = f => vals.map(n => Math.log10(f(n)));
+    const lx = L(lat), ly = L(mb), span = a => { const lo = a.length ? Math.min(...a) : 0, hi = a.length ? Math.max(...a) : 1; return lo === hi ? [lo - .5, hi + .5] : [lo - .08 * (hi - lo), hi + .08 * (hi - lo)]; };
+    const [lx0, lx1] = span(lx), [ly0, ly1] = span(ly);
+    const px = v => x0 + (Math.log10(v) - lx0) / (lx1 - lx0) * (x1 - x0), py = v => y1 - (Math.log10(v) - ly0) / (ly1 - ly0) * (y1 - y0);
+    for (const n of placed) Object.assign(n, { x: px(lat(n)), y: py(mb(n)), w: cw, h: ch });
+    // Nudge apart cards that would cover each other, up and down only, so each keeps its place across
+    for (let k = 0; k < 60; k++) {
+      let moved = false;
+      for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
+        const a = placed[i], b = placed[j], ox = (a.w + b.w) / 2 + 4 - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 + 3 - Math.abs(a.y - b.y);
+        if (ox > 0 && oy > 0) { const s = a.y <= b.y ? -1 : 1, d = oy / 2 + .5; a.y = clamp(a.y + s * d, TOP + ch / 2, H - AX - FOOT - ch / 2); b.y = clamp(b.y - s * d, TOP + ch / 2, H - AX - FOOT - ch / 2); moved = true; }
+      }
+      if (!moved) break;
+    }
+    loose.forEach((n, i) => Object.assign(n, { x: W - cw / 2 - 12, y: TOP + 18 + i * (ch + 5) + ch / 2, w: cw, h: ch }));
+    const dot = rest.length ? Math.max(6, Math.min(16, (W - 24) / rest.length - 3)) : 16;
+    rest.forEach((n, i) => Object.assign(n, { x: 12 + (i + .5) * (W - 24) / rest.length, y: H - FOOT / 2, w: dot, h: dot }));
+    decor = { canary: true, slim, base, LEFT, TOP, FOOT, AX, x0, x1, y0, y1, lx0, lx1, ly0, ly1, px, py, right, baseLat: base && lat(base), baseMb: base && mb(base), loose: loose.length, rest: rest.length };
+    return { w: W, h: H };
+  },
+};
+const valText = n => {
+  if (view === 'canary') { const f = n.alt?.fit; return f?.latency_ms != null ? `${f.latency_ms} ms${f.evidence === 'micro_root' ? '' : ' est.'}` : n.alt ? '–' : ''; }
+  const v = n.metric[sort];
+  if (sort === 'released') return n.date ? fmtDate(n.date).replace(/^\d+ /, '') : 'Undated';
+  if (v == null) return '–';
+  return sort === 'parameters' ? fmtParams(v) : sort === 'weights' ? fmtMb(v) : sort === 'wer' ? v + '%' : sort === 'rtfx' ? v + '×' : String(v);
+};
+const HINT = {
+  canary: 'Left: Canary-1B v2 as micro-root runs it. Across: time for a 2 s command on the Orange Pi 5B. Up: weights to load. Click a model to compare.',
+};
+function arrange() {
+  W = stage.clientWidth; H = stage.clientHeight;
+  if (!nodes.length || !W || !H) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  for (const c of [under, over]) {
+    const w = Math.round(W * dpr), h = Math.round(H * dpr);
+    if (c.canvas.width !== w || c.canvas.height !== h) { c.canvas.width = w; c.canvas.height = h; }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  world = layouts[view]();
+  const ranked = view === 'grid' || view === 'spectrum', top = Math.max(1e-9, ...nodes.map(n => n.metric[sort]).filter(v => v != null));
+  stage.className = view + (ranked || view === 'canary' ? ' showval' : '');
+  $('sortWrap').hidden = !ranked; $('axes').hidden = view !== 'map';
+  const roams = view === 'map' && (world.h > H + 1 || world.w > W + 1);
+  $('hint').textContent = HINT[view] || `Point to preview, ${roams ? 'scroll or drag to move' : 'scroll to zoom in'}, click to open. Colour shows the parameter count.`;
+  if (view === 'map') { $('down').value = axes[0].scheme_id; $('across').value = axes[1].scheme_id; }
+  const badges = view === 'canary' ? altBadges : kindBadges;
+  if (shown !== view) { shown = view; for (const n of nodes) n.badgeEl.innerHTML = badges(n); }
+  for (const n of nodes) {
+    n.valEl.textContent = valText(n);
+    const v = n.metric[sort];
+    n.el.style.setProperty('--v', sort === 'released' || view === 'canary' ? 1 : v == null ? 0 : ASC.has(sort) ? clamp(1 - v / top, .04, 1) : v / top);
+  }
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+  mark(); bound(); wake();
+}
+
+/* ================= Camera, focus and motion ================= */
+function bound() {
+  cam.tz = clamp(cam.tz, 1, ZMAX);
+  cam.tx = clamp(cam.tx, W - world.w * cam.tz, 0); cam.ty = clamp(cam.ty, H - world.h * cam.tz, 0);
+}
+function zoomTo(z, px = W / 2, py = H / 2) {
+  z = clamp(z, 1, ZMAX);
+  if (z > cam.tz && focus && !immersed) { immersed = focus; last = focus; }
+  const k = z / cam.tz;
+  cam.tx = px - (px - cam.tx) * k; cam.ty = py - (py - cam.ty) * k; cam.tz = z;
+  bound(); wake(); sync();
+}
+function centreOn(n) { cam.tx = W / 2 - n.x * cam.tz; cam.ty = H / 2 - n.y * cam.tz; bound(); }
+function setFocus(n, pin = false) {
+  pinned = !!n && pin;
+  if (n) last = n;
+  if (n === focus) return;
+  focus = n; mark(); wake();
+}
+const fitsIn = (n, f = fits) => !f || (n.smallestMb != null && n.smallestMb <= FITS[f][1]);
+function mark() {
+  const near = focus && new Set(focus.links.map(l => l.to)), lead = focus || last || nodes[0];
+  for (const n of nodes) {
+    n.off = (!!query && !n.search.includes(query)) || !fitsIn(n) || (!!language && !list(n.raw.languages).includes(language))
+      || (likedOnly && !liked.has(n.id)) || (view === 'canary' && !n.alt);
+    n.el.classList.toggle('focus', n === focus);
+    n.el.classList.toggle('dim', !!focus && n !== focus && !near.has(n) && !n.off);
+    n.el.classList.toggle('off', n.off && n !== focus);
+    n.title.tabIndex = n === lead ? 0 : -1;
+  }
+}
+function open(n) {               // also travels from one open card to another
+  immersed = n; setFocus(n, true);
+  n.body.scrollTop = 0;
+  cam.tz = ZMAX; centreOn(n); mark(); wake(); sync(true);
+}
+function close() {
+  if (view === 'orbit' && immersed && centre !== immersed) { centre = immersed; arrange(); }
+  pinned = !!focus; cam.tz = 1; bound(); wake(); sync(true);
+}
+function minimize(on) {          // the choice carries over to the next card and the next visit
+  document.body.classList.toggle('mini', on);
+  for (const b of document.querySelectorAll('[data-act=mini]')) { b.textContent = t(on ? 'Expand' : 'Minimize'); b.setAttribute('aria-expanded', !on); }
+  try { localStorage.setItem('mini', on ? 1 : ''); } catch { /* storage blocked */ }
+}
+const isOpen = () => !!immersed && cam.tz > 2.6;
+
+let raf = 0, before = 0;
+function wake() { if (!raf && nodes.length && W) { before = performance.now(); raf = requestAnimationFrame(frame); } }
+function frame(now) {
+  raf = 0;
+  const dt = Math.min(.05, Math.max(.001, (now - before) / 1000)); before = now;
+  const ease = r => reduced.matches ? 1 : 1 - Math.exp(-r * dt);
+  let moving = 0;
+  const step = (o, k, to, e) => { const d = to - o[k]; if (Math.abs(d) < (k === 'z' ? .0008 : .08)) o[k] = to; else { o[k] += d * e; moving = 1; } };
+  const ce = ease(11), ne = ease(13);
+  step(cam, 'z', cam.tz, ce); step(cam, 'x', cam.tx, ce); step(cam, 'y', cam.ty, ce);
+  if (immersed && cam.tz < 1.08 && cam.z < 1.12) { immersed = null; mark(); }
+  const z = cam.z, G = immersed ? smooth((z - 1.08) / 2.2) : 0;
+
+  const F = immersed || focus, inList = view === 'spectrum';
+  for (const n of nodes) {
+    n.bx = n.x * z + cam.x; n.by = n.y * z + cam.y;
+    n.bw = Math.min(n.w * z, Math.max(n.w, 300)); n.bh = Math.min(n.h * z, Math.max(n.h, 190));
+    let w = n.bw, h = n.bh;
+    if (n === F) {
+      w = Math.max(w, Math.min(inList ? n.w : 330, W - 16)); h = Math.max(h, Math.min(inList ? 206 : 250, H - 16));
+      if (n === immersed) { w = mix(w, W, G); h = mix(h, H, G); }
+    }
+    n.goalW = w; n.goalH = h;
+  }
+  // The focal card takes room in proportion to where it sits, so it never leaves the stage or the
+  // pointer. Cards above and below give way: near ones keep their size, far ones compress.
+  let L = 0, T = 0, R = 0, B = 0, t0 = 0, b0 = 0;
+  if (F) {
+    if (F.cw === undefined) { F.cw = F.bw; F.ch = F.bh; }
+    step(F, 'cw', F.goalW, ne); step(F, 'ch', F.goalH, ne);
+    const l0 = F.bx - F.bw / 2; t0 = F.by - F.bh / 2; b0 = t0 + F.bh;
+    const u = clamp(l0 / Math.max(1, W - F.bw), 0, 1), v = clamp(t0 / Math.max(1, H - F.bh), 0, 1);
+    L = l0 - (F.cw - F.bw) * u; T = t0 - (F.ch - F.bh) * v;
+    if (F.cw <= W) L = clamp(L, 0, W - F.cw);
+    if (F.ch <= H) T = clamp(T, 0, H - F.ch);
+    R = L + F.cw; B = T + F.ch;
+  }
+  for (const n of nodes) {
+    let x = n.bx, y = n.by, w = n.goalW, h = n.goalH;
+    if (n === F) { x = (L + R) / 2; y = (T + B) / 2; }
+    else if (F && x + w / 2 > L - 4 && x - w / 2 < R + 4) {
+      const up = y < F.by || (y === F.by && n.order < F.order);
+      const from = up ? t0 : H - b0, to = up ? T - 3 : H - B - 3, d = up ? t0 - y - h / 2 : y - h / 2 - b0;
+      if (from > 4 && d > -h * 1.5 && to < from) {
+        const s = Math.max(.02, to / from), a = 1 / s, q = clamp(d / from, 0, 1), den = 1 + (a - 1) * q;
+        const nd = to * (a * q / den) + Math.max(0, d - from);
+        h *= clamp(s * a / (den * den), .3, 1);
+        y = up ? T - 3 - nd - h / 2 : B + 3 + nd + h / 2;
+      } else if (to <= 4 || d <= 0) y = up ? T - h / 2 - 3 : B + h / 2 + 3;
+    }
+    if (n.sx === undefined) { n.sx = x; n.sy = y; n.cw = w; n.ch = h; }
+    if (n !== F) { step(n, 'cw', w, ne); step(n, 'ch', h, ne); }
+    step(n, 'sx', x, ne); step(n, 'sy', y, ne);
+    const full = n === immersed && G > .97;
+    const s = n.el.style;
+    s.width = (full ? W : n.cw).toFixed(1) + 'px'; s.height = (full ? H : n.ch).toFixed(1) + 'px';
+    s.transform = full ? 'none' : `translate(${(n.sx - n.cw / 2).toFixed(1)}px,${(n.sy - n.ch / 2).toFixed(1)}px)`;
+    s.zIndex = n === immersed ? 900 : n === F ? 800 : n.ch > n.bh + 30 ? 700 : 1;
+    n.el.classList.toggle('open', n === immersed && G > .5);
+    if (n === immersed && G > .15) fillBody(n);
+  }
+  draw(G);
+  const s = Math.round(Math.log(cam.tz) / Math.log(ZMAX) * 100);
+  if (document.activeElement !== $('zoom') || !sliding) $('zoom').value = s;
+  if (moving) raf = requestAnimationFrame(frame);
+}
+
+/* ================= Wires, lanes, rings, the date axis and the adjacent possible's grid ================= */
+let inkC = '#000', softC = '#666', lineC = '#ccc', bgC = '#fff', fieldC = '#eee';
+function readTheme() {
+  const probe = v => { stage.style.color = `var(${v})`; const c = getComputedStyle(stage).color; stage.style.color = ''; return c; };
+  inkC = probe('--ink'); softC = probe('--soft'); lineC = probe('--line'); bgC = probe('--bg'); fieldC = probe('--field');
+}
+function draw(G) {
+  over.clearRect(0, 0, W, H); ctx = under; ctx.clearRect(0, 0, W, H);
+  if (G > .97) return;
+  const z = cam.z, X = x => x * z + cam.x, Y = y => y * z + cam.y, font = getComputedStyle(document.body).fontFamily;
+  for (const c of [over, under]) { c.font = `13px ${font}`; c.lineWidth = 1; c.textBaseline = 'middle'; c.setLineDash([]); }
+  const text = (s, x, y, align = 'left', c = softC) => { ctx.fillStyle = c; ctx.textAlign = align; ctx.fillText(s, x, y); };
+
+  if (view === 'orbit') for (const r of decor.rings) {
+    ctx.strokeStyle = lineC; ctx.beginPath(); ctx.ellipse(X(W / 2), Y(H / 2), r.rx * z, r.ry * z, 0, 0, 7); ctx.stroke();
+  }
+  if (view === 'map') {
+    const { rows, cols, xs, ys } = decor;
+    ctx.fillStyle = fieldC;
+    rows.forEach((r, i) => cols.forEach((c, j) => {
+      if (list(r.overlaps).includes(c.subfield_id) || list(c.overlaps).includes(r.subfield_id)) ctx.fillRect(X(xs[j]), Y(ys[i]), (xs[j + 1] - xs[j]) * z, (ys[i + 1] - ys[i]) * z);
+    }));
+    ctx.strokeStyle = lineC; ctx.beginPath();
+    for (const x of xs) { ctx.moveTo(X(x), 0); ctx.lineTo(X(x), Y(ys.at(-1))); }
+    for (const y of ys) { ctx.moveTo(0, Y(y)); ctx.lineTo(X(xs.at(-1)), Y(y)); }
+    ctx.stroke();
+  }
+  if (view === 'canary' && decor.canary) { drawCanary(X, Y, text); ctx = under; }
+  for (const n of nodes) for (const l of n.links) {
+    if (n.order > l.to.order) continue;
+    const m = l.to, on = focus && (n === focus || m === focus);
+    if ((view === 'map' || view === 'canary') && !on) continue;
+    ctx.globalAlpha = on ? 1 : focus ? .12 : l.kind === 'part' ? .28 : .6;
+    if (!on && (n.off || m.off)) ctx.globalAlpha = .06;
+    ctx.strokeStyle = on || l.kind !== 'part' ? inkC : softC;
+    ctx.lineWidth = on ? 1.8 : 1;
+    ctx.setLineDash(l.kind === 'arch' ? [5, 4] : []);
+    const dx = m.sx - n.sx, dy = m.sy - n.sy;
+    ctx.beginPath(); ctx.moveTo(n.sx, n.sy);
+    if (view === 'spectrum') { // same column: bow out to the side
+      const e = n.sx + Math.max(n.w, 60) / 2, bow = clamp(Math.abs(dy) * .35, 14, Math.max(14, W - e - 8));
+      ctx.moveTo(e, n.sy); ctx.bezierCurveTo(e + bow, n.sy, e + bow, m.sy, e, m.sy);
+    } else if (Math.abs(dx) > Math.abs(dy)) ctx.bezierCurveTo(n.sx + dx / 2, n.sy, n.sx + dx / 2, m.sy, m.sx, m.sy);
+    else ctx.bezierCurveTo(n.sx, n.sy + dy / 2, m.sx, n.sy + dy / 2, m.sx, m.sy);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.lineWidth = 1;
+
+  if (view === 'orbit') for (const r of decor.rings) if (r.n) {
+    const y = Y(H / 2 - r.ry), w = ctx.measureText(r.label).width;
+    const ly = clamp(y - 1, 9, H), lx = X(W / 2);
+    ctx.fillStyle = bgC; ctx.fillRect(lx - w / 2 - 6, ly - 9, w + 12, 18); text(r.label, lx, ly, 'center');
+  }
+  if (view === 'map') {
+    const { down, along, rows, cols, xs, ys, LEFT, TOP, slim, count } = decor;
+    const wrap = (s, w, max) => { const out = ['']; for (const word of s.split(' ')) { const t = (out.at(-1) + ' ' + word).trim(); if (ctx.measureText(t).width <= w || !out.at(-1)) out[out.length - 1] = t; else out.push(word); }
+      return out.length > max ? [...out.slice(0, max - 1), out[max - 1] + '…'] : out; };
+    const sum = a => a.reduce((x, y) => x + y, 0);
+    ctx = over; ctx.fillStyle = bgC; ctx.fillRect(0, 0, W, TOP); ctx.fillRect(0, 0, LEFT, H);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, TOP, slim ? W : LEFT, H - TOP); ctx.clip();
+    rows.forEach((r, i) => {
+      const c = sum(count[i]), a = Y(ys[i]), b = Y(ys[i + 1]);
+      if (b < TOP + 8 || a > H - 8) return;
+      if (slim) { text(label(r) + (c ? ` (${c})` : ''), 6, a + 11, 'left', c ? inkC : softC); return; }
+      const nx = rows.some(r => r.code) ? 42 : 10, ls = wrap(r.name, LEFT - 44 - nx, clamp(Math.floor((b - a) / 14), 1, 3)), mid = b - a < 60 ? (a + b) / 2 : (Math.max(a, TOP) + Math.min(b, H)) / 2;
+      ctx.strokeStyle = lineC; ctx.beginPath(); ctx.moveTo(0, a); ctx.lineTo(LEFT, a); ctx.stroke();
+      text(r.code || '', 10, mid, 'left', c ? inkC : softC);
+      ls.forEach((s, k) => text(s, nx, mid + (k - (ls.length - 1) / 2) * 14, 'left', c ? inkC : softC));
+      text(c || '–', LEFT - 8, mid, 'right', c ? inkC : softC);
+    });
+    ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(LEFT, 0, W - LEFT, TOP); ctx.clip(); ctx.font = `11.5px ${font}`;
+    cols.forEach((k, j) => {
+      const c = sum(count.map(r => r[j])), a = X(xs[j]), w = (xs[j + 1] - xs[j]) * z;
+      ctx.strokeStyle = lineC; ctx.beginPath(); ctx.moveTo(a, 0); ctx.lineTo(a, TOP); ctx.stroke();
+      if (w < 60) { // too narrow to read across: the name runs upwards
+        text(k.code || '', a + w / 2, 11, 'center'); const ls = wrap(k.name, TOP - 28, Math.max(1, Math.floor((w - 2) / 12)));
+        ctx.save(); ctx.translate(a + w / 2, TOP - 6); ctx.rotate(-Math.PI / 2);
+        ls.forEach((s, i) => text(s, 0, (i - (ls.length - 1) / 2) * 12)); ctx.restore(); return;
+      }
+      text(k.code || '', a + 5, 11, 'left', c ? inkC : softC); text(c || '–', a + w - 5, 11, 'right', c ? inkC : softC);
+      wrap(k.name, w - 8, 5).forEach((s, i) => text(s, a + 5, 25 + i * 13, 'left', c ? inkC : softC));
+    });
+    ctx.restore(); ctx.font = `13px ${font}`;
+    if (!slim) { text(along.short_name + ' →', LEFT - 8, 14, 'right'); text(down.short_name + ' ↓', 10, TOP - 12); }
+    ctx.strokeStyle = softC; ctx.beginPath(); ctx.moveTo(0, TOP); ctx.lineTo(W, TOP); ctx.moveTo(LEFT, 0); ctx.lineTo(LEFT, H); ctx.stroke();
+  }
+  if (view === 'timeline') {
+    let lastP = -99;
+    if (decor.across) {
+      decor.tops.forEach((t, i) => {
+        if (i) { ctx.strokeStyle = lineC; ctx.beginPath(); ctx.moveTo(0, Y(t)); ctx.lineTo(W, Y(t)); ctx.stroke(); }
+        const w = ctx.measureText(LANES[i]).width;
+        ctx.fillStyle = bgC; ctx.fillRect(12, Y(t) + 3, w + 8, 17); text(LANES[i], 16, Y(t) + 12);
+      });
+      ctx = over;
+      ctx.fillStyle = bgC; ctx.fillRect(0, H - 26, W, 26);
+      ctx.strokeStyle = softC; ctx.beginPath(); ctx.moveTo(0, H - 26); ctx.lineTo(W, H - 26); ctx.stroke();
+      for (const k of decor.ticks) {
+        const p = X(k.p), on = focus?.yk === k.yr;
+        ctx.strokeStyle = on ? inkC : softC; ctx.beginPath(); ctx.moveTo(p, H - 26); ctx.lineTo(p, H - (on ? 16 : 20)); ctx.stroke();
+        if (p - lastP > 64 && p < W - 30) { text(nodes.some(n => n.ym === k.yr) ? fmtYk(k.yr) : 'Undated', p, H - 9); lastP = p; }
+      }
+    } else {
+      for (const k of decor.ticks) { const p = Y(k.p) + 11; if (p - lastP > 17) { text(nodes.some(n => n.ym === k.yr) ? fmtYk(k.yr, true) : '–', 4, p); lastP = p; } }
+      ctx = over;
+      ctx.fillStyle = bgC; ctx.fillRect(0, 0, W, 24);
+      ctx.font = `11.5px ${font}`;
+      SHORT.forEach((s, i) => text(s, X(decor.gutter + i * decor.colW), 13));
+    }
+  }
+}
+// The adjacent possible's grid: log lines, Canary's own time and weights dashed through the plot, and what each part is
+function drawCanary(X, Y, text) {
+  const d = decor, foot = H - d.AX - d.FOOT;
+  ctx = under;
+  const ticks = (lo, hi) => { const out = []; for (let e = Math.floor(lo); e <= Math.ceil(hi); e++) for (const m of [1, 2, 5]) { const v = m * 10 ** e, l = Math.log10(v); if (l >= lo && l <= hi) out.push(v); } return out; };
+  const xs = ticks(d.lx0, d.lx1), ys = ticks(d.ly0, d.ly1), x1 = d.x1 + 60;
+  ctx.strokeStyle = lineC; ctx.beginPath();
+  for (const v of xs) { const x = X(d.px(v)); ctx.moveTo(x, Y(d.TOP)); ctx.lineTo(x, Y(foot)); }
+  for (const v of ys) { const y = Y(d.py(v)); ctx.moveTo(X(d.LEFT), y); ctx.lineTo(X(x1), y); }
+  if (!d.slim) { ctx.moveTo(X(d.LEFT), Y(8)); ctx.lineTo(X(d.LEFT), Y(foot)); }
+  ctx.moveTo(X(0), Y(foot)); ctx.lineTo(X(W), Y(foot));
+  ctx.stroke();
+  const ms = v => v >= 1000 ? `${v / 1000} s` : `${v} ms`;
+  let lastX = -99;
+  for (const v of xs) { const x = X(d.px(v)); if (x - lastX > 44) { text(ms(v), x, Y(foot) + 11, 'center'); lastX = x; } }
+  let lastY = 1e9;
+  for (const v of ys) { const y = Y(d.py(v)); if (lastY - y > 16) { text(fmtMb(v), X(d.LEFT) + 5, y - 7); lastY = y; } }
+  if (d.base && d.baseLat > 0 && d.baseMb > 0) {
+    ctx.strokeStyle = inkC; ctx.setLineDash([5, 4]); ctx.beginPath();
+    const bx = X(d.px(d.baseLat)), by = Y(d.py(d.baseMb));
+    ctx.moveTo(bx, Y(d.TOP)); ctx.lineTo(bx, Y(foot)); ctx.moveTo(X(d.LEFT), by); ctx.lineTo(X(x1), by); ctx.stroke(); ctx.setLineDash([]);
+    text('Canary-1B v2', bx + 4, Y(d.TOP) + 6, 'left', inkC);
+    text('faster ←', bx - 6, Y(foot) - 10, 'right'); text('→ slower', bx + 6, Y(foot) - 10, 'left');
+  }
+  text('Time for a 2 s command on the Orange Pi 5B →', X(d.x1), Y(foot) + 25, 'right');
+  text('↑ Weights micro-root would load', X(d.LEFT) + 5, Y(d.TOP) - 22);
+  if (d.base) text('In use in micro-root', d.slim ? X(W / 2) : X(d.LEFT / 2), d.slim ? Y(16) : Y(d.base.y - d.base.h / 2 - 14), 'center', inkC);
+  if (d.loose) text('No time yet', X(W - 12), Y(d.TOP) + 4, 'right');
+  if (d.rest) text('Not candidates for micro-root', X(12), Y(H - d.FOOT) + 2);
+}
+
+/* ================= Input: mouse, touch, wheel and keyboard share the same moves ================= */
+const cardAt = e => byId.get(e.target.closest?.('.card')?.dataset.id);
+let dwell = 0, wanted, sliding = false;
+function want(n, ms) {           // small dwell so crossing the canvas does not flicker
+  if (n === wanted && dwell) return;
+  clearTimeout(dwell); wanted = n;
+  dwell = setTimeout(() => { dwell = 0; if (!immersed) setFocus(n); }, ms);
+}
+const calm = () => { clearTimeout(dwell); dwell = 0; };
+const touches = new Map();
+let press = null, pinch = null;
+
+stage.addEventListener('pointerdown', e => {
+  if (e.button || !nodes.length) return;
+  touches.set(e.pointerId, e);
+  if (touches.size === 2) {
+    const [a, b] = [...touches.values()], r = stage.getBoundingClientRect();
+    pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: cam.tz };
+    press = null; calm();
+    if (!focus) {
+      const mx = (a.clientX + b.clientX) / 2 - r.left, my = (a.clientY + b.clientY) / 2 - r.top;
+      setFocus(nodes.reduce((p, n) => Math.hypot(n.sx - mx, n.sy - my) < Math.hypot(p.sx - mx, p.sy - my) ? n : p), true);
+    }
+    return;
+  }
+  press = { x: e.clientX, y: e.clientY, cx: cam.tx, cy: cam.ty, moved: false, card: cardAt(e), was: focus,
+    touch: e.pointerType === 'touch', inBody: !!e.target.closest('.body') };
+});
+addEventListener('pointermove', e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, e);
+  if (pinch && touches.size === 2) {
+    const [a, b] = [...touches.values()], r = stage.getBoundingClientRect();
+    zoomTo(pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top);
+    return;
+  }
+  if (press && !press.inBody) {
+    const dx = e.clientX - press.x, dy = e.clientY - press.y;
+    if (!press.moved && Math.hypot(dx, dy) > (press.touch ? 10 : 5)) { press.moved = true; calm(); }
+    if (!press.moved || isOpen()) return;
+    if (cam.tz > 1.02 || world.h > H + 1 || world.w > W + 1) {
+      stage.classList.add('panning');
+      cam.tx = press.cx + dx; cam.ty = press.cy + dy; bound(); cam.x = cam.tx; cam.y = cam.ty; wake();
+    } else if (press.touch) {    // nothing to pan: the finger becomes the lens
+      const n = byId.get(document.elementFromPoint(e.clientX, e.clientY)?.closest('.card')?.dataset.id);
+      if (n && n !== focus) setFocus(n, true);
+    }
+    return;
+  }
+  if (e.pointerType === 'touch' || immersed || !nodes.length || !stage.contains(e.target)) return;
+  const n = cardAt(e);
+  if (n === focus && n) { calm(); pinned = false; }
+  else if (n) want(n, focus ? 110 : 60);
+  else if (focus && !pinned) want(null, 180);
+  else if (!focus) calm();
+});
+function release(e) {
+  touches.delete(e.pointerId);
+  if (touches.size < 2) pinch = null;
+  stage.classList.remove('panning');
+  if (e.type === 'pointercancel') press = null;
+}
+addEventListener('pointerup', release); addEventListener('pointercancel', release);
+stage.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !immersed && !pinned && focus) want(null, 180); });
+
+stage.addEventListener('click', e => {
+  const p = press; press = null;
+  if (p?.moved || !nodes.length) return;
+  calm();
+  const go = e.target.closest('[data-go]'), act = e.target.closest('[data-act]')?.dataset.act, n = cardAt(e);
+  if (go) { const to = byId.get(go.dataset.go); isOpen() ? open(to) : setFocus(to, true); to.title.focus({ preventScroll: true }); return; }
+  if (act === 'close') return close();
+  if (act === 'mini') return minimize(!document.body.classList.contains('mini'));
+  if (act === 'share' && n) return copyLink(n);
+  if (act === 'like' && n) return like(n);
+  if (act === 'orbit') { centre = n; setView('orbit'); close(); return; }
+  if (act === 'canary') { setView('canary'); close(); if (n) setFocus(n, true); return; }
+  if (e.target.closest('a')) return;
+  if (!n) { immersed ? close() : setFocus(null); return; }
+  if (n === immersed && isOpen()) return;
+  if (p?.touch && p.was !== n) setFocus(n, true); else open(n);
+});
+
+let wheelAt = 0;
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (!nodes.length) return;
+  const dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? H : 1), fresh = e.timeStamp - wheelAt > 260;
+  wheelAt = e.timeStamp;
+  const body = e.target.closest('.body');
+  if (body && isOpen() && !e.ctrlKey) { // reading: scroll first, a new push past the end zooms out
+    const max = body.scrollHeight - body.clientHeight;
+    if (!(dy > 0 && body.scrollTop >= max - 1 && fresh)) { body.scrollTop += dy; return; }
+  }
+  if (view === 'map' && !isOpen() && !e.ctrlKey && (world.h > H + 1 || world.w > W + 1)) { // larger than the window: scroll it
+    const dx = e.deltaX * (dy / e.deltaY || 1);
+    if (e.shiftKey && !dx) cam.tx -= dy; else { cam.tx -= dx; cam.ty -= dy; }
+    bound(); wake(); return;
+  }
+  const r = stage.getBoundingClientRect();
+  if (!focus && dy < 0) { const n = cardAt(e); if (n) { calm(); setFocus(n); } }
+  zoomTo(cam.tz * Math.exp(-clamp(dy, -160, 160) * (e.ctrlKey ? .01 : .0022)), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+const nudge = k => { if (k > 1 && !focus && last) setFocus(last, true); const n = immersed || focus; zoomTo(cam.tz * k, n ? n.sx : W / 2, n ? n.sy : H / 2); };
+$('inn').onclick = () => nudge(1.45); $('out').onclick = () => nudge(1 / 1.45);
+$('zoom').addEventListener('input', e => { sliding = true; nudge(Math.pow(ZMAX, e.target.value / 100) / cam.tz); });
+$('zoom').addEventListener('change', () => sliding = false);
+
+addEventListener('keydown', e => {
+  if (!nodes.length || e.ctrlKey || e.metaKey || e.altKey) return;
+  const field = e.target.matches('input, select');
+  if (e.key === 'Escape') {
+    if (immersed) close(); else if (query) { $('q').value = ''; search(''); } else setFocus(null);
+    return;
+  }
+  if (field) return;
+  const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (dir) {
+    if (isOpen()) {
+      if (!dir[0]) { immersed.body.scrollTop += dir[1] * 60; e.preventDefault(); return; }
+      const n = nodes[(immersed.order + dir[0] + nodes.length) % nodes.length]; open(n); n.title.focus({ preventScroll: true });
+    } else {
+      const from = focus || last;
+      let best = from ? null : nodes[0], cost = Infinity;
+      if (from) for (const n of nodes) {
+        if (n === from || n.off) continue;
+        const dx = n.x - from.x, dy = n.y - from.y, along = dx * dir[0] + dy * dir[1], off = Math.abs(dx * dir[1]) + Math.abs(dy * dir[0]);
+        if (along > 1 && along + off * 2.5 < cost) { cost = along + off * 2.5; best = n; }
+      }
+      if (best) { calm(); setFocus(best, true); if (cam.tz > 1.02) centreOn(best); best.title.focus({ preventScroll: true }); }
+    }
+    e.preventDefault();
+  } else if (e.key === '/') { $('q').focus(); e.preventDefault(); }
+  else if (e.key === '+' || e.key === '=') nudge(1.3);
+  else if (e.key === '-') nudge(1 / 1.3);
+  else if (VIEWS[e.key - 1]) setView(VIEWS[e.key - 1]);
+});
+
+function setView(v) {
+  if (!VIEWS.includes(v) || (v === 'map' && schemes.length < 2)) return;
+  if (v === 'orbit' && v !== view && (focus || last)) centre = focus || last;
+  view = v;
+  if (immersed && isOpen()) { arrange(); centreOn(immersed); } else { cam.tz = 1; arrange(); }
+  sync();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => setView(b.dataset.view));
+['down', 'across'].forEach((id, i) => $(id).onchange = e => { // choosing the other axis' scheme swaps them
+  const s = schemes.find(s => s.scheme_id === e.target.value);
+  if (s === axes[1 - i]) axes.reverse(); else axes[i] = s;
+  arrange(); sync();
+});
+$('sort').onchange = e => { sort = e.target.value; arrange(); sync(); };
+function search(s) {
+  query = s.trim().toLowerCase().replace(/[–—]/g, '-'); // a typed hyphen also finds a dash
+  mark(); wake(); sync();
+  const hits = nodes.filter(n => !n.off).length;
+  $('count').textContent = query || fits || language || likedOnly ? (hits ? plural(hits, 'match', 'matches') : likedOnly && !liked.size ? 'No liked models yet' : 'No matches') : '';
+}
+$('q').addEventListener('input', e => search(e.target.value));
+$('fits').onchange = e => { fits = e.target.value; search($('q').value); };
+$('lang').onchange = e => { language = e.target.value; search($('q').value); };
+function showLikedOnly(on) { likedOnly = on; $('likedOnly').setAttribute('aria-pressed', on); }
+$('likedOnly').onclick = () => { showLikedOnly(!likedOnly); search($('q').value); };
+$('q').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !query) return;
+  const hits = nodes.filter(n => !n.off), n = hits[(hits.indexOf(focus) + 1) % hits.length];
+  if (n) isOpen() ? open(n) : setFocus(n, true);
+});
+
+/* ================= Address: every state is a link, Back zooms out ================= */
+let ready = false;
+const address = () => {
+  const p = new URLSearchParams();
+  if (FAMILY != null) p.set('family', FAMILY);
+  if (view !== 'timeline') p.set('view', view);
+  if (sort !== 'released') p.set('sort', sort);
+  if (query) p.set('q', query);
+  if (fits) p.set('fits', fits);
+  if (language) p.set('lang', language);
+  if (likedOnly) p.set('liked', '1');
+  if (view === 'orbit' && centre) p.set('centre', centre.id);
+  if (view === 'map' && axes[0] !== schemes[0]) p.set('down', axes[0].scheme_id);
+  if (view === 'map' && axes[1] !== schemes.at(-1)) p.set('across', axes[1].scheme_id);
+  if (isOpen()) p.set('open', immersed.id);
+  return p.size ? '?' + p : location.pathname;
+};
+// A link to one model's profile, to send to someone
+function shareLink(n) {
+  const p = new URLSearchParams({ open: n.id });
+  if (FAMILY != null) p.set('family', FAMILY);
+  if (view === 'canary') p.set('view', 'canary');
+  return location.href.split(/[?#]/)[0] + '?' + p;
+}
+async function copyLink(n) {
+  const url = shareLink(n), say = n.el.querySelector('.say');
+  // iPhone, iPad and Android: the system's share sheet
+  if (canShare) {
+    try { await navigator.share({ title: n.name, text: n.summary, url }); return { url, shared: true }; }
+    catch (err) { if (err?.name === 'AbortError') return { url, shared: false }; /* not allowed here: copy instead */ }
+  }
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch {
+    const box = Object.assign(document.createElement('textarea'), { value: url, readOnly: true });
+    box.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.append(box); box.select(); box.setSelectionRange(0, url.length);
+    try { ok = document.execCommand('copy'); } catch { /* not allowed */ }
+    box.remove();
+  }
+  say.textContent = ok ? 'Link copied' : 'Could not copy the link';
+  clearTimeout(say.timer); say.timer = setTimeout(() => { if (say.textContent === (ok ? 'Link copied' : 'Could not copy the link')) say.textContent = ''; }, 2500);
+  return { url, copied: ok };
+}
+function sync(push) {
+  if (!ready) return;
+  tell();
+  const a = address(), now = location.search || location.pathname;
+  if (a !== now) try { history[push && !told ? 'pushState' : 'replaceState'](null, '', a); } catch { /* file:// in some browsers */ }
+}
+function fromAddress() {
+  ready = false;
+  const p = new URLSearchParams(location.search);
+  view = VIEWS.includes(p.get('view')) ? p.get('view') : 'timeline';
+  if (view === 'map' && schemes.length < 2) view = 'timeline';
+  axes = ['down', 'across'].map((k, i) => schemes.find(s => s.scheme_id === p.get(k)) || (i ? schemes.at(-1) : schemes[0]));
+  if (axes[0] === axes[1]) axes = [schemes[0], schemes.at(-1)];
+  sort = [...$('sort').options].some(o => o.value === p.get('sort')) ? p.get('sort') : 'released';
+  $('sort').value = sort;
+  centre = byId.get(p.get('centre')) || centre;
+  fits = FITS[p.get('fits')] ? p.get('fits') : ''; $('fits').value = fits;
+  language = [...$('lang').options].some(o => o.value && o.value === p.get('lang')) ? p.get('lang') : ''; $('lang').value = language;
+  showLikedOnly(p.get('liked') === '1');
+  $('q').value = p.get('q') || ''; search($('q').value);
+  arrange();
+  const n = byId.get(p.get('open'));
+  if (n) open(n); else if (immersed) { cam.tz = 1; bound(); wake(); }
+  ready = true;
+  tell();
+}
+addEventListener('popstate', () => nodes.length && fromAddress());
+
+/* ================= Paired: a page that has this one in a frame keeps it in step with another screen ================= */
+// A page that shows this one in a frame, as the phone page of a micro-root screen may, talks to it with postMessage:
+// { speech: 'ready' } from here once the models are drawn, { speech: 'show', shows } from there, and
+// { speech: 'shows', shows, told } from here with what this page shows now, `told` when it was the answer to a `show`.
+// `shows` has any of view, down, across, liked (model ids), liked_only and open ({ id } or null). The first `show`
+// begins the pairing: until then this page tells nothing, and from then on the likes are the other screen's and are
+// not kept in this browser.
+let pair = null, told = false, telling = 0;
+const shows = () => ({ view, down: axes[0]?.scheme_id, across: axes[1]?.scheme_id, liked: [...liked], liked_only: likedOnly,
+  open: isOpen() ? { id: immersed.id } : null });
+const answer = told => { clearTimeout(telling); telling = 0; parent.postMessage({ speech: 'shows', shows: shows(), told }, pair); };
+function tell() { if (pair && !told && !telling) telling = setTimeout(answer, 0, false); }
+function show(s) {
+  if (Array.isArray(s.liked)) {
+    const was = liked;
+    liked = new Set(s.liked.filter(id => byId.has(id)));
+    for (const n of nodes) if (was.has(n.id) !== liked.has(n.id)) showLike(n);
+    countLiked();
+  }
+  if (typeof s.liked_only === 'boolean') showLikedOnly(s.liked_only);
+  if (s.liked || 'liked_only' in s) search($('q').value);
+  const by = [s.down, s.across].map((id, i) => schemes.find(f => f.scheme_id === id) || axes[i]);
+  const turned = by[0] !== by[1] && (by[0] !== axes[0] || by[1] !== axes[1]);
+  if (turned) axes = by;
+  if (VIEWS.includes(s.view) && s.view !== view) setView(s.view); else if (turned) arrange();
+  if (s.open === null && isOpen()) close();
+  const n = s.open && byId.get(s.open.id);
+  if (n) { fillBody(n); if (!isOpen() || immersed !== n) open(n); }
+  return true;
+}
+if (parent !== self) addEventListener('message', e => {
+  if (e.source !== parent || e.data?.speech !== 'show' || !e.data.shows || !nodes.length) return;
+  if (telling) answer(false);             // what the person here did last goes first
+  const s = pair ? e.data.shows : { liked: [], ...e.data.shows };
+  pair = e.origin; told = true;
+  let here = true;
+  try { here = show(s); } finally { told = false; }
+  if (here) answer(true);
+});
+
+/* ================= Agents: every control as a WebMCP tool (document.modelContext) ================= */
+// The tools drive the same functions as the buttons, menus and keys, so a person watching sees what an agent does.
+// Model records are this collection's, but contributors write them and they quote makers' claims: read-only results say so with untrustedContentHint.
+const SORTS = { released: 'Released', parameters: 'Parameters', weights: 'Smallest weights', wer: 'English WER (Open ASR Leaderboard)', languages: 'Languages', rtfx: 'Speed (RTFx)' };
+const modelArg = { type: 'string', description: 'A model_id, as find_models or get_page_state give it (e.g. "canary-1b-v2").' };
+const pageUrl = n => { const p = new URLSearchParams({ open: n.id }); if (FAMILY != null) p.set('family', FAMILY); return location.href.split(/[?#]/)[0] + '?' + p; };
+const brief = n => ({ model_id: n.id, name: n.name, maker: n.group, family: n.family.name, architecture: n.arch.name, architecture_group: n.arch.group || null,
+  kinds: n.kinds, parameters_m: n.params, released: n.date, smallest_weights_mb: n.smallestMb, official_weights_mb: n.weightsMb,
+  languages: list(n.raw.languages).length, license: n.licence.name, commercial: n.licence.commercial ?? null, streaming: n.raw.build?.streaming || null,
+  english_wer: n.wer, rtfx: n.rtfx, micro_root: n.alt ? n.alt.status : null, liked: liked.has(n.id), shown: !n.off, url: pageUrl(n) });
+function modelOf(id) {
+  const n = byId.get(String(id ?? ''));
+  if (!n) throw new Error(`No model "${id}". Call find_models for model ids.`);
+  return n;
+}
+function pageState() {
+  const on = nodes.filter(n => !n.off);
+  return {
+    view, views: VIEWS, sort, sorts: SORTS,
+    map_axes: { down: axes[0]?.scheme_id, across: axes[1]?.scheme_id }, map_facets: Object.fromEntries(schemes.map(s => [s.scheme_id, s.short_name])),
+    orbit_centre: view === 'orbit' ? (centre || focus || last || nodes[0])?.id : null,
+    search: query, fits: fits || null, fits_options: Object.fromEntries(Object.entries(FITS).map(([k, [name, mb]]) => [k, `${name}: smallest weights up to ${mb} MB`])),
+    language: language || null, languages: Object.fromEntries([...$('lang').options].filter(o => o.value).map(o => [o.value, o.text])),
+    kinds: KIND, liked_only: likedOnly, liked: [...liked],
+    open_model: isOpen() ? immersed.id : null, focused_model: focus?.id || null, zoom: Math.round(cam.tz * 100) / 100,
+    only_family: FAMILY, // set by the page's link; no tool changes it
+    shown_count: on.length, total_count: nodes.length, shown: on.slice(0, 40).map(n => n.id),
+    url: location.href,
+  };
+}
+function findModels(a = {}) {
+  const q = String(a.text || '').trim().toLowerCase().replace(/[–—]/g, '-');
+  if (a.fits && !FITS[a.fits]) throw new Error(`Unknown fits "${a.fits}". Use one of: ${Object.keys(FITS).join(', ')}.`);
+  let hits = nodes.filter(n => (!q || n.search.includes(q)) && (!a.kind || n.kinds.includes(a.kind)) && (!a.language || list(n.raw.languages).includes(a.language))
+    && fitsIn(n, a.fits || '') && (a.max_parameters_m == null || (n.params != null && n.params <= a.max_parameters_m))
+    && (!a.streaming || n.raw.build?.streaming === a.streaming) && (a.license_commercial == null || n.licence.commercial === !!a.license_commercial)
+    && (!a.liked_only || liked.has(n.id)));
+  if (a.sort && SORTS[a.sort]) { const s = sort; sort = a.sort; hits = sorted().filter(n => hits.includes(n)); sort = s; }
+  const limit = clamp(Math.floor(a.limit ?? 20), 1, Math.max(1, nodes.length));
+  return { count: hits.length, models: hits.slice(0, limit).map(brief) };
+}
+const srcOf = id => D.source[id] && { source_id: id, title: D.source[id].title, url: D.source[id].link?.url || null, kind: D.source[id].kind, verified: D.source[id].verified !== false };
+const altText = a => a && { status: a.status, status_text: STATUS[a.status] || a.status, summary: a.summary, weights_mb: a.fit?.weights_mb ?? null,
+  orange_pi: a.fit?.orange_pi || null, t480: a.fit?.t480 || null, latency_ms_2s_command_orange_pi: a.fit?.latency_ms ?? null, latency_evidence: a.fit?.evidence || null,
+  gains: list(a.gains), losses: list(a.losses), work: list(a.work), note: a.note || null };
+function modelText(n) {
+  const r = n.raw, ab = r.about || {}, a = n.arch;
+  return {
+    ...brief(n), summary: n.summary, provenance: ab.provenance || null, card: ab.card || null, paper: ab.paper || null, last_verified: ab.verified || null,
+    architecture: { architecture_id: a.architecture_id, name: a.name, group: a.group || null, streaming: a.streaming || null, summary: a.summary || null, page: a.page ? BLOB + a.page : null },
+    build: r.build || {}, inputs: list(r.inputs), outputs: list(r.outputs), capabilities: list(r.capabilities),
+    language_names: list(r.languages).map(l => D.language[l]?.name || l), license: { license_id: n.licence.license_id, name: n.licence.name, commercial: n.licence.commercial ?? null, url: n.licence.url || null, note: n.licence.note || null },
+    limitations: list(r.limitations), recommendations: list(r.recommendations),
+    weights: list(r.weights).map(w => ({ format: w.format, precision: w.precision, size_mb: w.size_mb ?? null, status: w.status, publisher: w.publisher, url: w.where?.url || null, note: w.where?.note || null })),
+    runtimes: list(r.runtimes).map(x => ({ runtime_id: x.runtime_key?.runtime_id, name: D.runtime[x.runtime_key?.runtime_id]?.name || x.runtime_key?.runtime_id, support: x.support, hardware: list(x.hardware), note: x.note || null, source: srcOf(x.source_id) || null })),
+    results: list(r.results).map(x => ({ evidence: x.evidence, evidence_text: EVIDENCE[x.evidence] || x.evidence, benchmark: x.benchmark_id ? (D.benchmark[x.benchmark_id]?.name || x.benchmark_id) : null,
+      hardware: x.hardware_id ? (D.hardware[x.hardware_id]?.name || x.hardware_id) : null, metric: x.metric?.name, value: x.metric?.value, setup: x.metric?.setup || null, source: srcOf(x.source_id) || null, note: x.note || null })),
+    micro_root: altText(n.alt),
+    linked: n.links.map(l => ({ model_id: l.to.id, name: l.to.name, relation: l.rel })),
+    shares_runtimes: n.kin.map(k => ({ model_id: k.to.id, name: k.to.name, via: k.via })),
+    sources: list(r.sources).map(srcOf).filter(Boolean),
+    contributions: list(r.contributions).map(c => ({ contributor: c.contributor || 'anonymous', date: c.date, change: c.change, note: c.note || null })),
+    note: 'Each result says whose figure it is: published by the makers or a leaderboard, measured independently, measured on micro-root\'s boards, or estimated in this collection. Rankings change with hardware, quantization, language, audio and runtime.',
+  };
+}
+const after = then => { then(); sync(); return pageState(); };
+const TOOLS = [
+  { name: 'get_page_state', description: 'What the model browser shows now: the view, sort, map axes, search, fits, language and liked filters, the open model and the models shown, with every value each control accepts.',
+    inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true }, run: pageState },
+  { name: 'find_models', description: 'Look up models without changing the page. All criteria are optional and combine.',
+    inputSchema: { type: 'object', properties: {
+      text: { type: 'string', description: 'Words to find in the name, maker, family, architecture, languages, runtimes, capabilities or weights, as the search box does.' },
+      kind: { type: 'string', enum: Object.keys(KIND), description: 'What the model does.' },
+      language: { type: 'string', description: 'A language id from get_page_state "languages", e.g. "en" or "it".' },
+      fits: { type: 'string', enum: Object.keys(FITS), description: 'Only models whose smallest published weights fit: orange_pi (2000 MB), laptop (8000 MB), gpu (24000 MB).' },
+      max_parameters_m: { type: 'number', minimum: 0, description: 'Most parameters, in millions.' },
+      streaming: { type: 'string', enum: Object.keys(STREAM) },
+      license_commercial: { type: 'boolean', description: 'true for licences that allow commercial use, false for those that do not.' },
+      liked_only: { type: 'boolean', description: 'Only models liked in this browser.' },
+      sort: { type: 'string', enum: Object.keys(SORTS) },
+      limit: { type: 'integer', minimum: 1, description: 'Most models to return (default 20).' } } },
+    annotations: { readOnlyHint: true, untrustedContentHint: true }, run: findModels },
+  { name: 'get_model', description: 'A model\'s whole profile: identity and provenance, architecture, parameters, modalities and languages, input limits, licence, weights and quantizations, runtimes, results with their evidence, limitations, deployment recommendations, what it would change in micro-root, sources and contributors. Does not change the page.',
+    inputSchema: { type: 'object', properties: { model_id: modelArg }, required: ['model_id'] },
+    annotations: { readOnlyHint: true, untrustedContentHint: true }, run: a => modelText(modelOf(a.model_id)) },
+  { name: 'compare_with_canary', description: 'What replacing Canary-1B v2 with this model would change in micro-root: status, weights, time for a 2 s command on the Orange Pi 5B and whether that time is measured or estimated, verdicts for the Orange Pi 5B and the ThinkPad T480, gains, losses and work, beside Canary-1B v2\'s own record. Does not change the page.',
+    inputSchema: { type: 'object', properties: { model_id: modelArg }, required: ['model_id'] },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    run: a => { const n = modelOf(a.model_id), b = baseline(); return { model: brief(n), alternative: altText(n.alt) || null, considered: !!n.alt, baseline: b ? { model: brief(b), alternative: altText(b.alt) } : null }; } },
+  { name: 'set_view', description: 'Switch the view, as the tabs do: timeline (lanes by kind, by release date, coloured by parameter count), orbit (models around a centre), grid, spectrum (a sorted list), map (two facets crossed) or canary (the adjacent possible: the models micro-root could use in place of Canary-1B v2). Sort applies to grid and spectrum; down and across to map; centre to orbit.',
+    inputSchema: { type: 'object', properties: { view: { type: 'string', enum: VIEWS }, sort: { type: 'string', enum: Object.keys(SORTS) },
+      down: { type: 'string', description: 'Map facet down the side, from get_page_state "map_facets", e.g. "kind".' }, across: { type: 'string', description: 'Map facet across the top, e.g. "size".' },
+      centre: { ...modelArg, description: 'Orbit around this model_id.' } }, required: ['view'] },
+    run: a => after(() => {
+      if (a.sort) { if (!SORTS[a.sort]) throw new Error(`Unknown sort "${a.sort}".`); sort = a.sort; $('sort').value = sort; }
+      for (const [k, i] of [['down', 0], ['across', 1]]) if (a[k]) {
+        const s = schemes.find(s => s.scheme_id === a[k]); if (!s) throw new Error(`Unknown map facet "${a[k]}".`);
+        if (s === axes[1 - i]) axes.reverse(); else axes[i] = s;
+      }
+      if (axes[0] === axes[1]) axes = [schemes[0], schemes.at(-1)];
+      $('down').value = axes[0].scheme_id; $('across').value = axes[1].scheme_id;
+      const middle = a.centre ? modelOf(a.centre) : null;
+      if (!VIEWS.includes(a.view)) throw new Error(`Unknown view "${a.view}".`);
+      if (immersed && isOpen()) close();
+      if (a.view !== view) setView(a.view);
+      if (middle) centre = middle;
+      arrange();
+    }) },
+  { name: 'search', description: 'Type into the search box: models that do not match fade out. An empty text clears it.',
+    inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
+    run: a => after(() => { $('q').value = String(a.text ?? ''); search($('q').value); }) },
+  { name: 'set_fits_filter', description: 'Choose in the Fits menu: models whose smallest published weights are larger fade out. Omit fits, or pass an empty string, for Anywhere.',
+    inputSchema: { type: 'object', properties: { fits: { type: 'string', enum: ['', ...Object.keys(FITS)] } } },
+    run: a => after(() => { const f = a.fits || ''; if (f && !FITS[f]) throw new Error(`Unknown fits "${f}".`); fits = f; $('fits').value = f; search($('q').value); }) },
+  { name: 'set_language_filter', description: 'Choose in the Language menu: models that do not list the language fade out. Omit language, or pass an empty string, for Any.',
+    inputSchema: { type: 'object', properties: { language: { type: 'string', description: 'A language id from get_page_state "languages".' } } },
+    run: a => after(() => { const l = a.language || ''; if (l && ![...$('lang').options].some(o => o.value === l)) throw new Error(`No model lists language "${l}".`); language = l; $('lang').value = l; search($('q').value); }) },
+  { name: 'set_liked_filter', description: 'Turn the Liked filter on or off: on shows only the models liked in this browser.',
+    inputSchema: { type: 'object', properties: { on: { type: 'boolean' } }, required: ['on'] },
+    run: a => after(() => { showLikedOnly(!!a.on); search($('q').value); }) },
+  { name: 'like_model', description: 'Like or unlike a model, as the green heart does. Likes are kept in this browser only.',
+    inputSchema: { type: 'object', properties: { model_id: modelArg, liked: { type: 'boolean', description: 'true to like, false to unlike.' } }, required: ['model_id', 'liked'] },
+    run: a => { const n = modelOf(a.model_id); if (liked.has(n.id) !== !!a.liked) like(n); return { model_id: n.id, liked: liked.has(n.id), liked_count: liked.size }; } },
+  { name: 'open_model', description: 'Open a model\'s profile full screen for the person to read, optionally with the header compact.',
+    inputSchema: { type: 'object', properties: { model_id: modelArg, compact: { type: 'boolean', description: 'Minimize the header to leave more room for the profile.' } }, required: ['model_id'] },
+    run: a => after(() => { const n = modelOf(a.model_id); fillBody(n); open(n); if (a.compact != null) minimize(!!a.compact); }) },
+  { name: 'close_model', description: 'Close the open profile and zoom back out, as Zoom out does.',
+    inputSchema: { type: 'object', properties: {} }, run: () => after(() => { if (isOpen()) close(); }) },
+  { name: 'focus_model', description: 'Point at a model in the current view: it is highlighted with its links, and the view moves to it when zoomed in.',
+    inputSchema: { type: 'object', properties: { model_id: modelArg }, required: ['model_id'] },
+    run: a => after(() => { const n = modelOf(a.model_id); setFocus(n, true); if (cam.tz > 1.02) centreOn(n); wake(); }) },
+  { name: 'get_share_link', description: 'The link to a model\'s profile, as Share or Copy link gives it, for the person to send to someone. Does not copy or change anything.',
+    inputSchema: { type: 'object', properties: { model_id: { ...modelArg, description: 'The model (default: the open one).' } } },
+    annotations: { readOnlyHint: true }, run: a => { const n = a.model_id ? modelOf(a.model_id) : isOpen() ? immersed : null; if (!n) throw new Error('No model is open. Pass a model_id.'); return { model_id: n.id, url: shareLink(n) }; } },
+  { name: 'set_zoom', description: 'Zoom the view, as the slider does: 1 shows everything, 4 is closest.',
+    inputSchema: { type: 'object', properties: { zoom: { type: 'number', minimum: 1, maximum: ZMAX } }, required: ['zoom'] },
+    run: a => after(() => zoomTo(Number(a.zoom))) },
+];
+async function offerTools() {
+  const mc = document.modelContext || navigator.modelContext;
+  if (!mc?.registerTool) return;
+  const work = Promise.all(TOOLS.map(t => mc.registerTool({
+    name: t.name, description: t.description, inputSchema: t.inputSchema, annotations: t.annotations || {},
+    execute: async (input = {}) => {
+      try { return JSON.stringify(await t.run(typeof input === 'string' ? JSON.parse(input || '{}') : input || {}), null, 1); }
+      catch (err) { return JSON.stringify({ error: err.message }); }
+    },
+  }))).catch(err => console.warn('WebMCP tools were not registered:', err));
+  mc.waitForToolsUntil?.(work);
+  await work;
+}
+
+/* ================= Family link ================= */
+// With ?family=<family_id> only that family's models are built, so every view, search, tool and pairing sees only them.
+// An unknown or empty family shows no models rather than all of them.
+function onlyFamily(d) {
+  if (FAMILY == null) return true;
+  const f = (d.family || {})[FAMILY];
+  if (f) for (const [id, r] of Object.entries(d.model || {})) if (r.family_id !== FAMILY) delete d.model[id];
+  if (!f || !Object.keys(d.model || {}).length) {
+    $('msg').hidden = false; $('msg').textContent = 'No models from this family.';
+    return false;
+  }
+  const note = $('fromNote');
+  note.innerHTML = 'The ' + ext(f.url, f.name) + ' family';
+  note.hidden = false;
+  document.title = `${f.name} · Exergy ∞ Speech Models`;
+  return true;
+}
+
+/* ================= Start ================= */
+(async () => {
+  try {
+    if (typeof getConsolidatedData !== 'function') throw new Error('data/consolidated_data.js did not load');
+    const data = (await getConsolidatedData()).data;
+    if (!onlyFamily(data)) return;
+    build(data);
+    if (!nodes.length) { $('msg').textContent = 'There are no models in the data yet.'; return; }
+    hiddenLikes = [...liked].filter(id => !byId.has(id)); // liked in this browser but not shown under this link: kept
+    liked = new Set([...liked].filter(id => byId.has(id)));
+    nodes.forEach(makeCard);
+    countLiked();
+    let mini = false; try { mini = !!localStorage.getItem('mini'); } catch { /* storage blocked */ }
+    minimize(mini);
+    $('msg').hidden = true;
+    readTheme();
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); wake(); });
+    fromAddress(); mark();
+    offerTools();
+    if (parent !== self) parent.postMessage({ speech: 'ready' }, '*');
+    new ResizeObserver(() => { arrange(); if (immersed) centreOn(immersed); }).observe(stage);
+  } catch (err) {
+    console.error(err);
+    $('msg').hidden = false;
+    $('msg').textContent = 'The models could not be loaded: ' + err.message + '.';
+  }
+})();
+}
+</script>
+</body>
+</html>

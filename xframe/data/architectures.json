@@ -1,0 +1,341 @@
+{
+  "architecture": [
+    {
+      "architecture_id": "causal-speech-llm",
+      "name": "Causal streaming speech LLM (Voxtral Realtime)",
+      "group": "speech_llm",
+      "streaming": "native",
+      "summary": "A causal audio encoder and a language model, both with sliding-window attention, emit text a fixed delay behind the audio (80 ms to 2.4 s), so transcription can run on an unbounded stream.",
+      "page": "architectures/streaming.md",
+      "sources": [
+        "hf-mistralai-voxtral-mini-4b-realtime-2602"
+      ]
+    },
+    {
+      "architecture_id": "codec-lm-tts",
+      "name": "Codec language model TTS",
+      "group": "codec_lm",
+      "streaming": "not_applicable",
+      "summary": "Text-to-speech treated as language modelling over discrete tokens from a neural audio codec, prompted with a short recording of a speaker to clone the voice (VALL-E, trained on 60K hours of English).",
+      "page": "architectures/codec-language-model.md",
+      "sources": [
+        "arxiv-2301-02111",
+        "github-canopyai-orpheus-tts",
+        "github-sesameailabs-csm",
+        "hf-kyutai-tts-1-6b-en-fr"
+      ]
+    },
+    {
+      "architecture_id": "decoder-only-transformer",
+      "name": "Decoder-only Transformer",
+      "group": "decoder_only",
+      "streaming": "not_applicable",
+      "summary": "A stack of causal self-attention and feed-forward blocks that predicts the next token; the decoders of speech LLMs such as Qwen3-ASR use this form.",
+      "page": "architectures/decoder-only.md",
+      "sources": [
+        "arxiv-1706-03762",
+        "hf-transformers-doc-qwen3-asr",
+        "google-gemma-3-model-card",
+        "hf-meta-llama-3-2-1b-instruct"
+      ]
+    },
+    {
+      "architecture_id": "delayed-streams-lm",
+      "name": "Delayed streams modeling over codec tokens (Kyutai STT)",
+      "group": "codec_lm",
+      "streaming": "native",
+      "summary": "Audio is tokenized by the Mimi codec at 12.5 frames per second and a decoder-only Transformer predicts a text stream shifted a fixed delay behind the audio stream, so words come out in order with a constant lag and word timestamps.",
+      "page": "architectures/streaming.md",
+      "sources": [
+        "github-kyutai-labs-delayed-streams-modeling",
+        "hf-kyutai-stt-1b-en-fr"
+      ]
+    },
+    {
+      "architecture_id": "diarization-model",
+      "name": "Speaker diarization model",
+      "group": "classifier",
+      "streaming": "offline",
+      "summary": "Models that answer who spoke when: pipelines such as pyannote's community-1, or end-to-end models such as NVIDIA Sortformer, which also has streaming versions.",
+      "page": "architectures/classifiers.md",
+      "sources": [
+        "github-pyannote-pyannote-audio",
+        "github-blaizzy-mlx-audio",
+        "hf-pyannote-speaker-diarization-community-1",
+        "hf-nvidia-diar-streaming-sortformer-4spk-v2-1"
+      ]
+    },
+    {
+      "architecture_id": "fastconformer-aed",
+      "name": "FastConformer encoder with Transformer decoder (AED)",
+      "group": "encoder_decoder",
+      "streaming": "offline",
+      "summary": "A FastConformer encoder (Conformer with 8x convolutional downsampling to 80 ms frames) feeds an autoregressive Transformer decoder through cross-attention; a task prompt selects transcription or translation and the language. Accuracy is high, but decoding is token by token and timestamps need a separate aligner (Canary-1B-v2 uses the NeMo Forced Aligner with an auxiliary CTC model).",
+      "page": "architectures/encoder-decoder.md",
+      "sources": [
+        "arxiv-2305-05084",
+        "arxiv-2509-14128",
+        "arxiv-1508-01211",
+        "hf-transformers-doc-canary",
+        "hf-nvidia-canary-1b-v2",
+        "hf-nvidia-canary-180m-flash",
+        "hf-nvidia-canary-1b-flash"
+      ]
+    },
+    {
+      "architecture_id": "fastconformer-cache-aware",
+      "name": "Cache-aware streaming FastConformer (hybrid CTC/RNN-T)",
+      "group": "transducer",
+      "streaming": "native",
+      "summary": "A FastConformer encoder trained with limited left context and chunk-aware look-ahead that caches convolution and attention states between chunks, so each audio chunk is processed once and streaming compute equals offline compute. A shared encoder feeds both CTC and RNN-T heads, and one model can be run at several latencies (e.g. 0 to 1360 ms look-ahead).",
+      "page": "architectures/transducer.md",
+      "sources": [
+        "arxiv-2312-17279",
+        "arxiv-2305-05084",
+        "github-nvidia-nemo-speech",
+        "hf-nvidia-nemotron-speech-streaming-en-0.6b",
+        "hf-nvidia-nemotron-3.5-asr-streaming-0.6b"
+      ]
+    },
+    {
+      "architecture_id": "fastconformer-ctc",
+      "name": "FastConformer CTC",
+      "group": "ctc",
+      "streaming": "chunked",
+      "summary": "A FastConformer encoder with a linear layer that gives per-frame token probabilities including a blank; greedy decoding collapses repeats and blanks. Output tokens are treated as conditionally independent; on the Open ASR Leaderboard CTC and TDT models reach much higher RTFx than attention decoders, which hold the best average WER.",
+      "page": "architectures/ctc.md",
+      "sources": [
+        "graves-2006-ctc",
+        "arxiv-1508-01211",
+        "arxiv-2305-05084",
+        "arxiv-2510-06961"
+      ]
+    },
+    {
+      "architecture_id": "fastconformer-rnnt",
+      "name": "FastConformer RNN-Transducer",
+      "group": "transducer",
+      "streaming": "chunked",
+      "summary": "An encoder, a prediction network over previous tokens and a joint network that emits a token or blank at each encoder frame, learning the alignment itself, so no pre-defined alignment between audio and text is needed.",
+      "page": "architectures/transducer.md",
+      "sources": [
+        "arxiv-1211-3711",
+        "arxiv-2305-05084",
+        "hf-transformers-doc-parakeet"
+      ]
+    },
+    {
+      "architecture_id": "fastconformer-tdt",
+      "name": "FastConformer Token-and-Duration Transducer (TDT)",
+      "group": "transducer",
+      "streaming": "chunked",
+      "summary": "A transducer whose joint network predicts both the next token and how many encoder frames to skip, so decoding jumps over blank frames instead of visiting each one. This gives token timestamps for free and up to 2.82x faster inference than a conventional transducer in the original paper; Parakeet TDT models use it over a FastConformer encoder.",
+      "page": "architectures/transducer.md",
+      "sources": [
+        "arxiv-2304-06795",
+        "arxiv-2305-05084",
+        "hf-transformers-doc-parakeet",
+        "hf-nvidia-parakeet-tdt-0.6b-v3-config",
+        "github-transformers-docs-asr"
+      ]
+    },
+    {
+      "architecture_id": "full-duplex-codec-lm",
+      "name": "Full-duplex codec language model (Moshi-style)",
+      "group": "codec_lm",
+      "streaming": "native",
+      "summary": "One Transformer models the user's and the system's audio streams at once as neural-codec tokens, predicting time-aligned text tokens first (Inner Monologue) and then audio tokens, so it can listen and speak at the same time without separate ASR, LLM and TTS stages. Moshi reports 160 ms theoretical and 200 ms practical latency.",
+      "page": "architectures/codec-language-model.md",
+      "sources": [
+        "arxiv-2410-00037",
+        "github-kyutai-labs-moshi"
+      ]
+    },
+    {
+      "architecture_id": "hybrid-conv-attention",
+      "name": "Hybrid short-convolution and attention",
+      "group": "decoder_only",
+      "streaming": "not_applicable",
+      "summary": "Most layers are gated short 1-D convolutions with a tiny state, and a minority are sliding-window or global attention layers. Liquid AI uses it to cut KV-cache memory and speed up CPU decoding.",
+      "sources": [
+        "hf-liquidai-lfm3-1-7b",
+        "liquid-blog-lfm3"
+      ],
+      "page": "architectures/decoder-only.md"
+    },
+    {
+      "architecture_id": "hybrid-linear-attention",
+      "name": "Hybrid linear attention (Gated DeltaNet + gated attention)",
+      "group": "decoder_only",
+      "streaming": "not_applicable",
+      "summary": "Three of every four layers are Gated DeltaNet layers that keep a fixed-size recurrent state instead of a KV cache, and every fourth is ordinary gated attention. This keeps long-context memory and per-token cost low, which suits CPUs and small boards.",
+      "sources": [
+        "hf-qwen-qwen3-5-0-8b",
+        "github-qwenlm-qwen3-5"
+      ],
+      "page": "architectures/decoder-only.md"
+    },
+    {
+      "architecture_id": "moe-transformer",
+      "name": "Mixture-of-experts Transformer",
+      "group": "decoder_only",
+      "streaming": "not_applicable",
+      "summary": "A decoder-only Transformer whose feed-forward blocks are split into experts, with a router choosing a few per token, so only part of the weights is active for each token (Mixtral: 13B active of 47B). Compute per token drops, but all experts must still be held in memory.",
+      "page": "architectures/decoder-only.md",
+      "sources": [
+        "arxiv-2401-04088",
+        "arxiv-2508-10925",
+        "hf-blog-qwen4"
+      ]
+    },
+    {
+      "architecture_id": "moonshine-aed",
+      "name": "Moonshine encoder-decoder",
+      "group": "encoder_decoder",
+      "streaming": "offline",
+      "summary": "An encoder-decoder Transformer with rotary position embeddings trained on unpadded, variable-length clips, so compute scales with the actual audio length instead of a fixed 30-second window. Separate streaming Moonshine variants exist in community runtimes.",
+      "page": "architectures/encoder-decoder.md",
+      "sources": [
+        "arxiv-2410-15608",
+        "github-handy-computer-transcribe-cpp"
+      ]
+    },
+    {
+      "architecture_id": "moonshine-streaming-aed",
+      "name": "Moonshine streaming encoder-decoder",
+      "group": "encoder_decoder",
+      "streaming": "native",
+      "summary": "A sliding-window Transformer encoder with no positional embeddings (a few layers look 80 ms ahead) encodes audio as it arrives and caches it, and a causal RoPE decoder writes text. Time to first token does not grow with utterance length, but the decoder still runs once per update.",
+      "page": "architectures/streaming.md",
+      "sources": [
+        "arxiv-2602-12241",
+        "hf-moonshine-ai-moonshine-streaming-medium"
+      ]
+    },
+    {
+      "architecture_id": "non-autoregressive-ctc",
+      "name": "Non-autoregressive encoder with CTC (SenseVoice)",
+      "group": "ctc",
+      "streaming": "offline",
+      "summary": "An encoder-only model that emits all output tokens in one pass, with extra prompt tokens for language, emotion and audio events; SenseVoiceSmall's makers report it more than 5x faster than Whisper-Small and 15x faster than Whisper-Large.",
+      "page": "architectures/ctc.md",
+      "sources": [
+        "arxiv-2407-04051",
+        "github-funaudiollm-sensevoice"
+      ]
+    },
+    {
+      "architecture_id": "speech-llm",
+      "name": "Speech LLM (audio encoder + language model)",
+      "group": "speech_llm",
+      "streaming": "chunked",
+      "summary": "An audio encoder's outputs are projected into the embedding space of a decoder-only language model, which then writes the transcript or answers about the audio. It inherits the LLM's language knowledge and instruction following, at the cost of autoregressive decoding through a large decoder; Qwen3-ASR and SALMONN are examples.",
+      "page": "architectures/speech-llm.md",
+      "sources": [
+        "arxiv-2310-13289",
+        "arxiv-2601-21337",
+        "hf-transformers-doc-qwen3-asr",
+        "hf-nvidia-canary-qwen-2-5b",
+        "hf-ibm-granite-speech-3-3-2b",
+        "arxiv-2507-13264",
+        "github-fixie-ai-ultravox",
+        "github-moonshotai-kimi-audio",
+        "github-stepfun-ai-step-audio2"
+      ]
+    },
+    {
+      "architecture_id": "styletts-tts",
+      "name": "StyleTTS 2",
+      "group": "tts_acoustic",
+      "streaming": "not_applicable",
+      "summary": "A non-autoregressive TTS model that samples a speaking style with a diffusion model and is trained adversarially against a frozen speech language model (WavLM), reported to exceed ground-truth recordings on LJSpeech in listening tests.",
+      "page": "architectures/tts.md",
+      "sources": [
+        "arxiv-2306-07691",
+        "hf-hexgrad-kokoro-82m"
+      ]
+    },
+    {
+      "architecture_id": "thinker-talker",
+      "name": "Thinker-Talker omni model",
+      "group": "speech_llm",
+      "streaming": "native",
+      "summary": "A Thinker LLM takes streamed audio, image and video encodings and writes text, while a Talker model reads the Thinker's hidden states and generates speech codec tokens in parallel, decoded to waveform by a sliding-window diffusion decoder. Block-wise encoders let input stream in and speech start before the reply is complete.",
+      "page": "architectures/speech-llm.md",
+      "sources": [
+        "arxiv-2503-20215",
+        "github-qwenlm-qwen2-5-omni",
+        "github-qwenlm-qwen3-omni"
+      ]
+    },
+    {
+      "architecture_id": "transformer-aed",
+      "name": "Transformer encoder-decoder (Whisper)",
+      "group": "encoder_decoder",
+      "streaming": "chunked",
+      "summary": "A Transformer encoder reads a 30-second log-mel window and a Transformer decoder writes text tokens, with special tokens for language, task and timestamps. Longer audio is handled by sliding the window on predicted timestamps, and streaming wrappers such as Whisper-Streaming re-decode a growing buffer and commit text once successive hypotheses agree.",
+      "page": "architectures/encoder-decoder.md",
+      "sources": [
+        "arxiv-2212-04356",
+        "arxiv-2307-14743",
+        "arxiv-1706-03762",
+        "hf-openai-whisper-large-v3-turbo",
+        "github-openai-whisper",
+        "github-openai-whisper-model-card",
+        "github-openai-whisper-code"
+      ]
+    },
+    {
+      "architecture_id": "turn-detector",
+      "name": "End-of-turn detector",
+      "group": "classifier",
+      "streaming": "chunked",
+      "summary": "A classifier that decides whether a speaker has finished their turn from the audio itself (prosody and content), run on the turn's audio once a VAD reports silence; Smart Turn takes up to 8 s of 16 kHz audio.",
+      "page": "architectures/classifiers.md",
+      "sources": [
+        "github-pipecat-ai-smart-turn",
+        "hf-livekit-turn-detector"
+      ]
+    },
+    {
+      "architecture_id": "vad-classifier",
+      "name": "Voice activity detector",
+      "group": "classifier",
+      "streaming": "native",
+      "summary": "A small frame-level classifier that marks speech and non-speech in short chunks, used to gate ASR, cut silence before transcription and find pauses. Silero VAD processes a 30+ ms chunk in under 1 ms on one CPU thread at 8 or 16 kHz.",
+      "page": "architectures/classifiers.md",
+      "sources": [
+        "github-snakers4-silero-vad",
+        "github-ggml-org-whisper-cpp",
+        "github-ten-framework-ten-vad"
+      ]
+    },
+    {
+      "architecture_id": "vits-tts",
+      "name": "VITS",
+      "group": "tts_acoustic",
+      "streaming": "not_applicable",
+      "summary": "A parallel end-to-end TTS model combining a conditional variational autoencoder, normalizing flows, adversarial training and a stochastic duration predictor, producing waveform without a separate vocoder. Piper voices are VITS models; micro-root synthesizes a 557-frame Piper utterance in 131.2 ms on the T480 CPU.",
+      "page": "architectures/tts.md",
+      "sources": [
+        "arxiv-2106-06103",
+        "sherpa-onnx-docs-tts",
+        "micro-root-llm-readme",
+        "github-piper1-gpl-voices"
+      ]
+    },
+    {
+      "architecture_id": "wav2vec2-ctc",
+      "name": "wav2vec 2.0 with CTC head",
+      "group": "ctc",
+      "streaming": "offline",
+      "summary": "A convolutional feature encoder plus Transformer pre-trained without labels by masking latent speech and solving a contrastive task, then fine-tuned with a CTC head on transcribed speech. Useful for low-resource languages and phone recognition.",
+      "page": "architectures/ctc.md",
+      "sources": [
+        "arxiv-2006-11477",
+        "hf-facebook-mms-1b-all",
+        "github-facebookresearch-omnilingual-asr"
+      ]
+    }
+  ]
+}

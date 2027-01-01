@@ -1,0 +1,1565 @@
+{
+  "model": [
+    {
+      "model_id": "chatterbox",
+      "name": "Chatterbox",
+      "family_id": "chatterbox",
+      "license_id": "mit",
+      "architecture_id": "codec-lm-tts",
+      "about": {
+        "summary": "Resemble AI's original 0.5B English zero-shot voice-cloning TTS with an emotion-exaggeration control; every output carries an inaudible Perth watermark.",
+        "provenance": "Resemble AI; 0.5B Llama backbone producing speech tokens, decoded to audio with a CosyVoice-style token-to-mel stage and HiFT-GAN vocoder per the acknowledgements; trained on 0.5M hours of cleaned data. Resemble AI retired the project in August 2026.",
+        "card": "https://huggingface.co/ResembleAI/chatterbox",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 500,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "tts"
+      ],
+      "inputs": [
+        "text",
+        "audio"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "capabilities": [
+        "voice_cloning",
+        "emotion",
+        "fine_tuning"
+      ],
+      "languages": [
+        "en"
+      ],
+      "limitations": [
+        "The project has been retired research since August 2026, with no further updates or support.",
+        "The maker publishes no latency figure for the open model; 'sub 200ms' refers to its paid service.",
+        "Every output carries Resemble AI's Perth watermark.",
+        "The reference clip's language leaks into the accent unless cfg_weight is set to 0."
+      ],
+      "recommendations": [
+        "Use it on a GPU; for CPU or embedded use, look at Chatterbox-Nano (110M) from the same repository.",
+        "Keep exaggeration at 0.5 and cfg_weight at 0.5 as a start, the makers' defaults.",
+        "Only clone voices of people who consented; the repository's fine-tuning recipe asks for one consenting speaker."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Resemble AI",
+          "where": {
+            "url": "https://huggingface.co/ResembleAI/chatterbox",
+            "note": "T3 speech-token model, s3gen, voice encoder."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "pytorch"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "cpu",
+            "apple"
+          ],
+          "note": "pip chatterbox-tts; device cuda, cpu or mps.",
+          "source_id": "github-resemble-ai-chatterbox"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "wer",
+            "value": 1.95,
+            "setup": "English average WER, Kyutai DSM paper English long-form dialogs and monologues set (Kyutai TTS 1.72)"
+          },
+          "evidence": "independent",
+          "source_id": "arxiv-2509-08753",
+          "note": "Measured by Kyutai in its own paper."
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 66.92,
+            "setup": "Speaker similarity %, English, Kyutai DSM paper English long-form dialogs and monologues set (Kyutai TTS 80.90 turn-by-turn)"
+          },
+          "evidence": "independent",
+          "source_id": "arxiv-2509-08753",
+          "note": "Measured by Kyutai in its own paper."
+        }
+      ],
+      "sources": [
+        "github-resemble-ai-chatterbox",
+        "hf-resembleai-chatterbox",
+        "arxiv-2509-08753"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "chatterbox-turbo",
+      "name": "Chatterbox-Turbo",
+      "family_id": "chatterbox",
+      "license_id": "mit",
+      "architecture_id": "codec-lm-tts",
+      "about": {
+        "summary": "A 350M English Chatterbox built for voice agents: the speech-token-to-mel decoder is distilled to a single step, and tags such as [laugh] and [cough] are native.",
+        "provenance": "Resemble AI; same family as Chatterbox with a streamlined 350M architecture; Chatterbox-Nano (110M) shares its architecture. Collection updated 2025-12-15; project retired in August 2026.",
+        "card": "https://huggingface.co/ResembleAI/chatterbox-turbo",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 350,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "tts"
+      ],
+      "inputs": [
+        "text",
+        "audio"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "capabilities": [
+        "voice_cloning",
+        "emotion"
+      ],
+      "languages": [
+        "en"
+      ],
+      "limitations": [
+        "It needs a reference clip to clone from for every generation in the published examples.",
+        "The repository's fine-tuning recipe does not cover Turbo.",
+        "No latency figure is published for the open model.",
+        "The project is retired and unmaintained since August 2026."
+      ],
+      "recommendations": [
+        "Prefer it over the original Chatterbox for live agents; the one-step decoder removes the old bottleneck.",
+        "For CPU-only devices, try Chatterbox-Nano, which the makers say runs 3x faster than real time on 8 CPU cores."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Resemble AI",
+          "where": {
+            "url": "https://huggingface.co/ResembleAI/chatterbox-turbo",
+            "note": "Loaded with ChatterboxTurboTTS.from_pretrained()."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "pytorch"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "cpu"
+          ],
+          "note": "pip chatterbox-tts, ChatterboxTurboTTS.",
+          "source_id": "github-resemble-ai-chatterbox"
+        }
+      ],
+      "sources": [
+        "github-resemble-ai-chatterbox",
+        "hf-resembleai-chatterbox-turbo"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "csm-1b",
+      "name": "CSM-1B",
+      "family_id": "csm",
+      "license_id": "apache-2.0",
+      "architecture_id": "codec-lm-tts",
+      "about": {
+        "summary": "Sesame's Conversational Speech Model: a Llama-based backbone and small audio decoder that generate Mimi codes from text and the audio of earlier turns, so speech fits the conversation's tone.",
+        "provenance": "Sesame; 'Tiny' size of the CSM family (1B backbone, 100M decoder), trained on about 1M hours of mostly English audio. A fine-tuned variant powers Sesame's own demo, but the released model is the base generator.",
+        "released": "2025-03-13",
+        "card": "https://huggingface.co/sesame/csm-1b",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 1100,
+        "decoder_m": 100,
+        "sample_rate": 24000,
+        "context": 2048,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "tts"
+      ],
+      "inputs": [
+        "text",
+        "audio"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "capabilities": [
+        "voice_cloning",
+        "fine_tuning"
+      ],
+      "languages": [
+        "en"
+      ],
+      "limitations": [
+        "It is a base model: it is not tuned to any voice and cannot produce text, so it needs a separate LLM.",
+        "The reference code needs a CUDA GPU.",
+        "Non-English output is possible but the makers expect it to be poor.",
+        "Kyutai measured a WER of 3.82 on its English set, above Chatterbox (1.95) and Kyutai TTS (1.72)."
+      ],
+      "recommendations": [
+        "Give it the previous turns as context segments; the makers say it sounds best with context.",
+        "Run it through Transformers 4.52.1 or later with static cache and CUDA graphs for speed.",
+        "Treat it as a GPU component; it is not a fit for CPU-only embedded boards."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Sesame",
+          "where": {
+            "url": "https://huggingface.co/sesame/csm-1b",
+            "note": "model.safetensors; Transformers-format shards are also published."
+          },
+          "size_mb": 6211.19
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "pytorch",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Sesame",
+          "where": {
+            "url": "https://huggingface.co/sesame/csm-1b",
+            "note": "ckpt.pt for the reference generator."
+          },
+          "size_mb": 6219.62
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "pytorch"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Reference generator in SesameAILabs/csm; needs Llama-3.2-1B tokenizer access.",
+          "source_id": "github-sesameailabs-csm"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "cpu"
+          ],
+          "note": "Native since Transformers 4.52.1.",
+          "source_id": "github-sesameailabs-csm"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "wer",
+            "value": 3.82,
+            "setup": "English average WER, Kyutai DSM paper English long-form dialogs and monologues set"
+          },
+          "evidence": "independent",
+          "source_id": "arxiv-2509-08753",
+          "note": "Measured by Kyutai in its own paper."
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 74.44,
+            "setup": "Speaker similarity %, English, Kyutai DSM paper English long-form dialogs and monologues set"
+          },
+          "evidence": "independent",
+          "source_id": "arxiv-2509-08753",
+          "note": "Measured by Kyutai in its own paper."
+        }
+      ],
+      "sources": [
+        "github-sesameailabs-csm",
+        "hf-sesame-csm-1b",
+        "hf-api-sesame-csm-1b-files",
+        "blog-sesame-crossing-uncanny-valley",
+        "arxiv-2509-08753"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "kokoro-82m",
+      "name": "Kokoro-82M v1.0",
+      "family_id": "kokoro",
+      "license_id": "apache-2.0",
+      "architecture_id": "styletts-tts",
+      "about": {
+        "summary": "A very small Apache-licensed TTS model with 54 preset voices in 8 languages; fast enough for CPUs and browsers, but it cannot clone voices.",
+        "provenance": "hexgrad; StyleTTS 2 with an ISTFTNet decoder (decoder only, no diffusion); trained on a few hundred hours of permissive or non-copyrighted audio with IPA labels, for about 1000 A100 GPU hours.",
+        "released": "2025-01-27",
+        "card": "https://huggingface.co/hexgrad/Kokoro-82M",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 82,
+        "sample_rate": 24000,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "tts"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "capabilities": [],
+      "languages": [
+        "en",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "ja",
+        "pt",
+        "zh"
+      ],
+      "limitations": [
+        "There is no voice cloning; only the 54 released voice packs.",
+        "Pronunciation depends on the misaki G2P, with espeak-ng as fallback for unknown English words and some languages.",
+        "On a Raspberry Pi 4 it runs slower than real time (RTF about 3.2 with 4 threads in sherpa-onnx).",
+        "The sherpa-onnx multi-language export covers only Chinese and English voices."
+      ],
+      "recommendations": [
+        "Use an 8-bit ONNX export (86-92 MB) with ONNX Runtime or sherpa-onnx for CPU deployment.",
+        "Synthesize sentence by sentence so the first audio arrives while later sentences render.",
+        "On boards of Raspberry Pi 4 class, prefer Piper; Kokoro fits boards with faster cores or a GPU.",
+        "Use kokoro-js with Transformers.js for fully in-browser speech."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "pytorch",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "hexgrad",
+          "where": {
+            "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+            "note": "kokoro-v1_0.pth plus 54 voice .pt files."
+          },
+          "size_mb": 327.21
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "onnx",
+          "precision": "fp32",
+          "status": "community",
+          "publisher": "onnx-community",
+          "where": {
+            "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+            "note": "model.onnx."
+          },
+          "size_mb": 326
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "onnx",
+          "precision": "fp16",
+          "status": "community",
+          "publisher": "onnx-community",
+          "where": {
+            "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+            "note": "model_fp16.onnx."
+          },
+          "size_mb": 163
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "onnx",
+          "precision": "int8",
+          "status": "community",
+          "publisher": "onnx-community",
+          "where": {
+            "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+            "note": "model_quantized.onnx."
+          },
+          "size_mb": 92.4
+        },
+        {
+          "weights_key": {
+            "position": 5
+          },
+          "format": "onnx",
+          "precision": "q8f16",
+          "status": "community",
+          "publisher": "onnx-community",
+          "where": {
+            "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+            "note": "model_q8f16.onnx, mixed precision."
+          },
+          "size_mb": 86
+        },
+        {
+          "weights_key": {
+            "position": 6
+          },
+          "format": "onnx",
+          "precision": "fp32",
+          "status": "community",
+          "publisher": "k2-fsa (sherpa-onnx)",
+          "where": {
+            "url": "https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/kokoro.html",
+            "note": "kokoro-multi-lang-v1_0 (Chinese + English); an int8 v1_1 package also exists."
+          },
+          "size_mb": 310
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "pytorch"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "apple"
+          ],
+          "note": "pip package kokoro with misaki G2P.",
+          "source_id": "github-hexgrad-kokoro"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu"
+          ],
+          "note": "onnx-community exports.",
+          "source_id": "hf-onnx-community-kokoro-82m-v1-0-onnx"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers-js"
+          },
+          "support": "community",
+          "hardware": [
+            "browser"
+          ],
+          "note": "kokoro-js or Transformers.js text-to-speech pipeline.",
+          "source_id": "hf-onnx-community-kokoro-82m-v1-0-onnx"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sherpa-onnx"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "mobile"
+          ],
+          "note": "kokoro-multi-lang-v1_0 and v1_1 packages.",
+          "source_id": "sherpa-onnx-docs-kokoro"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "rtf",
+            "value": 3.191,
+            "setup": "sherpa-onnx kokoro-multi-lang-v1_0, 4 threads (7.635 with 1 thread)"
+          },
+          "evidence": "independent",
+          "source_id": "sherpa-onnx-docs-kokoro",
+          "hardware_id": "raspberry-pi-4b-cpu"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "rtf",
+            "value": 2.774,
+            "setup": "sherpa-onnx kokoro-en-v0_19, 4 threads"
+          },
+          "evidence": "independent",
+          "source_id": "sherpa-onnx-docs-kokoro",
+          "hardware_id": "raspberry-pi-4b-cpu"
+        }
+      ],
+      "sources": [
+        "hf-hexgrad-kokoro-82m",
+        "hf-api-hexgrad-kokoro-82m-files",
+        "github-hexgrad-kokoro",
+        "hf-onnx-community-kokoro-82m-v1-0-onnx",
+        "sherpa-onnx-docs-kokoro"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "kyutai-tts-1-6b-en-fr",
+      "name": "Kyutai TTS 1.6B en_fr",
+      "family_id": "kyutai-dsm",
+      "license_id": "cc-by-4.0",
+      "architecture_id": "codec-lm-tts",
+      "about": {
+        "summary": "A streaming English and French TTS built on delayed streams modelling: it starts speaking after the first few words of text, which suits LLM voice agents that emit text token by token.",
+        "provenance": "Kyutai; decoder-only hierarchical Transformer over Mimi codec tokens (12.5 Hz, 32 codebooks) with audio delayed 16 steps behind text; pretrained on about 2.5M hours of public audio with whisper-medium transcripts, 32 H100s; CFG distillation.",
+        "card": "https://huggingface.co/kyutai/tts-1.6b-en_fr",
+        "paper": "https://arxiv.org/abs/2509.08753",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 1800,
+        "decoder_m": 1000,
+        "sample_rate": 24000,
+        "streaming": "native"
+      },
+      "kinds": [
+        "tts"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "capabilities": [
+        "streaming",
+        "voice_cloning"
+      ],
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "limitations": [
+        "Voices come only from pre-computed embeddings in kyutai/tts-voices; you cannot clone from your own clip with the public weights.",
+        "The name says 1.6B but the card says it is 1.8B parameters (1B backbone plus a 600M depth transformer).",
+        "All published latency and throughput figures are on H100 GPUs; there is no CPU path.",
+        "Only English and French are supported."
+      ],
+      "recommendations": [
+        "Run it with Kyutai's Rust moshi-server on a GPU when you need first audio in about 150-200 ms.",
+        "On Apple silicon use the MLX implementation with --quantize 8 or 4 if it falls behind real time.",
+        "Feed LLM text as it streams; the model is built to start from partial text."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Kyutai",
+          "where": {
+            "url": "https://huggingface.co/kyutai/tts-1.6b-en_fr",
+            "note": "dsm_tts model plus the Mimi tokenizer (384.6 MB)."
+          },
+          "size_mb": 3683.72
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "pytorch"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "moshi package; tts_pytorch_streaming.py for full streaming.",
+          "source_id": "github-kyutai-labs-delayed-streams-modeling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "moshi-server"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Rust websocket server used for Unmute.",
+          "source_id": "github-kyutai-labs-delayed-streams-modeling"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "moshi-mlx with optional 8-bit or 4-bit quantization.",
+          "source_id": "github-kyutai-labs-delayed-streams-modeling"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "first_partial_ms",
+            "value": 150,
+            "setup": "Time to first audio, 1.8B model, batch 1 (RTF 3.2)"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2509-08753",
+          "hardware_id": "nvidia-h100"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "first_partial_ms",
+            "value": 403,
+            "setup": "Time to first audio, batch 64 (RTF 2.1, throughput 137.3)"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2509-08753",
+          "hardware_id": "nvidia-h100"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "wer",
+            "value": 1.72,
+            "setup": "English average, long-form, Kyutai DSM paper English long-form dialogs and monologues set"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2509-08753"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "wer",
+            "value": 2.96,
+            "setup": "French average, long-form, Kyutai DSM paper English long-form dialogs and monologues set"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2509-08753"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 80.9,
+            "setup": "Speaker similarity %, English, turn-by-turn, Kyutai DSM paper English long-form dialogs and monologues set"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2509-08753"
+        }
+      ],
+      "sources": [
+        "hf-kyutai-tts-1-6b-en-fr",
+        "hf-api-kyutai-tts-1-6b-en-fr-files",
+        "github-kyutai-labs-delayed-streams-modeling",
+        "arxiv-2509-08753"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "moshiko",
+      "name": "Moshi (Moshiko)",
+      "family_id": "moshi",
+      "license_id": "cc-by-4.0",
+      "architecture_id": "full-duplex-codec-lm",
+      "about": {
+        "summary": "Kyutai's full-duplex spoken dialogue model: it listens and speaks at the same time over two Mimi audio streams plus an inner text monologue, with 160 ms theoretical and about 200 ms practical latency.",
+        "provenance": "Kyutai; 7B Temporal Transformer initialised from the Helium 7B text LLM, a small Depth Transformer over codebooks, and the Mimi streaming codec; fine-tuned on a synthetic male voice (Moshiko) and a female one (Moshika); trained on 1016 H100 GPUs.",
+        "card": "https://huggingface.co/kyutai/moshiko-pytorch-bf16",
+        "paper": "https://arxiv.org/abs/2410.00037",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 8000,
+        "sample_rate": 24000,
+        "streaming": "native"
+      },
+      "kinds": [
+        "speech_to_speech",
+        "realtime_conversation"
+      ],
+      "inputs": [
+        "audio"
+      ],
+      "outputs": [
+        "audio",
+        "text"
+      ],
+      "capabilities": [
+        "full_duplex",
+        "streaming",
+        "fine_tuning"
+      ],
+      "languages": [
+        "en"
+      ],
+      "limitations": [
+        "English only, with one voice per checkpoint.",
+        "The makers say its abilities are limited for complex tasks and it cannot call tools.",
+        "Spoken QA accuracy is well below its own text model (Web Questions 26.6 against 32.3 for Helium text).",
+        "The PyTorch version is not quantized and needs a GPU with about 24 GB of memory.",
+        "Conversation context is a few minutes (5 min in the paper's experiments)."
+      ],
+      "recommendations": [
+        "Use the Rust/Candle q8 build on a CUDA GPU, or the MLX q4/q8 builds on Apple silicon, for local use.",
+        "Treat it as a research baseline for full-duplex behaviour, not as an assistant that must follow instructions or use tools.",
+        "Do not plan on CPU-only boards; all published latency figures are for GPUs."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Kyutai",
+          "where": {
+            "url": "https://huggingface.co/kyutai/moshiko-pytorch-bf16",
+            "note": "PyTorch bf16, with the Mimi tokenizer (384.6 MB)."
+          },
+          "size_mb": 15375.5
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "safetensors",
+          "precision": "int8",
+          "status": "official",
+          "publisher": "Kyutai",
+          "where": {
+            "url": "https://huggingface.co/kyutai/moshiko-pytorch-q8",
+            "note": "PyTorch int8, marked experimental."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "mlx",
+          "precision": "q4",
+          "status": "official",
+          "publisher": "Kyutai",
+          "where": {
+            "url": "https://huggingface.co/kyutai/moshiko-mlx-q4",
+            "note": "MLX 4-bit."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "mlx",
+          "precision": "q8",
+          "status": "official",
+          "publisher": "Kyutai",
+          "where": {
+            "url": "https://huggingface.co/kyutai/moshiko-mlx-q8",
+            "note": "MLX 8-bit."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 5
+          },
+          "format": "safetensors",
+          "precision": "int8",
+          "status": "official",
+          "publisher": "Kyutai",
+          "where": {
+            "url": "https://huggingface.co/kyutai/moshiko-candle-q8",
+            "note": "Rust/Candle int8."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "pytorch"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "python -m moshi.server with web UI; about 24 GB of GPU memory.",
+          "source_id": "github-kyutai-labs-moshi"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "mlx"
+          },
+          "support": "official",
+          "hardware": [
+            "apple"
+          ],
+          "note": "moshi_mlx, tested on a MacBook Pro M3; q4, q8 and bf16.",
+          "source_id": "github-kyutai-labs-moshi"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "moshi-server"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "cpu"
+          ],
+          "note": "Rust implementation for production; CUDA support with nvcc.",
+          "source_id": "github-kyutai-labs-moshi"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "first_partial_ms",
+            "value": 200,
+            "setup": "Practical overall latency (theoretical 160 ms: 80 ms Mimi frame + 80 ms acoustic delay)"
+          },
+          "evidence": "published",
+          "source_id": "github-kyutai-labs-moshi",
+          "hardware_id": "nvidia-l4"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 26.6,
+            "setup": "Spoken Web Questions accuracy %, paper Table 8"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2410-00037"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 62.3,
+            "setup": "Spoken LlaMA Questions accuracy %, paper Table 8"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2410-00037"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 22.8,
+            "setup": "Audio TriviaQA accuracy %, paper Table 8"
+          },
+          "evidence": "published",
+          "source_id": "arxiv-2410-00037"
+        }
+      ],
+      "sources": [
+        "github-kyutai-labs-moshi",
+        "arxiv-2410-00037",
+        "hf-kyutai-moshiko-pytorch-bf16",
+        "hf-api-moshiko-files"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "orpheus-3b-0-1-ft",
+      "name": "Orpheus TTS 3B 0.1 (finetune-prod)",
+      "family_id": "orpheus",
+      "license_id": "apache-2.0",
+      "architecture_id": "codec-lm-tts",
+      "about": {
+        "summary": "A Llama-3.2-3B language model fine-tuned to emit SNAC audio tokens, with eight English voices and emotive tags such as <laugh> and <sigh>; streams audio with about 200 ms latency on a GPU per the makers.",
+        "provenance": "Canopy Labs; pretrained on 100k+ hours of English speech, then fine-tuned for everyday TTS; decodes with the 24 kHz SNAC codec. A multilingual research family (7 pairs) followed in April 2025.",
+        "released": "2025-03-18",
+        "card": "https://huggingface.co/canopylabs/orpheus-3b-0.1-ft",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 3000,
+        "sample_rate": 24000,
+        "streaming": "chunked"
+      },
+      "kinds": [
+        "tts"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "capabilities": [
+        "voice_cloning",
+        "emotion",
+        "fine_tuning"
+      ],
+      "languages": [
+        "en"
+      ],
+      "limitations": [
+        "A 3B model needs a GPU for real-time speech in the reference vLLM path.",
+        "Weights are gated on Hugging Face behind an information-sharing agreement.",
+        "Kyutai's independent test found a higher WER (3.51) and much lower speaker similarity (38.86%) than other open TTS models.",
+        "The 200 ms latency is the makers' claim with no stated hardware."
+      ],
+      "recommendations": [
+        "On CPU-only machines use orpheus-cpp, the llama.cpp backend the makers document, with a quantized GGUF.",
+        "Keep max_model_len at 2048 or more, as in the makers' example.",
+        "Choose it when expressive tags matter more than small size; for small boards, Piper or Kokoro fit far better."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Canopy Labs",
+          "where": {
+            "url": "https://huggingface.co/canopylabs/orpheus-3b-0.1-ft",
+            "note": "Gated; fine-tuned production model."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "safetensors",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Canopy Labs",
+          "where": {
+            "url": "https://huggingface.co/canopylabs/orpheus-tts-0.1-pretrained",
+            "note": "Pretrained base for your own fine-tunes."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "vllm"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "orpheus-speech package uses vLLM; the makers pin vllm 0.7.3 to avoid a bug.",
+          "source_id": "github-canopyai-orpheus-tts"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "apple"
+          ],
+          "note": "orpheus-cpp with llama-cpp-python, documented by the makers for no-GPU streaming.",
+          "source_id": "github-orpheus-no-gpu"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "wer",
+            "value": 3.51,
+            "setup": "English average WER, Kyutai DSM paper English long-form dialogs and monologues set"
+          },
+          "evidence": "independent",
+          "source_id": "arxiv-2509-08753",
+          "note": "Measured by Kyutai in its own paper."
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 38.86,
+            "setup": "Speaker similarity %, English, Kyutai DSM paper English long-form dialogs and monologues set"
+          },
+          "evidence": "independent",
+          "source_id": "arxiv-2509-08753",
+          "note": "Measured by Kyutai in its own paper."
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "first_partial_ms",
+            "value": 200,
+            "setup": "Makers' claim: ~200 ms streaming latency, ~100 ms with input streaming; hardware not stated"
+          },
+          "evidence": "published",
+          "source_id": "github-canopyai-orpheus-tts"
+        }
+      ],
+      "sources": [
+        "github-canopyai-orpheus-tts",
+        "hf-canopylabs-orpheus-3b-0-1-ft",
+        "github-orpheus-no-gpu",
+        "github-orpheus-decoder",
+        "arxiv-2509-08753"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "piper-en-us-lessac-medium",
+      "name": "Piper en_US-lessac-medium",
+      "family_id": "piper",
+      "license_id": "piper-voice-dataset",
+      "architecture_id": "vits-tts",
+      "about": {
+        "summary": "The reference medium-quality American English Piper voice: a single-speaker VITS model exported to ONNX that runs faster than real time on a Raspberry Pi 4 CPU.",
+        "provenance": "Piper project (Rhasspy, now the Open Home Foundation); trained from scratch on the Blizzard Challenge 2013 'lessac' dataset from the University of Edinburgh CSTR. Other voices are often fine-tuned from this checkpoint.",
+        "card": "https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/lessac/medium/MODEL_CARD",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 15.7,
+        "sample_rate": 22050,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "tts"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "capabilities": [
+        "fine_tuning"
+      ],
+      "languages": [
+        "en"
+      ],
+      "limitations": [
+        "One fixed voice with no cloning and little control over emotion or style.",
+        "Pronunciation comes from espeak-ng phonemes, which can mispronounce names and rare words.",
+        "The Piper project grants no licence over voices; the voice's rights follow its dataset's licence, which you must check before commercial use.",
+        "The makers state no parameter count; 15.7M is this collection's count of the ONNX weights.",
+        "The Piper engine is GPL-3.0-or-later, which matters if you link it into closed software."
+      ],
+      "recommendations": [
+        "Use it as the default local voice on small ARM boards; sherpa-onnx measured RTF 0.36 on a Raspberry Pi 4 with 4 threads.",
+        "Run it through sherpa-onnx if you need a non-GPL runtime or a WebAssembly build.",
+        "Warm-start new voices from the lessac medium checkpoint, as the training guide recommends."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "onnx",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Piper (Rhasspy / Open Home Foundation)",
+          "where": {
+            "url": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium",
+            "note": "en_US-lessac-medium.onnx plus .onnx.json config."
+          },
+          "size_mb": 63.2
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "onnx",
+          "precision": "fp32",
+          "status": "community",
+          "publisher": "k2-fsa (sherpa-onnx)",
+          "where": {
+            "url": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models",
+            "note": "vits-piper-en_US-lessac-medium package with espeak-ng data."
+          },
+          "size_mb": 63.15
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "piper"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu"
+          ],
+          "note": "piper-tts Python package, C/C++ libpiper, CLI and HTTP server; embeds espeak-ng.",
+          "source_id": "github-ohf-voice-piper1-gpl"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu"
+          ],
+          "note": "Voices are exported for ONNX Runtime.",
+          "source_id": "github-piper1-gpl-voices"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sherpa-onnx"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "mobile",
+            "browser"
+          ],
+          "note": "Piper voices in sherpa-onnx, including WebAssembly demos.",
+          "source_id": "sherpa-onnx-docs-vits"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "rtf",
+            "value": 0.357,
+            "setup": "sherpa-onnx, 4 threads (0.774 with 1 thread), sentence 'Friends fell out often...'"
+          },
+          "evidence": "independent",
+          "source_id": "sherpa-onnx-docs-vits",
+          "hardware_id": "raspberry-pi-4b-cpu"
+        }
+      ],
+      "sources": [
+        "hf-piper-lessac-medium-model-card",
+        "hf-api-piper-lessac-medium-files",
+        "hf-rhasspy-piper-voices",
+        "github-ohf-voice-piper1-gpl",
+        "github-piper1-gpl-voices",
+        "github-piper1-gpl-licensing",
+        "github-piper1-gpl-training",
+        "github-sherpa-onnx-release-vits-piper-lessac-medium",
+        "sherpa-onnx-docs-vits"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "ultravox-v0-5-llama-3-2-1b",
+      "name": "Ultravox v0.5 (Llama 3.2 1B)",
+      "family_id": "ultravox",
+      "license_id": "mit",
+      "architecture_id": "speech-llm",
+      "about": {
+        "summary": "The smallest Ultravox: speech goes through a Whisper encoder and adapter into Llama-3.2-1B-Instruct, and llama.cpp can run it as GGUF on ordinary CPUs.",
+        "provenance": "Fixie.ai; whisper-large-v3-turbo encoder fine-tuned with an adapter on Llama3.2-1B-Instruct; trained on 8x H100 GPUs. The repository's 0.7B figure covers the encoder and adapter.",
+        "card": "https://huggingface.co/fixie-ai/ultravox-v0_5-llama-3_2-1b",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 700,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "audio_understanding",
+        "speech_translation"
+      ],
+      "inputs": [
+        "text",
+        "audio"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "translation"
+      ],
+      "limitations": [
+        "Reasoning is weak at this size: Big Bench Audio 39.14 against 91.80 for v0.7.",
+        "Speech translation quality is low (CoVoST2 en-de 14.21).",
+        "It outputs text only.",
+        "The Ultravox repository is MIT, but it loads Meta's Llama 3.2 weights, whose own licence also applies."
+      ],
+      "recommendations": [
+        "Run the ggml-org GGUF in llama.cpp when you want one small model for spoken commands on a CPU.",
+        "Compare it with a cascade of a small ASR model and a small LLM before choosing; the cascade is easier to debug."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Fixie.ai",
+          "where": {
+            "url": "https://huggingface.co/fixie-ai/ultravox-v0_5-llama-3_2-1b",
+            "note": "Encoder and adapter; Llama weights from Meta."
+          }
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "gguf",
+          "precision": "various",
+          "status": "community",
+          "publisher": "ggml-org",
+          "where": {
+            "url": "https://huggingface.co/ggml-org/ultravox-v0_5-llama-3_2-1b-GGUF",
+            "note": "llama.cpp multimodal GGUF."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "cpu"
+          ],
+          "note": "Transformers pipeline with trust_remote_code.",
+          "source_id": "hf-fixie-ai-ultravox-v0-5-llama-3-2-1b"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "llama-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu",
+            "apple"
+          ],
+          "note": "Listed as a supported audio model in llama.cpp's multimodal docs.",
+          "source_id": "github-ggml-org-llama-cpp-multimodal"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 39.14,
+            "setup": "Big Bench Audio accuracy %"
+          },
+          "evidence": "published",
+          "source_id": "hf-fixie-ai-ultravox-v0-5-llama-3-2-1b"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "bleu",
+            "value": 14.21,
+            "setup": "CoVoST2 en-de (metric label not given on the card)"
+          },
+          "evidence": "published",
+          "source_id": "hf-fixie-ai-ultravox-v0-5-llama-3-2-1b",
+          "benchmark_id": "covost2"
+        }
+      ],
+      "sources": [
+        "hf-fixie-ai-ultravox-v0-5-llama-3-2-1b",
+        "github-ggml-org-llama-cpp-multimodal",
+        "github-fixie-ai-ultravox"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "ultravox-v0-7-glm-4-6",
+      "name": "Ultravox v0.7 (GLM 4.6)",
+      "family_id": "ultravox",
+      "license_id": "mit",
+      "architecture_id": "speech-llm",
+      "about": {
+        "summary": "Fixie's newest Ultravox: a Whisper encoder and adapter that feed speech straight into a frozen GLM 4.6 LLM, so audio goes in and streaming text comes out with no separate ASR step.",
+        "provenance": "Fixie.ai; whisper-large-v3-turbo encoder fine-tuned with a trained multimodal adapter on a frozen GLM 4.6 (357B); trained on 8x B200 GPUs. The repository holds the 0.7B encoder and adapter; the LLM is loaded separately.",
+        "card": "https://huggingface.co/fixie-ai/ultravox-v0_7-glm-4_6",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 700,
+        "decoder_m": 357000,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "audio_understanding",
+        "realtime_conversation",
+        "speech_translation"
+      ],
+      "inputs": [
+        "text",
+        "audio"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "translation",
+        "reasoning"
+      ],
+      "limitations": [
+        "It gives text only; a TTS is still needed for speech output.",
+        "The GLM 4.6 LLM has 357B parameters, far beyond commodity hardware.",
+        "The makers publish no latency figures on the card.",
+        "The 0.7B figure covers only the encoder and adapter in the repository."
+      ],
+      "recommendations": [
+        "For local use, pick a smaller Ultravox such as v0.5 on Llama 3.2 1B, which llama.cpp supports, rather than v0.7.",
+        "Pair it with a streaming TTS and a turn detector; it replaces only the ASR and LLM stages."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "safetensors",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "Fixie.ai",
+          "where": {
+            "url": "https://huggingface.co/fixie-ai/ultravox-v0_7-glm-4_6",
+            "note": "Encoder and adapter; GLM 4.6 weights come from zai-org."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "Transformers pipeline with trust_remote_code.",
+          "source_id": "hf-fixie-ai-ultravox-v0-7-glm-4-6"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 91.8,
+            "setup": "Big Bench Audio accuracy %, without reasoning (97.00 with reasoning; gpt4o-audio 82.80)"
+          },
+          "evidence": "published",
+          "source_id": "hf-fixie-ai-ultravox-v0-7-glm-4-6"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 87.05,
+            "setup": "VoiceBench overall, without reasoning (90.75 with)"
+          },
+          "evidence": "published",
+          "source_id": "hf-fixie-ai-ultravox-v0-7-glm-4-6",
+          "benchmark_id": "voicebench"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "wer",
+            "value": 2.28,
+            "setup": "LibriSpeech (split not stated)"
+          },
+          "evidence": "published",
+          "source_id": "hf-fixie-ai-ultravox-v0-7-glm-4-6"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "bleu",
+            "value": 35.44,
+            "setup": "CoVoST2 en-de"
+          },
+          "evidence": "published",
+          "source_id": "hf-fixie-ai-ultravox-v0-7-glm-4-6",
+          "benchmark_id": "covost2"
+        }
+      ],
+      "sources": [
+        "github-fixie-ai-ultravox",
+        "hf-fixie-ai-ultravox-v0-7-glm-4-6",
+        "hf-collection-ultravox-v07",
+        "hf-collection-ultravox-v06",
+        "hf-zai-org-glm-4-6"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    }
+  ]
+}

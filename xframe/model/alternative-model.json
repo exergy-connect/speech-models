@@ -1,0 +1,167 @@
+{
+  "name": "Alternative Model",
+  "version": "27.01.01.1",
+  "author": "Exergy ∞ LLC",
+  "description": "The adjacent possible for micro-root's speech recognition: each model that could take Canary-1B v2's place in the connector, and what the change would gain, lose and cost on micro-root's boards.",
+  "entities": [
+    {
+      "name": "alternative",
+      "brief": "A possible replacement for Canary in micro-root",
+      "primary_key": "alternative_id",
+      "description": "One model considered as micro-root's recognizer. Memory and latency on the boards are micro-root measurements where the model already runs there, and otherwise estimates scaled from Canary's own measurements; the estimate method is in note.",
+      "fields": [
+        {
+          "name": "alternative_id",
+          "description": "Unique identifier, usually the model id.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "model_id",
+          "description": "The model.",
+          "type": {
+            "primitive": "string",
+            "foreignKeys": [
+              {
+                "entity": "model"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "description": "'in_use' (Canary), 'in_micro_root' (already runs in another engine), 'port_needed' (an architecture micro-root has most parts for), 'new_work' (needs a new architecture in Zig), 'out_of_reach' (too large for the boards).",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "in_use",
+              "in_micro_root",
+              "port_needed",
+              "new_work",
+              "out_of_reach"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "fit",
+          "description": "How it would fit the boards.",
+          "type": {
+            "composite": [
+              {
+                "name": "weights_mb",
+                "description": "Weights micro-root would load, in MB.",
+                "type": {
+                  "primitive": "number",
+                  "min": 0
+                },
+                "required": false
+              },
+              {
+                "name": "orange_pi",
+                "description": "Verdict for the Orange Pi 5B: 'better', 'similar', 'worse' or 'no'.",
+                "type": {
+                  "primitive": "string",
+                  "enum": [
+                    "better",
+                    "similar",
+                    "worse",
+                    "no"
+                  ]
+                },
+                "required": true
+              },
+              {
+                "name": "t480",
+                "description": "Verdict for the ThinkPad T480: 'better', 'similar', 'worse' or 'no'.",
+                "type": {
+                  "primitive": "string",
+                  "enum": [
+                    "better",
+                    "similar",
+                    "worse",
+                    "no"
+                  ]
+                },
+                "required": true
+              },
+              {
+                "name": "latency_ms",
+                "description": "Estimated or measured recognition time for a 2 s command on the Orange Pi 5B, in ms.",
+                "type": {
+                  "primitive": "number",
+                  "min": 0
+                },
+                "required": false
+              },
+              {
+                "name": "evidence",
+                "description": "Whether latency_ms is measured on micro-root or estimated.",
+                "type": {
+                  "primitive": "string",
+                  "enum": [
+                    "published",
+                    "independent",
+                    "micro_root",
+                    "estimate"
+                  ]
+                },
+                "required": true
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "summary",
+          "description": "What the switch would mean, in one or two sentences.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "note",
+          "description": "How the figures were obtained.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "gains",
+          "description": "What micro-root would gain.",
+          "type": {
+            "array": {
+              "primitive": "string"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "losses",
+          "description": "What micro-root would lose.",
+          "type": {
+            "array": {
+              "primitive": "string"
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "work",
+          "description": "What micro-root would have to build or change.",
+          "type": {
+            "array": {
+              "primitive": "string"
+            }
+          },
+          "required": false
+        }
+      ]
+    }
+  ]
+}

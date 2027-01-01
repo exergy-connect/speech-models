@@ -1,0 +1,311 @@
+{
+  "name": "Reference Model",
+  "version": "27.01.01.1",
+  "author": "Exergy ∞ LLC",
+  "description": "Languages, licences, benchmarks, hardware and runtimes that model records point at.",
+  "entities": [
+    {
+      "name": "language",
+      "brief": "A language",
+      "primary_key": "language_id",
+      "description": "A language a model supports, by ISO 639-1 code where there is one, else ISO 639-3.",
+      "fields": [
+        {
+          "name": "language_id",
+          "description": "ISO 639-1 code, e.g. 'en', or ISO 639-3 where there is no two-letter code.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "English name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "license",
+      "brief": "A licence",
+      "primary_key": "license_id",
+      "description": "A licence under which weights are published.",
+      "fields": [
+        {
+          "name": "license_id",
+          "description": "Identifier, SPDX where there is one, lower-case, e.g. 'cc-by-4.0'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "commercial",
+          "description": "True when the licence allows commercial use without a separate agreement.",
+          "type": {
+            "primitive": "boolean"
+          },
+          "required": true
+        },
+        {
+          "name": "url",
+          "description": "Licence text.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "note",
+          "description": "Conditions that matter in practice, such as attribution or use limits.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "benchmark",
+      "brief": "A test set or leaderboard",
+      "primary_key": "benchmark_id",
+      "description": "A test set, or a leaderboard average over several, that results refer to.",
+      "fields": [
+        {
+          "name": "benchmark_id",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'librispeech-test-clean'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "kind",
+          "description": "What it measures.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "asr_english",
+              "asr_multilingual",
+              "asr_leaderboard",
+              "speech_translation",
+              "language_model",
+              "tts",
+              "audio_understanding",
+              "micro_root_fixture"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "audio",
+          "description": "What the audio is: read, conversational, accented, noisy, meetings; or what the tasks are.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "url",
+          "description": "Where the set or leaderboard is published.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "note",
+          "description": "How results on it are computed, e.g. text normalization.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "hardware",
+      "brief": "A machine or accelerator",
+      "primary_key": "hardware_id",
+      "description": "Hardware that speed and memory figures were measured on. micro-root's own targets are marked.",
+      "fields": [
+        {
+          "name": "hardware_id",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'orange-pi-5b-npu'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "kind",
+          "description": "Kind of processor.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "cpu",
+              "nvidia_gpu",
+              "other_gpu",
+              "npu",
+              "apple",
+              "mixed"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "memory_mb",
+          "description": "Memory available to models on it, in MiB, when known.",
+          "type": {
+            "primitive": "number",
+            "min": 0
+          },
+          "required": false
+        },
+        {
+          "name": "micro_root",
+          "description": "True for a target micro-root boots on.",
+          "type": {
+            "primitive": "boolean"
+          },
+          "required": true
+        },
+        {
+          "name": "note",
+          "description": "Clock, cores and other conditions.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "runtime",
+      "brief": "An inference runtime",
+      "primary_key": "runtime_id",
+      "description": "Software that runs models: a framework, an inference engine or a browser runtime.",
+      "fields": [
+        {
+          "name": "runtime_id",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'whisper-cpp'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "kind",
+          "description": "What kind of runtime.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "framework",
+              "engine",
+              "server",
+              "browser",
+              "embedded"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "summary",
+          "description": "What it is and what it is good at.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "url",
+          "description": "Repository or home page.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "formats",
+          "description": "Weight formats it loads.",
+          "type": {
+            "array": {
+              "primitive": "string",
+              "enum": [
+                "safetensors",
+                "nemo",
+                "pytorch",
+                "gguf",
+                "ggml",
+                "onnx",
+                "tensorrt",
+                "ctranslate2",
+                "mlx",
+                "openvino",
+                "rknn",
+                "coreml",
+                "tflite",
+                "other"
+              ]
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "hardware",
+          "description": "Hardware it runs on.",
+          "type": {
+            "array": {
+              "primitive": "string",
+              "enum": [
+                "cpu",
+                "nvidia_gpu",
+                "other_gpu",
+                "apple",
+                "npu",
+                "browser",
+                "mobile"
+              ]
+            }
+          },
+          "required": false
+        }
+      ]
+    }
+  ]
+}

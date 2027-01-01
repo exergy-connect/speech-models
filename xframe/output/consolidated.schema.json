@@ -1,0 +1,1366 @@
+{
+  "$schema": "https://json-schema.org/draft-2020-12/schema",
+  "title": "Consolidated Data Model",
+  "description": "Consolidated entity schemas from data model files",
+  "$defs": {
+    "alternative": {
+      "type": "object",
+      "properties": {
+        "alternative_id": {
+          "type": "string",
+          "description": "Unique identifier, usually the model id."
+        },
+        "model_id": {
+          "type": "string",
+          "description": "The model.",
+          "x-foreignKeys": [
+            {
+              "entity": "model"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "description": "'in_use' (Canary), 'in_micro_root' (already runs in another engine), 'port_needed' (an architecture micro-root has most parts for), 'new_work' (needs a new architecture in Zig), 'out_of_reach' (too large for the boards).",
+          "enum": [
+            "in_use",
+            "in_micro_root",
+            "port_needed",
+            "new_work",
+            "out_of_reach"
+          ]
+        },
+        "fit": {
+          "type": "object",
+          "properties": {
+            "weights_mb": {
+              "type": "number",
+              "description": "Weights micro-root would load, in MB.",
+              "minimum": 0
+            },
+            "orange_pi": {
+              "type": "string",
+              "description": "Verdict for the Orange Pi 5B: 'better', 'similar', 'worse' or 'no'.",
+              "enum": [
+                "better",
+                "similar",
+                "worse",
+                "no"
+              ]
+            },
+            "t480": {
+              "type": "string",
+              "description": "Verdict for the ThinkPad T480: 'better', 'similar', 'worse' or 'no'.",
+              "enum": [
+                "better",
+                "similar",
+                "worse",
+                "no"
+              ]
+            },
+            "latency_ms": {
+              "type": "number",
+              "description": "Estimated or measured recognition time for a 2 s command on the Orange Pi 5B, in ms.",
+              "minimum": 0
+            },
+            "evidence": {
+              "type": "string",
+              "description": "Whether latency_ms is measured on micro-root or estimated.",
+              "enum": [
+                "published",
+                "independent",
+                "micro_root",
+                "estimate"
+              ]
+            }
+          },
+          "required": [
+            "orange_pi",
+            "t480",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "description": "How it would fit the boards."
+        },
+        "summary": {
+          "type": "string",
+          "description": "What the switch would mean, in one or two sentences."
+        },
+        "note": {
+          "type": "string",
+          "description": "How the figures were obtained."
+        },
+        "gains": {
+          "type": "array",
+          "description": "What micro-root would gain.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "losses": {
+          "type": "array",
+          "description": "What micro-root would lose.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "work": {
+          "type": "array",
+          "description": "What micro-root would have to build or change.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "One model considered as micro-root's recognizer. Memory and latency on the boards are micro-root measurements where the model already runs there, and otherwise estimates scaled from Canary's own measurements; the estimate method is in note.",
+      "required": [
+        "alternative_id",
+        "model_id",
+        "status",
+        "fit",
+        "summary"
+      ],
+      "x-primaryKey": "alternative_id"
+    },
+    "architecture": {
+      "type": "object",
+      "properties": {
+        "architecture_id": {
+          "type": "string",
+          "description": "Unique identifier, lower-case with hyphens."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name."
+        },
+        "group": {
+          "type": "string",
+          "description": "Broad kind: 'encoder_decoder' (attention decoder over an audio encoder), 'transducer' (RNN-T or TDT), 'ctc', 'speech_llm' (audio encoder feeding a language model), 'decoder_only' (text language model), 'codec_lm' (language model over audio codec tokens), 'tts_acoustic' (text to spectrogram or waveform), 'classifier'.",
+          "enum": [
+            "encoder_decoder",
+            "transducer",
+            "ctc",
+            "speech_llm",
+            "decoder_only",
+            "codec_lm",
+            "tts_acoustic",
+            "classifier"
+          ]
+        },
+        "streaming": {
+          "type": "string",
+          "description": "Whether the design can emit partial results as audio arrives.",
+          "enum": [
+            "native",
+            "chunked",
+            "offline",
+            "not_applicable"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "description": "How it works, in two or three sentences."
+        },
+        "page": {
+          "type": "string",
+          "description": "Path of its page in this repository, e.g. 'architectures/transducer.md'."
+        },
+        "sources": {
+          "type": "array",
+          "description": "Sources read.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "A design such as a FastConformer encoder with a Transformer decoder, or a Token-and-Duration Transducer.",
+      "required": [
+        "architecture_id",
+        "name",
+        "group",
+        "streaming",
+        "summary"
+      ],
+      "x-primaryKey": "architecture_id"
+    },
+    "organization": {
+      "type": "object",
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'nvidia'."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name as the organization writes it."
+        },
+        "kind": {
+          "type": "string",
+          "description": "What kind of organization.",
+          "enum": [
+            "company",
+            "lab",
+            "university",
+            "community"
+          ]
+        },
+        "country": {
+          "type": "string",
+          "description": "Country of its headquarters, in English."
+        },
+        "url": {
+          "type": "string",
+          "description": "Home page."
+        }
+      },
+      "description": "A company, lab, university or community that publishes models or runtimes.",
+      "required": [
+        "organization_id",
+        "name",
+        "kind"
+      ],
+      "x-primaryKey": "organization_id"
+    },
+    "family": {
+      "type": "object",
+      "properties": {
+        "family_id": {
+          "type": "string",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'whisper'."
+        },
+        "name": {
+          "type": "string",
+          "description": "Family name."
+        },
+        "organization_id": {
+          "type": "string",
+          "description": "Who makes it.",
+          "x-foreignKeys": [
+            {
+              "entity": "organization"
+            }
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "description": "What the family is."
+        },
+        "url": {
+          "type": "string",
+          "description": "Home page or main repository."
+        }
+      },
+      "description": "Related checkpoints that share a name and design, such as Whisper or Parakeet.",
+      "required": [
+        "family_id",
+        "name",
+        "organization_id",
+        "summary"
+      ],
+      "x-primaryKey": "family_id"
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'canary-1b-v2'."
+        },
+        "name": {
+          "type": "string",
+          "description": "The model's name as its makers write it."
+        },
+        "family_id": {
+          "type": "string",
+          "description": "The family the model belongs to.",
+          "x-foreignKeys": [
+            {
+              "entity": "family"
+            }
+          ]
+        },
+        "license_id": {
+          "type": "string",
+          "description": "Licence of the weights.",
+          "x-foreignKeys": [
+            {
+              "entity": "license"
+            }
+          ]
+        },
+        "architecture_id": {
+          "type": "string",
+          "description": "The architecture the model is built on.",
+          "x-foreignKeys": [
+            {
+              "entity": "architecture"
+            }
+          ]
+        },
+        "about": {
+          "type": "object",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "One or two sentences on what the model is for and what sets it apart."
+            },
+            "provenance": {
+              "type": "string",
+              "description": "Who made it and from what: base model, training data as the makers describe it."
+            },
+            "released": {
+              "type": "string",
+              "format": "date",
+              "description": "Day the weights were first published, as YYYY-MM-DD."
+            },
+            "card": {
+              "type": "string",
+              "description": "Address of the official model card or repository."
+            },
+            "paper": {
+              "type": "string",
+              "description": "Address of the paper or technical report, when there is one."
+            },
+            "verified": {
+              "type": "string",
+              "format": "date",
+              "description": "Day the facts in this record were last checked against their sources."
+            }
+          },
+          "required": [
+            "summary",
+            "verified"
+          ],
+          "additionalProperties": false,
+          "description": "Identity and provenance."
+        },
+        "build": {
+          "type": "object",
+          "properties": {
+            "parameters_m": {
+              "type": "number",
+              "description": "Parameters in millions, as the makers state them.",
+              "minimum": 0
+            },
+            "encoder_m": {
+              "type": "number",
+              "description": "Parameters of the audio or vision encoder in millions, when stated.",
+              "minimum": 0
+            },
+            "decoder_m": {
+              "type": "number",
+              "description": "Parameters of the decoder or language model in millions, when stated.",
+              "minimum": 0
+            },
+            "sample_rate": {
+              "type": "integer",
+              "description": "Audio sample rate the model takes, in Hz.",
+              "minimum": 0
+            },
+            "max_audio_s": {
+              "type": "number",
+              "description": "Longest audio in one pass, in seconds; longer audio is chunked.",
+              "minimum": 0
+            },
+            "context": {
+              "type": "integer",
+              "description": "Context window in tokens, for models with a language-model decoder.",
+              "minimum": 0
+            },
+            "streaming": {
+              "type": "string",
+              "description": "How the model handles live audio: 'native' (built to emit partial results as audio arrives), 'chunked' (runs on overlapping windows) or 'offline' (needs the whole utterance).",
+              "enum": [
+                "native",
+                "chunked",
+                "offline",
+                "not_applicable"
+              ]
+            }
+          },
+          "required": [
+            "parameters_m"
+          ],
+          "additionalProperties": false,
+          "description": "Size and input limits."
+        },
+        "kinds": {
+          "type": "array",
+          "description": "What the model does.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "asr",
+              "speech_translation",
+              "llm",
+              "slm",
+              "multimodal",
+              "speech_to_speech",
+              "tts",
+              "audio_understanding",
+              "realtime_conversation",
+              "vad",
+              "diarization",
+              "turn_detection",
+              "phone_recognition"
+            ]
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "description": "Modalities the model takes in.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "text",
+              "audio",
+              "image",
+              "video"
+            ]
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "description": "Modalities the model gives out.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "text",
+              "audio",
+              "image",
+              "video"
+            ]
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "description": "Features the makers document.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "transcription",
+              "translation",
+              "language_id",
+              "punctuation",
+              "word_timestamps",
+              "segment_timestamps",
+              "streaming",
+              "interim_results",
+              "end_of_utterance",
+              "long_form",
+              "context_biasing",
+              "diarization",
+              "emotion",
+              "audio_events",
+              "voice_cloning",
+              "tool_calling",
+              "structured_output",
+              "reasoning",
+              "full_duplex",
+              "fine_tuning"
+            ]
+          }
+        },
+        "languages": {
+          "type": "array",
+          "description": "Languages the makers list for its main task.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "description": "Known limitations, each as one sentence.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "description": "Deployment recommendations, each as one sentence; this collection's own advice.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weights": {
+          "type": "array",
+          "description": "Weights and quantizations that exist.",
+          "items": {
+            "$ref": "#/$defs/model_weights"
+          }
+        },
+        "runtimes": {
+          "type": "array",
+          "description": "Runtimes that run the model.",
+          "items": {
+            "$ref": "#/$defs/model_runtime"
+          }
+        },
+        "results": {
+          "type": "array",
+          "description": "Accuracy, speed and memory figures.",
+          "items": {
+            "$ref": "#/$defs/model_result"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "description": "Sources read for this record.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contributions": {
+          "type": "array",
+          "description": "Who added or changed this record, and when.",
+          "items": {
+            "$ref": "#/$defs/model_contribution"
+          }
+        }
+      },
+      "description": "One released model checkpoint, such as Canary-1B v2 or Whisper large-v3-turbo. Checkpoints of different size are separate models of the same family.",
+      "required": [
+        "model_id",
+        "name",
+        "family_id",
+        "license_id",
+        "architecture_id",
+        "about",
+        "build",
+        "sources"
+      ],
+      "x-primaryKey": "model_id"
+    },
+    "model_weights": {
+      "type": "object",
+      "properties": {
+        "weights_key": {
+          "type": "object",
+          "properties": {
+            "model_id": {
+              "type": "string",
+              "description": "The model.",
+              "x-foreignKeys": [
+                {
+                  "entity": "model"
+                }
+              ]
+            },
+            "position": {
+              "type": "integer",
+              "description": "Order on the profile.",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "model_id",
+            "position"
+          ],
+          "additionalProperties": false,
+          "description": "Model and position.",
+          "x-foreignKeys": [
+            {
+              "entity": "model"
+            }
+          ]
+        },
+        "format": {
+          "type": "string",
+          "description": "File format.",
+          "enum": [
+            "safetensors",
+            "nemo",
+            "pytorch",
+            "gguf",
+            "ggml",
+            "onnx",
+            "tensorrt",
+            "ctranslate2",
+            "mlx",
+            "openvino",
+            "rknn",
+            "coreml",
+            "tflite",
+            "other"
+          ]
+        },
+        "precision": {
+          "type": "string",
+          "description": "Precision or quantization, e.g. 'fp16', 'bf16', 'q8_0', 'q4_k_m', 'int8'."
+        },
+        "size_mb": {
+          "type": "number",
+          "description": "File size in MB (10^6 bytes), when known.",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "description": "'official' when the makers publish it, 'community' for others' conversions, 'micro_root' for micro-root's own.",
+          "enum": [
+            "official",
+            "community",
+            "micro_root"
+          ]
+        },
+        "publisher": {
+          "type": "string",
+          "description": "Who publishes the file."
+        },
+        "where": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Address of the file or its repository."
+            },
+            "note": {
+              "type": "string",
+              "description": "What the file is for or how it was made."
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "description": "Where to get it."
+        }
+      },
+      "description": "One downloadable form of a model's weights: the original release or a conversion or quantization of it.",
+      "required": [
+        "weights_key",
+        "format",
+        "precision",
+        "status",
+        "publisher"
+      ],
+      "x-primaryKey": "weights_key",
+      "x-parents": [
+        {
+          "entity": "model",
+          "parent_array": "weights"
+        }
+      ]
+    },
+    "model_runtime": {
+      "type": "object",
+      "properties": {
+        "runtime_key": {
+          "type": "object",
+          "properties": {
+            "model_id": {
+              "type": "string",
+              "description": "The model.",
+              "x-foreignKeys": [
+                {
+                  "entity": "model"
+                }
+              ]
+            },
+            "runtime_id": {
+              "type": "string",
+              "description": "The runtime.",
+              "x-foreignKeys": [
+                {
+                  "entity": "runtime"
+                }
+              ]
+            }
+          },
+          "required": [
+            "model_id",
+            "runtime_id"
+          ],
+          "additionalProperties": false,
+          "description": "Model and runtime.",
+          "x-foreignKeys": [
+            {
+              "entity": "model"
+            },
+            {
+              "entity": "runtime"
+            }
+          ]
+        },
+        "support": {
+          "type": "string",
+          "description": "'official' (the model's or runtime's makers support it), 'community', 'micro_root', 'experimental' or 'none' (known not to work).",
+          "enum": [
+            "official",
+            "community",
+            "micro_root",
+            "experimental",
+            "none"
+          ]
+        },
+        "hardware": {
+          "type": "array",
+          "description": "Hardware the runtime runs this model on.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cpu",
+              "nvidia_gpu",
+              "other_gpu",
+              "apple",
+              "npu",
+              "browser",
+              "mobile"
+            ]
+          }
+        },
+        "note": {
+          "type": "string",
+          "description": "What works and what does not."
+        },
+        "source_id": {
+          "type": "string",
+          "description": "Where the support is stated.",
+          "x-foreignKeys": [
+            {
+              "entity": "source"
+            }
+          ]
+        }
+      },
+      "description": "How well one runtime supports one model.",
+      "required": [
+        "runtime_key",
+        "support"
+      ],
+      "x-primaryKey": "runtime_key",
+      "x-parents": [
+        {
+          "entity": "model",
+          "parent_array": "runtimes"
+        }
+      ]
+    },
+    "model_result": {
+      "type": "object",
+      "properties": {
+        "result_key": {
+          "type": "object",
+          "properties": {
+            "model_id": {
+              "type": "string",
+              "description": "The model.",
+              "x-foreignKeys": [
+                {
+                  "entity": "model"
+                }
+              ]
+            },
+            "position": {
+              "type": "integer",
+              "description": "Order on the profile.",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "model_id",
+            "position"
+          ],
+          "additionalProperties": false,
+          "description": "Model and position.",
+          "x-foreignKeys": [
+            {
+              "entity": "model"
+            }
+          ]
+        },
+        "benchmark_id": {
+          "type": "string",
+          "description": "Test set or task the figure is for; omit for figures on a micro-root fixture.",
+          "x-foreignKeys": [
+            {
+              "entity": "benchmark"
+            }
+          ]
+        },
+        "hardware_id": {
+          "type": "string",
+          "description": "Hardware the figure was measured on, for speed and memory.",
+          "x-foreignKeys": [
+            {
+              "entity": "hardware"
+            }
+          ]
+        },
+        "metric": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Metric: wer and cer in percent, bleu, comet, rtfx (seconds of audio per second), rtf, first_partial_ms, final_ms, peak_ram_mb, vram_mb, load_s, or score.",
+              "enum": [
+                "wer",
+                "cer",
+                "bleu",
+                "comet",
+                "rtfx",
+                "rtf",
+                "first_partial_ms",
+                "final_ms",
+                "peak_ram_mb",
+                "vram_mb",
+                "load_s",
+                "score"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "description": "The value."
+            },
+            "setup": {
+              "type": "string",
+              "description": "Conditions: precision, runtime, cores, clip length, normalization."
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "What was measured."
+        },
+        "evidence": {
+          "type": "string",
+          "description": "'published', 'independent', 'micro_root' or 'estimate'.",
+          "enum": [
+            "published",
+            "independent",
+            "micro_root",
+            "estimate"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "description": "Where the figure comes from.",
+          "x-foreignKeys": [
+            {
+              "entity": "source"
+            }
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "Caveats."
+        }
+      },
+      "description": "One accuracy, speed or memory figure. Evidence says what kind of claim it is: published by the makers or a leaderboard, measured independently, measured on micro-root's boards, or estimated in this collection.",
+      "required": [
+        "result_key",
+        "metric",
+        "evidence",
+        "source_id"
+      ],
+      "x-primaryKey": "result_key",
+      "x-parents": [
+        {
+          "entity": "model",
+          "parent_array": "results"
+        }
+      ]
+    },
+    "model_contribution": {
+      "type": "object",
+      "properties": {
+        "contribution_key": {
+          "type": "object",
+          "properties": {
+            "model_id": {
+              "type": "string",
+              "description": "The model.",
+              "x-foreignKeys": [
+                {
+                  "entity": "model"
+                }
+              ]
+            },
+            "position": {
+              "type": "integer",
+              "description": "Order of the change, from 1.",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "model_id",
+            "position"
+          ],
+          "additionalProperties": false,
+          "description": "Model and position.",
+          "x-foreignKeys": [
+            {
+              "entity": "model"
+            }
+          ]
+        },
+        "contributor": {
+          "type": "string",
+          "description": "Name or GitHub handle, only when the contributor asks to be credited.",
+          "default": "anonymous"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "Day of the change, YYYY-MM-DD in UTC."
+        },
+        "change": {
+          "type": "string",
+          "description": "What kind of change.",
+          "enum": [
+            "added",
+            "corrected",
+            "extended"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "What changed."
+        }
+      },
+      "description": "Who added or changed a model record, in order. Contributors are anonymous unless they ask to be credited.",
+      "required": [
+        "contribution_key",
+        "date",
+        "change"
+      ],
+      "x-primaryKey": "contribution_key",
+      "x-parents": [
+        {
+          "entity": "model",
+          "parent_array": "contributions"
+        }
+      ]
+    },
+    "language": {
+      "type": "object",
+      "properties": {
+        "language_id": {
+          "type": "string",
+          "description": "ISO 639-1 code, e.g. 'en', or ISO 639-3 where there is no two-letter code."
+        },
+        "name": {
+          "type": "string",
+          "description": "English name."
+        }
+      },
+      "description": "A language a model supports, by ISO 639-1 code where there is one, else ISO 639-3.",
+      "required": [
+        "language_id",
+        "name"
+      ],
+      "x-primaryKey": "language_id"
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "license_id": {
+          "type": "string",
+          "description": "Identifier, SPDX where there is one, lower-case, e.g. 'cc-by-4.0'."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name."
+        },
+        "commercial": {
+          "type": "boolean",
+          "description": "True when the licence allows commercial use without a separate agreement."
+        },
+        "url": {
+          "type": "string",
+          "description": "Licence text."
+        },
+        "note": {
+          "type": "string",
+          "description": "Conditions that matter in practice, such as attribution or use limits."
+        }
+      },
+      "description": "A licence under which weights are published.",
+      "required": [
+        "license_id",
+        "name",
+        "commercial"
+      ],
+      "x-primaryKey": "license_id"
+    },
+    "benchmark": {
+      "type": "object",
+      "properties": {
+        "benchmark_id": {
+          "type": "string",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'librispeech-test-clean'."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name."
+        },
+        "kind": {
+          "type": "string",
+          "description": "What it measures.",
+          "enum": [
+            "asr_english",
+            "asr_multilingual",
+            "asr_leaderboard",
+            "speech_translation",
+            "language_model",
+            "tts",
+            "audio_understanding",
+            "micro_root_fixture"
+          ]
+        },
+        "audio": {
+          "type": "string",
+          "description": "What the audio is: read, conversational, accented, noisy, meetings; or what the tasks are."
+        },
+        "url": {
+          "type": "string",
+          "description": "Where the set or leaderboard is published."
+        },
+        "note": {
+          "type": "string",
+          "description": "How results on it are computed, e.g. text normalization."
+        }
+      },
+      "description": "A test set, or a leaderboard average over several, that results refer to.",
+      "required": [
+        "benchmark_id",
+        "name",
+        "kind"
+      ],
+      "x-primaryKey": "benchmark_id"
+    },
+    "hardware": {
+      "type": "object",
+      "properties": {
+        "hardware_id": {
+          "type": "string",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'orange-pi-5b-npu'."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name."
+        },
+        "kind": {
+          "type": "string",
+          "description": "Kind of processor.",
+          "enum": [
+            "cpu",
+            "nvidia_gpu",
+            "other_gpu",
+            "npu",
+            "apple",
+            "mixed"
+          ]
+        },
+        "memory_mb": {
+          "type": "number",
+          "description": "Memory available to models on it, in MiB, when known.",
+          "minimum": 0
+        },
+        "micro_root": {
+          "type": "boolean",
+          "description": "True for a target micro-root boots on."
+        },
+        "note": {
+          "type": "string",
+          "description": "Clock, cores and other conditions."
+        }
+      },
+      "description": "Hardware that speed and memory figures were measured on. micro-root's own targets are marked.",
+      "required": [
+        "hardware_id",
+        "name",
+        "kind",
+        "micro_root"
+      ],
+      "x-primaryKey": "hardware_id"
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "runtime_id": {
+          "type": "string",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'whisper-cpp'."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name."
+        },
+        "kind": {
+          "type": "string",
+          "description": "What kind of runtime.",
+          "enum": [
+            "framework",
+            "engine",
+            "server",
+            "browser",
+            "embedded"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "description": "What it is and what it is good at."
+        },
+        "url": {
+          "type": "string",
+          "description": "Repository or home page."
+        },
+        "formats": {
+          "type": "array",
+          "description": "Weight formats it loads.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "safetensors",
+              "nemo",
+              "pytorch",
+              "gguf",
+              "ggml",
+              "onnx",
+              "tensorrt",
+              "ctranslate2",
+              "mlx",
+              "openvino",
+              "rknn",
+              "coreml",
+              "tflite",
+              "other"
+            ]
+          }
+        },
+        "hardware": {
+          "type": "array",
+          "description": "Hardware it runs on.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cpu",
+              "nvidia_gpu",
+              "other_gpu",
+              "apple",
+              "npu",
+              "browser",
+              "mobile"
+            ]
+          }
+        }
+      },
+      "description": "Software that runs models: a framework, an inference engine or a browser runtime.",
+      "required": [
+        "runtime_id",
+        "name",
+        "kind",
+        "summary"
+      ],
+      "x-primaryKey": "runtime_id"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "description": "Unique identifier, lower-case with hyphens."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title as published."
+        },
+        "kind": {
+          "type": "string",
+          "description": "What kind of source.",
+          "enum": [
+            "paper",
+            "model_card",
+            "repository",
+            "documentation",
+            "leaderboard",
+            "blog",
+            "micro_root",
+            "article"
+          ]
+        },
+        "published": {
+          "type": "object",
+          "properties": {
+            "author": {
+              "type": "string",
+              "description": "Author or publisher."
+            },
+            "date": {
+              "type": "string",
+              "format": "date",
+              "description": "Publication date, when known."
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "description": "Who published it and when."
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Address."
+            },
+            "accessed": {
+              "type": "string",
+              "format": "date",
+              "description": "Day it was read for this data."
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "description": "Where to read it, and when."
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "True when the facts attributed to it were checked against it."
+        },
+        "note": {
+          "type": "string",
+          "description": "What the source supports, or caveats."
+        }
+      },
+      "description": "A paper, model card, repository, document, leaderboard or article. Entries with verified=false were cited second-hand and not read.",
+      "required": [
+        "source_id",
+        "title",
+        "kind",
+        "verified"
+      ],
+      "x-primaryKey": "source_id"
+    },
+    "change": {
+      "type": "object",
+      "description": "Change log entry describing a versioned modification to the consolidated data model or data.",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Unique change identifier (monotonically increasing)"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of the change"
+        },
+        "author": {
+          "type": "string",
+          "description": "Author of the change"
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note describing the change"
+        },
+        "git_commit_hash": {
+          "type": "string",
+          "description": "Git commit hash corresponding to this change"
+        }
+      },
+      "required": [
+        "id",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "alternative": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/alternative"
+      }
+    },
+    "architecture": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/architecture"
+      }
+    },
+    "organization": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/organization"
+      }
+    },
+    "family": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/family"
+      }
+    },
+    "model": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/model"
+      }
+    },
+    "model_weights": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/model_weights"
+      }
+    },
+    "model_runtime": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/model_runtime"
+      }
+    },
+    "model_result": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/model_result"
+      }
+    },
+    "model_contribution": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/model_contribution"
+      }
+    },
+    "language": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/language"
+      }
+    },
+    "license": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/license"
+      }
+    },
+    "benchmark": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/benchmark"
+      }
+    },
+    "hardware": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/hardware"
+      }
+    },
+    "runtime": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/runtime"
+      }
+    },
+    "source": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "change": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    }
+  },
+  "additionalProperties": false
+}

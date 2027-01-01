@@ -1,0 +1,1535 @@
+{
+  "model": [
+    {
+      "model_id": "diar-streaming-sortformer-4spk-v2-1",
+      "name": "Streaming Sortformer 4spk v2.1",
+      "family_id": "sortformer",
+      "license_id": "nvidia-open-model",
+      "architecture_id": "diarization-model",
+      "about": {
+        "summary": "NVIDIA's end-to-end streaming diarizer for up to four speakers: it emits per-frame speaker activity and keeps speaker identities consistent with an arrival-order speaker cache.",
+        "provenance": "NVIDIA; L-size NEST FastConformer encoder plus an 18-layer Transformer; trained on about 5,000 h of real (Fisher, AMI, VoxConverse, ICSI, AISHELL-4, DIHARD 3 dev, NIST SRE, DiPCo, AliMeeting, NOTSOFAR1) and simulated mixtures; primarily English.",
+        "card": "https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1",
+        "paper": "https://arxiv.org/abs/2507.18446",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 117,
+        "sample_rate": 16000,
+        "streaming": "native"
+      },
+      "kinds": [
+        "diarization"
+      ],
+      "inputs": [
+        "audio"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "diarization",
+        "streaming",
+        "segment_timestamps"
+      ],
+      "limitations": [
+        "It tracks at most four speakers; DER roughly doubles on recordings with five or more.",
+        "It is primarily English and the makers warn of degradation on other languages and noisy audio.",
+        "It runs in NeMo on PyTorch; no ONNX or GGUF export is published by NVIDIA.",
+        "NVIDIA has published Nemotron 3 Diarization as its successor, with eight speakers and lower DER."
+      ],
+      "recommendations": [
+        "Use the 1.04 s latency configuration for live captions with speaker labels; DER rises by only about 1 point over the 30 s setting on DIHARD III.",
+        "Plan on a GPU for real-time use; the RTF figures are for an RTX 6000 Ada.",
+        "For new work, evaluate Nemotron 3 Diarization first, since its card shows lower DER at the same latencies."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "nemo",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "NVIDIA",
+          "where": {
+            "url": "https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1",
+            "note": "diar_streaming_sortformer_4spk-v2.1.nemo."
+          },
+          "size_mb": 471.37
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "nemo"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "cpu"
+          ],
+          "note": "SortformerEncLabelModel in NeMo; streaming parameters chunk, right context, FIFO, update period and cache size.",
+          "source_id": "hf-nvidia-diar-streaming-sortformer-4spk-v2-1"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "rtf",
+            "value": 0.093,
+            "setup": "Low-latency config (1.04 s), batch 1"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-diar-streaming-sortformer-4spk-v2-1",
+          "hardware_id": "nvidia-rtx-6000-ada"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "rtf",
+            "value": 0.002,
+            "setup": "Very high latency config (30.4 s), batch 1"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-diar-streaming-sortformer-4spk-v2-1",
+          "hardware_id": "nvidia-rtx-6000-ada"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 20.21,
+            "setup": "DER %, overlap included, collar 0 s; DIHARD III full, 1.04 s latency"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-diar-streaming-sortformer-4spk-v2-1"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 19.49,
+            "setup": "DER %, overlap included, collar 0 s; DIHARD III full, 30.4 s latency"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-diar-streaming-sortformer-4spk-v2-1"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 11.19,
+            "setup": "DER %, collar 0.25 s; CALLHOME part 2 full, 1.04 s latency"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-diar-streaming-sortformer-4spk-v2-1"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "score",
+            "value": 16.67,
+            "setup": "DER %, overlap included, collar 0 s; AMI IHM, 1.04 s latency"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-diar-streaming-sortformer-4spk-v2-1",
+          "benchmark_id": "ami"
+        },
+        {
+          "result_key": {
+            "position": 7
+          },
+          "metric": {
+            "name": "score",
+            "value": 20.57,
+            "setup": "DER %, overlap included, collar 0 s; AMI SDM, 1.04 s latency"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-diar-streaming-sortformer-4spk-v2-1",
+          "benchmark_id": "ami"
+        }
+      ],
+      "sources": [
+        "hf-nvidia-diar-streaming-sortformer-4spk-v2-1",
+        "hf-api-sortformer-v2-1-files",
+        "arxiv-2507-18446",
+        "hf-nvidia-nemotron-3-diarization"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "livekit-turn-detector-multilingual",
+      "name": "LiveKit turn-detector (multilingual v0.4.1)",
+      "family_id": "livekit-turn-detector",
+      "license_id": "livekit-model-license",
+      "architecture_id": "turn-detector",
+      "about": {
+        "summary": "A small text language model that reads the last few turns of the transcript and predicts whether the user has finished; LiveKit now ships an audio model in its place and has deprecated this one.",
+        "provenance": "LiveKit; fine-tuned from Qwen2.5-0.5B-Instruct with knowledge distillation from Qwen2.5-7B-Instruct, on call-centre transcripts, synthetic structured-data dialogues and multi-format STT outputs.",
+        "card": "https://huggingface.co/livekit/turn-detector",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 490,
+        "context": 128,
+        "streaming": "not_applicable"
+      },
+      "kinds": [
+        "turn_detection"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "end_of_utterance"
+      ],
+      "languages": [
+        "en",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "nl",
+        "zh",
+        "ja",
+        "ko",
+        "id",
+        "tr",
+        "ru",
+        "hi"
+      ],
+      "limitations": [
+        "It reads text only, so it cannot hear intonation and depends on the recognizer's interim text.",
+        "LiveKit deprecated it and plans to remove it in Agents SDK 2.0 in favour of the audio TurnDetector.",
+        "It uses the LiveKit Model License rather than an OSI licence.",
+        "Parameter count: the card says it is fine-tuned from Qwen2.5-0.5B-Instruct (about 0.49B); the main branch's safetensors count 134.5M parameters, which appears to be the older English model."
+      ],
+      "recommendations": [
+        "Run the int8 ONNX on a compute-optimised CPU; LiveKit warns against burstable instances.",
+        "Use it only with a streaming recognizer whose interim text is stable, since it judges from words.",
+        "For new builds, compare it with LiveKit's v1-mini audio detector and with Smart Turn, which both use prosody."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "onnx",
+          "precision": "int8",
+          "status": "official",
+          "publisher": "LiveKit",
+          "where": {
+            "url": "https://huggingface.co/livekit/turn-detector",
+            "note": "model_q8.onnx for CPU, with per-language thresholds in languages.json; 396 MB on disk per LiveKit's docs."
+          },
+          "size_mb": 396
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "safetensors",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "LiveKit",
+          "where": {
+            "url": "https://huggingface.co/livekit/turn-detector",
+            "note": "Main branch model.safetensors (538.1 MB) and model_quantized.onnx (165.0 MB); appear to be the deprecated English model."
+          },
+          "size_mb": 538.1
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu"
+          ],
+          "note": "CPUExecutionProvider; under 500 MB RAM; about 50-160 ms per turn on CPU per LiveKit's docs.",
+          "source_id": "docs-livekit-turn-detector"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "livekit-agents"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu"
+          ],
+          "note": "livekit-plugins-turn-detector (deprecated) in LiveKit Agents.",
+          "source_id": "github-livekit-agents-turn-detector-plugin"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 99.3,
+            "setup": "True positive rate %, English, multilingual v0.4.1 (true negative rate 87.0%)"
+          },
+          "evidence": "published",
+          "source_id": "hf-livekit-turn-detector"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 87.0,
+            "setup": "True negative rate %, English, multilingual v0.4.1"
+          },
+          "evidence": "published",
+          "source_id": "hf-livekit-turn-detector"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 85.1,
+            "setup": "True negative rate %, Italian (lowest), multilingual v0.4.1"
+          },
+          "evidence": "published",
+          "source_id": "hf-livekit-turn-detector"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "final_ms",
+            "value": 160,
+            "setup": "Upper end of 'about 50-160 ms' per turn on CPU, LiveKit docs"
+          },
+          "evidence": "published",
+          "source_id": "docs-livekit-turn-detector"
+        }
+      ],
+      "sources": [
+        "hf-livekit-turn-detector",
+        "hf-api-livekit-turn-detector-files",
+        "docs-livekit-turn-detector",
+        "github-livekit-agents-turn-detector-plugin",
+        "hf-qwen-qwen2-5-0-5b-instruct"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "nemotron-3-diarization",
+      "name": "Nemotron 3 Diarization",
+      "family_id": "sortformer",
+      "license_id": "openmdw-1.1",
+      "architecture_id": "diarization-model",
+      "about": {
+        "summary": "NVIDIA's 2026 streaming diarizer for up to eight speakers, configurable down to 0.32 s of input latency, positioned as the successor to Streaming Sortformer v2.1.",
+        "provenance": "NVIDIA; 31-layer RoPE Transformer encoder on 10 ms mel features downsampled to 80 ms, with the arrival-order speaker cache and FIFO of Streaming Sortformer; trained on 8 nodes of 8 A100 80GB; training data includes English, Mandarin, Hindi, Kannada, Telugu, Bengali and others.",
+        "released": "2026-09-23",
+        "card": "https://huggingface.co/nvidia/Nemotron-3-Diarization",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 99.2,
+        "sample_rate": 16000,
+        "streaming": "native"
+      },
+      "kinds": [
+        "diarization"
+      ],
+      "inputs": [
+        "audio"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "diarization",
+        "streaming",
+        "segment_timestamps"
+      ],
+      "limitations": [
+        "Eight speakers is the ceiling.",
+        "The card gives no formal language list; only the training-data languages are named.",
+        "The makers' DER tables use their own reference RTTMs, so figures are not directly comparable with other papers.",
+        "It is designed and optimised for NVIDIA GPUs on Linux; CPU speed is not published."
+      ],
+      "recommendations": [
+        "Use the 0.64 s or 1.04 s configuration for live speaker labels; DER moves by under 1 point between them on most sets.",
+        "Try NeMo-Speech.cpp, the native C++ runtime listed on the card, before assuming it needs Python.",
+        "Measure on the target board first: all published speeds are for an RTX PRO 5000 Blackwell GPU."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "nemo",
+          "precision": "bf16",
+          "status": "official",
+          "publisher": "NVIDIA",
+          "where": {
+            "url": "https://huggingface.co/nvidia/Nemotron-3-Diarization",
+            "note": "Checkpoint for NeMo; the card also lists native Transformers support."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "nemo"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu"
+          ],
+          "note": "NeMo Framework 3.0 / nemo-toolkit[asr], Python 3.12+.",
+          "source_id": "hf-nvidia-nemotron-3-diarization"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers"
+          },
+          "support": "official",
+          "hardware": [
+            "nvidia_gpu",
+            "cpu"
+          ],
+          "note": "Natively supported in Transformers installed from source, per the card.",
+          "source_id": "hf-nvidia-nemotron-3-diarization"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "nemo-speech-cpp"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu"
+          ],
+          "note": "Native C++ runtime (nemo-speech diarize) listed on the card.",
+          "source_id": "hf-nvidia-nemotron-3-diarization"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "rtfx",
+            "value": 113,
+            "setup": "Very low latency (0.64 s), batch 1, BF16, compiled (25 eager)"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-nemotron-3-diarization",
+          "hardware_id": "nvidia-rtx-pro-5000-blackwell"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "rtfx",
+            "value": 54,
+            "setup": "Ultra-low latency (0.32 s), batch 1, BF16, compiled (12.5 eager)"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-nemotron-3-diarization",
+          "hardware_id": "nvidia-rtx-pro-5000-blackwell"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 13.18,
+            "setup": "DER %, NVIDIA reference RTTMs (forced-alignment labels for AMI/AliMeeting/NOTSOFAR1), collar 0 s; DIHARD III full, 1.04 s latency (Sortformer v2.1: 19.60)"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-nemotron-3-diarization"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 13.55,
+            "setup": "DER %, NVIDIA reference RTTMs (forced-alignment labels for AMI/AliMeeting/NOTSOFAR1), collar 0 s; DIHARD III full, 0.32 s latency (Sortformer v2.1: 19.85)"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-nemotron-3-diarization"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 10.29,
+            "setup": "DER %, collar 0.25 s; CALLHOME part 2 full, 1.04 s latency (Sortformer v2.1: 11.31)"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-nemotron-3-diarization"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "score",
+            "value": 9.48,
+            "setup": "DER %, NVIDIA reference RTTMs (forced-alignment labels for AMI/AliMeeting/NOTSOFAR1), collar 0 s; AMI MHM, 1.04 s latency (Sortformer v2.1: 16.36)"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-nemotron-3-diarization",
+          "benchmark_id": "ami"
+        },
+        {
+          "result_key": {
+            "position": 7
+          },
+          "metric": {
+            "name": "score",
+            "value": 12.77,
+            "setup": "DER %, NVIDIA reference RTTMs (forced-alignment labels for AMI/AliMeeting/NOTSOFAR1), collar 0 s; NOTSOFAR1 single channel full, 1.04 s latency (Sortformer v2.1: 31.81)"
+          },
+          "evidence": "published",
+          "source_id": "hf-nvidia-nemotron-3-diarization"
+        }
+      ],
+      "sources": [
+        "hf-nvidia-nemotron-3-diarization",
+        "blog-baseten-nemotron-3-diarization"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "pyannote-segmentation-3-0",
+      "name": "pyannote segmentation-3.0",
+      "family_id": "pyannote",
+      "license_id": "mit",
+      "architecture_id": "diarization-model",
+      "about": {
+        "summary": "A small local segmentation model that, for each 10 s window, marks who is speaking and where speakers overlap; it is the first stage of the pyannote diarization pipelines.",
+        "provenance": "Trained by Séverin Baroudi with pyannote.audio 3.0.0 on the combined training sets of AISHELL, AliMeeting, AMI, AVA-AVD, DIHARD, Ego4D, MSDWild, REPERE and VoxConverse; powerset multi-class training.",
+        "card": "https://huggingface.co/pyannote/segmentation-3.0",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 1.49,
+        "sample_rate": 16000,
+        "max_audio_s": 10,
+        "streaming": "chunked"
+      },
+      "kinds": [
+        "vad",
+        "diarization"
+      ],
+      "inputs": [
+        "audio"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "segment_timestamps",
+        "diarization"
+      ],
+      "limitations": [
+        "It handles at most 3 speakers per 10 s chunk and 2 overlapping speakers per frame.",
+        "It cannot diarize a full recording on its own; speaker embeddings and clustering are needed to link chunks.",
+        "The weights are gated on Hugging Face: you must accept the conditions and use an access token.",
+        "The makers do not state a parameter count; 1.49M is this collection's count of the sherpa-onnx export."
+      ],
+      "recommendations": [
+        "Use the sherpa-onnx int8 export (1.5 MB) for CPU or embedded diarization without PyTorch.",
+        "Pair it with a speaker-embedding model and clustering, as pyannote's and sherpa-onnx's pipelines do.",
+        "It can also serve as a VAD with overlap detection when you need to know that two people talk at once."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "pytorch",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "pyannote",
+          "where": {
+            "url": "https://huggingface.co/pyannote/segmentation-3.0",
+            "note": "Gated; the same model ships in the community-1 pipeline as segmentation/pytorch_model.bin (5.9 MB)."
+          },
+          "size_mb": 5.91
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "onnx",
+          "precision": "fp32",
+          "status": "community",
+          "publisher": "k2-fsa (sherpa-onnx)",
+          "where": {
+            "url": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-segmentation-models",
+            "note": "sherpa-onnx-pyannote-segmentation-3-0 model.onnx."
+          },
+          "size_mb": 5.99
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "onnx",
+          "precision": "int8",
+          "status": "community",
+          "publisher": "k2-fsa (sherpa-onnx)",
+          "where": {
+            "url": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-segmentation-models",
+            "note": "sherpa-onnx-pyannote-segmentation-3-0 model.int8.onnx."
+          },
+          "size_mb": 1.54
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "pytorch"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu"
+          ],
+          "note": "Through pyannote.audio.",
+          "source_id": "hf-pyannote-segmentation-3-0"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sherpa-onnx"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "mobile",
+            "browser"
+          ],
+          "note": "Segmentation model for sherpa-onnx speaker diarization, fp32 and int8, with a WebAssembly diarization demo.",
+          "source_id": "sherpa-onnx-docs-speaker-diarization"
+        }
+      ],
+      "sources": [
+        "hf-pyannote-segmentation-3-0",
+        "hf-api-pyannote-community-1-files",
+        "github-sherpa-onnx-release-pyannote-segmentation",
+        "sherpa-onnx-docs-speaker-diarization",
+        "github-k2-fsa-sherpa-onnx"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "pyannote-speaker-diarization-community-1",
+      "name": "pyannote speaker-diarization-community-1",
+      "family_id": "pyannote",
+      "license_id": "cc-by-4.0",
+      "architecture_id": "diarization-model",
+      "about": {
+        "summary": "pyannote's open offline diarization pipeline (successor to 3.1): local segmentation, WeSpeaker embeddings and VBx clustering, with an exclusive one-speaker-at-a-time output that lines up easily with transcripts.",
+        "provenance": "pyannote; combines the powerset segmentation model, a WeSpeaker ResNet34 embedding and VBx clustering; exclusive diarization was backported from pyannoteAI's commercial model. Repository created 2025-04-15; benchmarks updated 2025-09.",
+        "card": "https://huggingface.co/pyannote/speaker-diarization-community-1",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 8.1,
+        "sample_rate": 16000,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "diarization"
+      ],
+      "inputs": [
+        "audio"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "diarization",
+        "segment_timestamps"
+      ],
+      "limitations": [
+        "It is an offline pipeline: it clusters speakers over the whole file, so it gives no live speaker labels.",
+        "The weights are gated on Hugging Face and need an access token, though they can then be cloned for offline use.",
+        "Accuracy drops sharply on wild audio: DER is 44.6% on AVA-AVD and 46.8% on Ego4D against 11.2% on VoxConverse.",
+        "The parameter figure (about 8.1M) is this collection's count of the segmentation and embedding models, not a maker's figure."
+      ],
+      "recommendations": [
+        "Use it after a call or meeting to label speakers in the transcript, not for live turn-taking.",
+        "Pass num_speakers, min_speakers or max_speakers when you know them; the pipeline accepts them.",
+        "On CPU-only boards, run the equivalent sherpa-onnx pipeline with the int8 segmentation model instead of PyTorch.",
+        "Use the exclusive output when merging with word timestamps so each word gets exactly one speaker."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "pytorch",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "pyannote",
+          "where": {
+            "url": "https://huggingface.co/pyannote/speaker-diarization-community-1",
+            "note": "Gated pipeline: segmentation (5.9 MB), embedding (26.6 MB) and PLDA files, 33.7 MB in all."
+          },
+          "size_mb": 33.68
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "pytorch"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu"
+          ],
+          "note": "pyannote.audio Pipeline; GPU optional.",
+          "source_id": "github-pyannote-pyannote-audio"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sherpa-onnx"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "mobile",
+            "browser"
+          ],
+          "note": "sherpa-onnx runs the same segmentation model with its own embedding models and clustering; not the identical pipeline.",
+          "source_id": "sherpa-onnx-docs-speaker-diarization"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 17.0,
+            "setup": "DER %, fully automatic, no forgiveness collar, overlapped speech scored; AMI IHM"
+          },
+          "evidence": "published",
+          "source_id": "github-pyannote-pyannote-audio",
+          "benchmark_id": "ami"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 19.9,
+            "setup": "DER %, fully automatic, no forgiveness collar, overlapped speech scored; AMI SDM"
+          },
+          "evidence": "published",
+          "source_id": "github-pyannote-pyannote-audio",
+          "benchmark_id": "ami"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 20.2,
+            "setup": "DER %, fully automatic, no forgiveness collar, overlapped speech scored; DIHARD 3 full"
+          },
+          "evidence": "published",
+          "source_id": "github-pyannote-pyannote-audio"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 26.7,
+            "setup": "DER %, fully automatic, no forgiveness collar, overlapped speech scored; CALLHOME part 2"
+          },
+          "evidence": "published",
+          "source_id": "github-pyannote-pyannote-audio"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 11.2,
+            "setup": "DER %, fully automatic, no forgiveness collar, overlapped speech scored; VoxConverse v0.3 (legacy 3.1 also 11.2)"
+          },
+          "evidence": "published",
+          "source_id": "github-pyannote-pyannote-audio"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "score",
+            "value": 11.7,
+            "setup": "DER %, fully automatic, no forgiveness collar, overlapped speech scored; AISHELL-4"
+          },
+          "evidence": "published",
+          "source_id": "github-pyannote-pyannote-audio"
+        },
+        {
+          "result_key": {
+            "position": 7
+          },
+          "metric": {
+            "name": "rtfx",
+            "value": 116,
+            "setup": "Self-hosted on an NVIDIA H100 80GB, AMI IHM ~1 h files: 31 s per hour of audio (RTFx computed here as 3600/31)"
+          },
+          "evidence": "published",
+          "source_id": "github-pyannote-pyannote-audio",
+          "hardware_id": "nvidia-h100"
+        }
+      ],
+      "sources": [
+        "github-pyannote-pyannote-audio",
+        "hf-pyannote-speaker-diarization-community-1",
+        "hf-api-pyannote-community-1-files",
+        "github-sherpa-onnx-release-pyannote-segmentation",
+        "github-sherpa-onnx-release-wespeaker-resnet34-lm",
+        "sherpa-onnx-docs-speaker-diarization"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "silero-vad-v6",
+      "name": "Silero VAD v6",
+      "family_id": "silero-vad",
+      "license_id": "mit",
+      "architecture_id": "vad-classifier",
+      "about": {
+        "summary": "A tiny streaming voice activity detector that gives a speech probability for every 32 ms window of 16 kHz audio; the de facto default VAD in open voice stacks.",
+        "provenance": "Silero team; trained on corpora covering over 6000 languages, per the makers. v6 added new JIT and ONNX models on 2025-08-25, v6.2 ifless ONNX and tinygrad 16 kHz models on 2025-12-10, v6.3 more stable models on 2026-11-23.",
+        "released": "2025-08-25",
+        "card": "https://github.com/snakers4/silero-vad",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 0.26,
+        "sample_rate": 16000,
+        "streaming": "native"
+      },
+      "kinds": [
+        "vad"
+      ],
+      "inputs": [
+        "audio"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "streaming",
+        "segment_timestamps"
+      ],
+      "limitations": [
+        "It outputs only a speech probability per window, so it cannot tell a finished sentence from a thinking pause.",
+        "Only 8 kHz and 16 kHz input is supported, so 48 kHz WebRTC audio must be resampled first.",
+        "The threshold (default 0.5) must be tuned per domain; the makers say so themselves.",
+        "On the makers' noise-only test (ESC-50), v5 still marks speech in 39% of files, so loud non-speech sounds can open a turn.",
+        "TEN's makers show Silero lagging several hundred milliseconds at speech-to-silence transitions; Silero's own tables do not measure that delay."
+      ],
+      "recommendations": [
+        "Use the ONNX file with ONNX Runtime or sherpa-onnx on CPU; one thread is enough for one stream.",
+        "Feed exactly 512 samples at 16 kHz per call and keep the model state per stream.",
+        "Use it to gate the recognizer and to trigger a turn model, not as the end-of-turn decision itself.",
+        "Lower min_silence_duration_ms for snappier segments and raise the threshold in noisy rooms, then check on your own recordings."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "onnx",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Silero",
+          "where": {
+            "url": "https://github.com/snakers4/silero-vad/tree/master/src/silero_vad/data",
+            "note": "silero_vad.onnx, 8 kHz and 16 kHz, batching."
+          },
+          "size_mb": 2.2
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "pytorch",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Silero",
+          "where": {
+            "url": "https://github.com/snakers4/silero-vad/tree/master/src/silero_vad/data",
+            "note": "silero_vad.jit TorchScript model."
+          },
+          "size_mb": 2.24
+        },
+        {
+          "weights_key": {
+            "position": 3
+          },
+          "format": "onnx",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Silero",
+          "where": {
+            "url": "https://github.com/snakers4/silero-vad/tree/master/src/silero_vad/data",
+            "note": "silero_vad_16k_op15.onnx, 16 kHz only, opset 15."
+          },
+          "size_mb": 1.25
+        },
+        {
+          "weights_key": {
+            "position": 4
+          },
+          "format": "safetensors",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Silero",
+          "where": {
+            "url": "https://github.com/snakers4/silero-vad/tree/master/src/silero_vad/data",
+            "note": "silero_vad_16k.safetensors for the tinygrad model, 16 kHz only."
+          },
+          "size_mb": 1.24
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "pytorch"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu"
+          ],
+          "note": "pip package silero-vad or torch.hub; needs only torch.",
+          "source_id": "github-snakers4-silero-vad"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu"
+          ],
+          "note": "onnx-cpu and onnx-gpu extras; the makers say ONNX can be 4-5x faster under some conditions.",
+          "source_id": "github-snakers4-silero-vad"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "executorch"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "mobile"
+          ],
+          "note": "C++ example in the ExecuTorch repository, linked from the README.",
+          "source_id": "github-snakers4-silero-vad"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sherpa-onnx"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "mobile",
+            "browser"
+          ],
+          "note": "sherpa-onnx ships Silero VAD, including a WebAssembly VAD demo.",
+          "source_id": "github-k2-fsa-sherpa-onnx"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "transformers-js"
+          },
+          "support": "community",
+          "hardware": [
+            "browser"
+          ],
+          "note": "Browser use through ricky0123/vad on ONNX Runtime Web, linked from the README.",
+          "source_id": "github-snakers4-silero-vad"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 0.97,
+            "setup": "ROC-AUC on 31.25 ms chunks, Silero 17 h multi-domain validation set"
+          },
+          "evidence": "published",
+          "source_id": "github-snakers4-silero-vad-wiki-quality"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 0.92,
+            "setup": "Accuracy on 31.25 ms chunks at a validated threshold, multi-domain validation set"
+          },
+          "evidence": "published",
+          "source_id": "github-snakers4-silero-vad-wiki-quality"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 0.85,
+            "setup": "Accuracy, AISHELL-4 test (meetings), 31.25 ms chunks"
+          },
+          "evidence": "published",
+          "source_id": "github-snakers4-silero-vad-wiki-quality"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "rtf",
+            "value": 0.0061,
+            "setup": "v5 ONNX, one CPU thread, batch 1, 16 kHz: 189 us per chunk, reported as 165x real time (v5 figure; v6 not listed)"
+          },
+          "evidence": "published",
+          "source_id": "github-snakers4-silero-vad-wiki-performance",
+          "hardware_id": "amd-threadripper-3960x-cpu",
+          "note": "The wiki gives real-time speed 165; RTF here is 1/165."
+        }
+      ],
+      "sources": [
+        "github-snakers4-silero-vad",
+        "github-snakers4-silero-vad-wiki-versions",
+        "github-snakers4-silero-vad-wiki-quality",
+        "github-snakers4-silero-vad-wiki-performance",
+        "github-snakers4-silero-vad-utils",
+        "github-snakers4-silero-vad-data",
+        "github-k2-fsa-sherpa-onnx"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "smart-turn-v3-2",
+      "name": "Smart Turn v3.2",
+      "family_id": "smart-turn",
+      "license_id": "bsd-2-clause",
+      "architecture_id": "turn-detector",
+      "about": {
+        "summary": "An open audio-native end-of-turn classifier: after the VAD sees silence, it listens to the last 8 s of the user's speech and says whether they have finished, using prosody rather than a transcript.",
+        "provenance": "Pipecat / Daily with community contributors; Whisper Tiny encoder with a linear classifier head; trained on open datasets smart-turn-data-v3.2-train with human audio from Liva AI, Midcentury and MundoAI; v3.2 adds short utterances and cafe/office noise.",
+        "released": "2026-01-07",
+        "card": "https://huggingface.co/pipecat-ai/smart-turn-v3",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 8,
+        "sample_rate": 16000,
+        "max_audio_s": 8,
+        "streaming": "offline"
+      },
+      "kinds": [
+        "turn_detection"
+      ],
+      "inputs": [
+        "audio"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "end_of_utterance",
+        "fine_tuning"
+      ],
+      "languages": [
+        "ar",
+        "bn",
+        "zh",
+        "da",
+        "nl",
+        "de",
+        "en",
+        "fi",
+        "fr",
+        "hi",
+        "id",
+        "it",
+        "ja",
+        "ko",
+        "mr",
+        "no",
+        "pl",
+        "pt",
+        "ru",
+        "es",
+        "tr",
+        "uk",
+        "vi"
+      ],
+      "limitations": [
+        "It is meant to run only when a VAD has detected silence, not on every frame.",
+        "Accuracy is uneven across languages: about 94% for English but 79-86% for Vietnamese, Marathi, Bengali and Chinese on the makers' test set.",
+        "It sees audio only, so it cannot use what the assistant just asked or the words already recognised.",
+        "The published accuracy comes from the makers' own test set, not an independent benchmark."
+      ],
+      "recommendations": [
+        "Run the 8 MB int8 ONNX file on CPU with ONNX Runtime; the makers measured 12.6 ms on a modern x86 instance and under 100 ms on small ones.",
+        "Left-pad short inputs with zeros and re-run on the whole turn whenever new speech arrives, as the makers advise.",
+        "Keep a silence-timeout fallback for when the model keeps saying 'not finished'.",
+        "Fine-tune with the open training script if your users speak a language where accuracy is low."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "onnx",
+          "precision": "int8",
+          "status": "official",
+          "publisher": "Pipecat (Daily)",
+          "where": {
+            "url": "https://huggingface.co/pipecat-ai/smart-turn-v3",
+            "note": "smart-turn-v3.2-cpu.onnx, for CPU."
+          },
+          "size_mb": 8.68
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "onnx",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "Pipecat (Daily)",
+          "where": {
+            "url": "https://huggingface.co/pipecat-ai/smart-turn-v3",
+            "note": "smart-turn-v3.2-gpu.onnx, about 1% more accurate (v3.1 figure)."
+          },
+          "size_mb": 32.41
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu",
+            "nvidia_gpu"
+          ],
+          "note": "inference.py / predict_endpoint() in the repository.",
+          "source_id": "github-pipecat-ai-smart-turn"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "pipecat"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu"
+          ],
+          "note": "LocalSmartTurnAnalyzerV3 (Pipecat 0.0.85+); about 65 ms on a standard Pipecat Cloud instance.",
+          "source_id": "github-pipecat-ai-smart-turn"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "score",
+            "value": 92.63,
+            "setup": "Accuracy %, all 23 languages, 31,527 samples, smart-turn-data-v3.1-test, v3.2 CPU (int8) model"
+          },
+          "evidence": "published",
+          "source_id": "hf-smart-turn-v3-2-cpu-benchmark"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "score",
+            "value": 94.26,
+            "setup": "Accuracy %, English, 7,820 samples, smart-turn-data-v3.1-test, v3.2 CPU (int8) model (FPR 3.75, FNR 1.99)"
+          },
+          "evidence": "published",
+          "source_id": "hf-smart-turn-v3-2-cpu-benchmark"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "score",
+            "value": 89.57,
+            "setup": "Accuracy %, Spanish, smart-turn-data-v3.1-test, v3.2 CPU (int8) model"
+          },
+          "evidence": "published",
+          "source_id": "hf-smart-turn-v3-2-cpu-benchmark"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 96.37,
+            "setup": "Accuracy %, German, smart-turn-data-v3.1-test, v3.2 CPU (int8) model"
+          },
+          "evidence": "published",
+          "source_id": "hf-smart-turn-v3-2-cpu-benchmark"
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 79.38,
+            "setup": "Accuracy %, Vietnamese (lowest), smart-turn-data-v3.1-test, v3.2 CPU (int8) model"
+          },
+          "evidence": "published",
+          "source_id": "hf-smart-turn-v3-2-cpu-benchmark"
+        },
+        {
+          "result_key": {
+            "position": 6
+          },
+          "metric": {
+            "name": "final_ms",
+            "value": 12.6,
+            "setup": "Smart Turn v3.0 int8, preprocessing plus inference, AWS c7a.2xlarge CPU"
+          },
+          "evidence": "published",
+          "source_id": "blog-daily-smart-turn-v3",
+          "hardware_id": "aws-c7a-2xlarge-cpu",
+          "note": "v3.2 keeps the v3 architecture and size."
+        },
+        {
+          "result_key": {
+            "position": 7
+          },
+          "metric": {
+            "name": "final_ms",
+            "value": 94.8,
+            "setup": "Smart Turn v3.0 int8, preprocessing plus inference, AWS t3.medium CPU"
+          },
+          "evidence": "published",
+          "source_id": "blog-daily-smart-turn-v3",
+          "hardware_id": "aws-t3-medium-cpu"
+        },
+        {
+          "result_key": {
+            "position": 8
+          },
+          "metric": {
+            "name": "final_ms",
+            "value": 59.8,
+            "setup": "Smart Turn v3.0 int8, AWS c8g.medium (1 Arm vCPU)"
+          },
+          "evidence": "published",
+          "source_id": "blog-daily-smart-turn-v3"
+        }
+      ],
+      "sources": [
+        "github-pipecat-ai-smart-turn",
+        "hf-pipecat-ai-smart-turn-v3",
+        "hf-api-smart-turn-v3-files",
+        "hf-smart-turn-v3-2-cpu-benchmark",
+        "blog-daily-smart-turn-v3",
+        "blog-daily-smart-turn-v3-1",
+        "blog-daily-smart-turn-v3-2"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    },
+    {
+      "model_id": "ten-vad",
+      "name": "TEN VAD",
+      "family_id": "ten-vad",
+      "license_id": "ten-vad-license",
+      "architecture_id": "vad-classifier",
+      "about": {
+        "summary": "A frame-level voice activity detector from the TEN voice-agent framework, built to flag speech-to-silence transitions quickly with a very small library.",
+        "provenance": "TEN Framework (Agora). Native libraries for Linux, Windows, macOS, Android, iOS and WebAssembly; the ONNX model and its preprocessing code were open-sourced in June 2025.",
+        "card": "https://github.com/TEN-framework/ten-vad",
+        "verified": "2027-01-01"
+      },
+      "build": {
+        "parameters_m": 0.076,
+        "sample_rate": 16000,
+        "streaming": "native"
+      },
+      "kinds": [
+        "vad"
+      ],
+      "inputs": [
+        "audio"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "capabilities": [
+        "streaming"
+      ],
+      "limitations": [
+        "The licence adds conditions to Apache 2.0: you may not deploy it in a way that competes with Agora's offerings.",
+        "Only 16 kHz input with hops of 160 or 256 samples is supported.",
+        "The makers do not state a parameter count; 0.076M is this collection's count of weights in the ONNX file.",
+        "On Silero's multi-domain benchmark it scores below Silero v5 and v6 (ROC-AUC 0.93 against 0.96-0.97), so the two makers' benchmarks disagree."
+      ],
+      "recommendations": [
+        "Use the prebuilt C library or the ONNX model where the smallest footprint matters, such as phones and microcontroller-class Linux boards.",
+        "Run a hop of 160 samples (10 ms) when fast end-of-speech matters for turn-taking.",
+        "Check the licence conditions before shipping it in a product that could be seen as competing with Agora.",
+        "Compare it with Silero on your own audio; the published comparisons come from each maker's own test set."
+      ],
+      "weights": [
+        {
+          "weights_key": {
+            "position": 1
+          },
+          "format": "onnx",
+          "precision": "fp32",
+          "status": "official",
+          "publisher": "TEN Framework",
+          "where": {
+            "url": "https://github.com/TEN-framework/ten-vad/tree/main/src/onnx_model",
+            "note": "ten-vad.onnx with open preprocessing code."
+          },
+          "size_mb": 0.32
+        },
+        {
+          "weights_key": {
+            "position": 2
+          },
+          "format": "other",
+          "precision": "native",
+          "status": "official",
+          "publisher": "TEN Framework",
+          "where": {
+            "url": "https://github.com/TEN-framework/ten-vad/tree/main/lib",
+            "note": "Prebuilt libten_vad libraries; 306 KB on Linux x64, 277 KB WASM, 373-532 KB Android, 320 KB iOS, per the README."
+          }
+        }
+      ],
+      "runtimes": [
+        {
+          "runtime_key": {
+            "runtime_id": "onnx-runtime"
+          },
+          "support": "official",
+          "hardware": [
+            "cpu"
+          ],
+          "note": "Python ONNX inference on Linux and macOS since 2025-11.",
+          "source_id": "github-ten-framework-ten-vad"
+        },
+        {
+          "runtime_key": {
+            "runtime_id": "sherpa-onnx"
+          },
+          "support": "community",
+          "hardware": [
+            "cpu",
+            "mobile"
+          ],
+          "note": "Integrated by sherpa-onnx in July 2025.",
+          "source_id": "github-ten-framework-ten-vad"
+        }
+      ],
+      "results": [
+        {
+          "result_key": {
+            "position": 1
+          },
+          "metric": {
+            "name": "rtf",
+            "value": 0.015,
+            "setup": "Native library, AMD Ryzen 9 5900X, Linux"
+          },
+          "evidence": "published",
+          "source_id": "github-ten-framework-ten-vad",
+          "hardware_id": "amd-ryzen-9-5900x-cpu"
+        },
+        {
+          "result_key": {
+            "position": 2
+          },
+          "metric": {
+            "name": "rtf",
+            "value": 0.0086,
+            "setup": "Native library, Intel Xeon Gold 6348; Silero VAD 0.0127 on the same CPU"
+          },
+          "evidence": "published",
+          "source_id": "github-ten-framework-ten-vad"
+        },
+        {
+          "result_key": {
+            "position": 3
+          },
+          "metric": {
+            "name": "rtf",
+            "value": 0.057,
+            "setup": "Native library, Galaxy J6+ (32-bit Android)"
+          },
+          "evidence": "published",
+          "source_id": "github-ten-framework-ten-vad"
+        },
+        {
+          "result_key": {
+            "position": 4
+          },
+          "metric": {
+            "name": "score",
+            "value": 0.93,
+            "setup": "ROC-AUC on 31.25 ms chunks, Silero's 17 h multi-domain validation set (Silero v6: 0.97)"
+          },
+          "evidence": "independent",
+          "source_id": "github-snakers4-silero-vad-wiki-quality",
+          "note": "Measured by a competing maker."
+        },
+        {
+          "result_key": {
+            "position": 5
+          },
+          "metric": {
+            "name": "score",
+            "value": 0.87,
+            "setup": "Accuracy, Silero's multi-domain validation set (Silero v6: 0.92)"
+          },
+          "evidence": "independent",
+          "source_id": "github-snakers4-silero-vad-wiki-quality",
+          "note": "Measured by a competing maker."
+        }
+      ],
+      "sources": [
+        "github-ten-framework-ten-vad",
+        "github-ten-vad-onnx",
+        "github-snakers4-silero-vad-wiki-quality"
+      ],
+      "contributions": [
+        {
+          "contribution_key": {
+            "position": 1
+          },
+          "date": "2027-01-01",
+          "change": "added"
+        }
+      ]
+    }
+  ]
+}

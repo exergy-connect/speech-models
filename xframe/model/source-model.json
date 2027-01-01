@@ -1,0 +1,116 @@
+{
+  "name": "Source Model",
+  "version": "27.01.01.1",
+  "author": "Exergy ∞ LLC",
+  "description": "References that back the facts: papers, model cards, repositories, documentation, leaderboards and micro-root's own measurements.",
+  "entities": [
+    {
+      "name": "source",
+      "brief": "A reference that backs a fact",
+      "primary_key": "source_id",
+      "description": "A paper, model card, repository, document, leaderboard or article. Entries with verified=false were cited second-hand and not read.",
+      "fields": [
+        {
+          "name": "source_id",
+          "description": "Unique identifier, lower-case with hyphens.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "title",
+          "description": "Title as published.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "kind",
+          "description": "What kind of source.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "paper",
+              "model_card",
+              "repository",
+              "documentation",
+              "leaderboard",
+              "blog",
+              "micro_root",
+              "article"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "published",
+          "description": "Who published it and when.",
+          "type": {
+            "composite": [
+              {
+                "name": "author",
+                "description": "Author or publisher.",
+                "type": {
+                  "primitive": "string"
+                },
+                "required": false
+              },
+              {
+                "name": "date",
+                "description": "Publication date, when known.",
+                "type": {
+                  "primitive": "date"
+                },
+                "required": false
+              }
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "link",
+          "description": "Where to read it, and when.",
+          "type": {
+            "composite": [
+              {
+                "name": "url",
+                "description": "Address.",
+                "type": {
+                  "primitive": "string"
+                },
+                "required": false
+              },
+              {
+                "name": "accessed",
+                "description": "Day it was read for this data.",
+                "type": {
+                  "primitive": "date"
+                },
+                "required": false
+              }
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "verified",
+          "description": "True when the facts attributed to it were checked against it.",
+          "type": {
+            "primitive": "boolean"
+          },
+          "required": true
+        },
+        {
+          "name": "note",
+          "description": "What the source supports, or caveats.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        }
+      ]
+    }
+  ]
+}

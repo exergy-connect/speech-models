@@ -1,0 +1,124 @@
+# Run the xFrame consolidator on the model data, check it, and publish the site.
+#
+# Pull requests: consolidate and check only. The committed xframe/output must
+# match what the consolidator makes.
+# main: consolidate and check, write the fresh model data into docs/data, and
+# publish docs/ to GitHub Pages. Nothing is committed back: main takes changes
+# through pull requests only.
+#
+# It runs only when the data, the model, the site (docs/), the checks or the
+# pages change, so Pages is rebuilt only after a consolidation.
+name: Consolidate and publish
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - xframe/model/**
+      - xframe/data/**
+      - docs/**
+      - tools/**
+      - '**.md'
+      - .github/workflows/consolidate-and-publish.yml
+  pull_request:
+    paths:
+      - xframe/**
+      - docs/**
+      - tools/**
+      - '**.md'
+      - .github/workflows/consolidate-and-publish.yml
+  workflow_dispatch:
+    inputs:
+      note:
+        description: Change note for the consolidation record
+        required: false
+        default: ""
+
+concurrency:
+  group: consolidate-and-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Keep the committed output to compare with
+        run: cp -r xframe/output "$RUNNER_TEMP/committed-output"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Run xFrame consolidator
+        uses: exergy-connect/xFrame.ai/actions/consolidate@main
+        with:
+          working-dir: xframe
+          js: "true"
+          note: ${{ inputs.note != '' && inputs.note || format('CI consolidate of {0}', github.sha) }}
+
+      - name: Check keys, sources and evidence
+        run: python3 tools/check_data.py xframe/data
+
+      - name: Check that the generated pages are current
+        run: python3 tools/build_pages.py --check
+
+      - name: Check that the committed output is current
+        run: python3 tools/check_output.py "$RUNNER_TEMP/committed-output" xframe/output
+
+      - name: Write the model data into the site
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          mkdir -p docs/data
+          cp xframe/output/consolidated_data.js xframe/output/consolidated_data.json docs/data/
+
+      - name: Keep the site for publishing
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  pages-check:
+    needs: consolidate
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Check that GitHub Pages is set up to deploy from Actions
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          build_type=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type 2>/dev/null || true)
+          if [[ "$build_type" == "workflow" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=GitHub Pages not set up::Skipping publish. In Settings > Pages, set Source to 'GitHub Actions', then re-run this workflow."
+          fi
+
+  publish:
+    needs: [consolidate, pages-check]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.pages-check.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}continuous.html
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

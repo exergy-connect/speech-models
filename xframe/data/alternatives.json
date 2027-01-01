@@ -1,0 +1,421 @@
+{
+  "alternative": [
+    {
+      "alternative_id": "canary-1b-v2",
+      "model_id": "canary-1b-v2",
+      "status": "in_use",
+      "fit": {
+        "orange_pi": "similar",
+        "t480": "similar",
+        "evidence": "micro_root",
+        "weights_mb": 1044.8,
+        "latency_ms": 118
+      },
+      "summary": "The baseline. The connector loads Canary-1B v2 as a 1,044.8 MB Q8_0 GGUF and recognizes spoken commands in English (source language fixed to en). On the Orange Pi 5B the NPU does the encoder products and the decoder reads 4-bit weights: a 2.0 s command takes 118 ms.",
+      "note": "Measured in micro-root on 2026-12-30 (connector-speech-bench). The NPU and 4-bit weights take about 0.9 GiB more memory and 0.5 s at start, and are set up only when 384 MiB stay free for applications; otherwise the CPU takes 245 ms.",
+      "gains": [
+        "Nothing: this is what runs today."
+      ],
+      "losses": [],
+      "work": []
+    },
+    {
+      "alternative_id": "parakeet-tdt-0.6b-v3",
+      "model_id": "parakeet-tdt-0.6b-v3",
+      "status": "port_needed",
+      "fit": {
+        "orange_pi": "better",
+        "t480": "better",
+        "evidence": "estimate",
+        "weights_mb": 714,
+        "latency_ms": 155
+      },
+      "summary": "The closest swap: the same FastConformer encoder family as Canary, with a Token-and-Duration Transducer in place of the attention decoder, the same 25 European languages and lower English WER on the model card (6.34 against 7.15 on the Open ASR average).",
+      "note": "Estimate: micro-root's measured CPU-only Canary time on the Orange Pi (245 ms for the 2.0 s command, 4 fast cores) scaled by the speed ratio transcribe.cpp measured between the two models on one laptop CPU at Q8_0 (Canary-1B v2 at 9.54x real time). A Zig port can be faster or slower than ggml in a different way, so treat it as a first guess. Weights are NVIDIA's own Q8_0 GGUF for NeMo-Speech.cpp (714 MB).",
+      "gains": [
+        "About 330 MB less to load, before any 4-bit or NPU work.",
+        "A transducer emits tokens and their durations in one pass, with no autoregressive decoder over the whole prompt, so decoding costs less per word.",
+        "Word timestamps come from the durations.",
+        "It picks the language itself, so commands in the other 24 languages would work without choosing one first."
+      ],
+      "losses": [
+        "No speech translation, which the connector does not use today.",
+        "No documented language label, so an application cannot ask which language it heard.",
+        "The connector's bias toward names on the screen works on the attention decoder's vocabulary scores and would have to be redone for the joint network.",
+        "FLEURS average WER on the card is higher than Canary's (11.97 against 8.40)."
+      ],
+      "work": [
+        "A TDT decoder in Zig: the prediction network, the joint network and the duration head.",
+        "A converter for the Parakeet checkpoint; micro-root's Canary converter already makes the Parakeet-style mel filters.",
+        "Check whether the encoder's INT8 NPU products and the 4-bit path carry over to its encoder."
+      ]
+    },
+    {
+      "alternative_id": "parakeet-tdt-0.6b-v2",
+      "model_id": "parakeet-tdt-0.6b-v2",
+      "status": "port_needed",
+      "fit": {
+        "orange_pi": "better",
+        "t480": "better",
+        "evidence": "estimate",
+        "weights_mb": 730,
+        "latency_ms": 148
+      },
+      "summary": "English only, the lowest English WER of the FastConformer models here (6.05 on the Open ASR average), and the same port as Parakeet v3.",
+      "note": "Estimate: micro-root's measured CPU-only Canary time on the Orange Pi (245 ms for the 2.0 s command, 4 fast cores) scaled by the speed ratio transcribe.cpp measured between the two models on one laptop CPU at Q8_0 (Canary-1B v2 at 9.54x real time). A Zig port can be faster or slower than ggml in a different way, so treat it as a first guess. Weights: community Q8_0 GGUF from transcribe.cpp (730 MB).",
+      "gains": [
+        "The same savings as Parakeet v3.",
+        "The connector only hears English today, so nothing it uses is lost."
+      ],
+      "losses": [
+        "English only: no path to commands in other languages.",
+        "No translation."
+      ],
+      "work": [
+        "The same TDT decoder and converter as Parakeet v3."
+      ]
+    },
+    {
+      "alternative_id": "nemotron-speech-streaming-en-0.6b",
+      "model_id": "nemotron-speech-streaming-en-0.6b",
+      "status": "new_work",
+      "fit": {
+        "orange_pi": "better",
+        "t480": "better",
+        "evidence": "estimate",
+        "weights_mb": 700,
+        "latency_ms": 158
+      },
+      "summary": "A cache-aware streaming FastConformer with an RNN-T decoder: it gives partial words while the person is still speaking, so a command could start before the sentence ends.",
+      "note": "Estimate: micro-root's measured CPU-only Canary time on the Orange Pi (245 ms for the 2.0 s command, 4 fast cores) scaled by the speed ratio transcribe.cpp measured between the two models on one laptop CPU at Q8_0 (Canary-1B v2 at 9.54x real time). A Zig port can be faster or slower than ggml in a different way, so treat it as a first guess. The figure is for the whole command run offline; in streaming use the last chunk is what the person waits for, which the card sets between 80 ms and 1.12 s of look-ahead. Weights: NVIDIA's Q8_0 GGUF (700 MB).",
+      "gains": [
+        "Interim transcripts while speaking, which the raised-hand mode and hold-to-talk could show.",
+        "The wait after the last word is one chunk rather than the whole utterance.",
+        "About 340 MB less to load."
+      ],
+      "losses": [
+        "English only.",
+        "No translation or word timestamps on the card.",
+        "The NVIDIA Open Model License in place of CC BY 4.0."
+      ],
+      "work": [
+        "A cache-aware encoder that keeps attention and convolution state between chunks.",
+        "An RNN-T decoder.",
+        "A streaming audio path in the connector: today it recognizes whole utterances."
+      ]
+    },
+    {
+      "alternative_id": "nemotron-3.5-asr-streaming-0.6b",
+      "model_id": "nemotron-3.5-asr-streaming-0.6b",
+      "status": "new_work",
+      "fit": {
+        "orange_pi": "better",
+        "t480": "better",
+        "evidence": "estimate",
+        "weights_mb": 742,
+        "latency_ms": 202
+      },
+      "summary": "The multilingual successor of the English streaming model: 40 language-locales with language identification, under the OpenMDW licence.",
+      "note": "Estimate: micro-root's measured CPU-only Canary time on the Orange Pi (245 ms for the 2.0 s command, 4 fast cores) scaled by the speed ratio transcribe.cpp measured between the two models on one laptop CPU at Q8_0 (Canary-1B v2 at 9.54x real time). A Zig port can be faster or slower than ggml in a different way, so treat it as a first guess. Weights: NVIDIA's Q8_0 GGUF (742 MB).",
+      "gains": [
+        "Streaming partials as with the English model, in more languages than Canary.",
+        "It reports the language it heard."
+      ],
+      "losses": [
+        "No translation.",
+        "Slower than the English-only model on the same CPU."
+      ],
+      "work": [
+        "The same streaming encoder, decoder and audio path as the English model."
+      ]
+    },
+    {
+      "alternative_id": "qwen3-asr-0.6b",
+      "model_id": "qwen3-asr-0.6b",
+      "status": "in_micro_root",
+      "fit": {
+        "orange_pi": "worse",
+        "t480": "similar",
+        "evidence": "estimate",
+        "weights_mb": 837.6,
+        "latency_ms": 395
+      },
+      "summary": "Already micro-root's camera-room recognizer. It takes context text in its prompt, so names and expected commands can be given as words, and micro-root already decodes it within a grammar for spoken configuration.",
+      "note": "Estimate: micro-root's measured CPU-only Canary time on the Orange Pi (245 ms for the 2.0 s command, 4 fast cores) scaled by the speed ratio transcribe.cpp measured between the two models on one laptop CPU at Q8_0 (Canary-1B v2 at 9.54x real time). A Zig port can be faster or slower than ggml in a different way, so treat it as a first guess. micro-root measured it on its host at 4.09% WER on 73 LibriSpeech utterances, about 5x real time on six cores; there is no Orange Pi connector measurement.",
+      "gains": [
+        "No new model code: it runs in micro-root today, with a Q8_0 GGUF of 837.6 MB.",
+        "Context biasing through the prompt, and grammar-constrained output (acr-lora).",
+        "30 languages and 22 Chinese dialects with language identification."
+      ],
+      "losses": [
+        "A 28-layer language-model decoder: each token costs more than Canary's 8-layer decoder, so commands take longer.",
+        "No NPU path in production; only FP16 products in the LoRA engine.",
+        "No translation."
+      ],
+      "work": [
+        "Connect the Qwen3-ASR engine to the connector's recognizer interface.",
+        "An NPU or 4-bit decoder path if the time matters."
+      ]
+    },
+    {
+      "alternative_id": "qwen3-asr-1.7b",
+      "model_id": "qwen3-asr-1.7b",
+      "status": "in_micro_root",
+      "fit": {
+        "orange_pi": "no",
+        "t480": "worse",
+        "evidence": "estimate",
+        "weights_mb": 2172.2,
+        "latency_ms": 872
+      },
+      "summary": "The larger Qwen3-ASR: 0.5 points lower WER than 0.6B on micro-root's own test, at 2.2 times the time and 2.6 times the weights.",
+      "note": "Estimate: micro-root's measured CPU-only Canary time on the Orange Pi (245 ms for the 2.0 s command, 4 fast cores) scaled by the speed ratio transcribe.cpp measured between the two models on one laptop CPU at Q8_0 (Canary-1B v2 at 9.54x real time). A Zig port can be faster or slower than ggml in a different way, so treat it as a first guess. micro-root runs it in the host runner only.",
+      "gains": [
+        "The lowest WER micro-root has measured itself (3.74% audio only)."
+      ],
+      "losses": [
+        "2.2 GB of weights, more than the connector can spare beside applications on the Orange Pi.",
+        "About 4x slower than the 0.6B model per micro-root's host run."
+      ],
+      "work": [
+        "Only worth it on a board with more memory."
+      ]
+    },
+    {
+      "alternative_id": "whisper-large-v3-turbo",
+      "model_id": "whisper-large-v3-turbo",
+      "status": "port_needed",
+      "fit": {
+        "orange_pi": "worse",
+        "t480": "worse",
+        "evidence": "estimate",
+        "weights_mb": 874,
+        "latency_ms": 2087
+      },
+      "summary": "Whisper large-v3 with a 4-layer decoder: about 100 languages and language identification, but no translation, and the slowest of the common candidates on a CPU.",
+      "note": "Estimate: micro-root's measured CPU-only Canary time on the Orange Pi (245 ms for the 2.0 s command, 4 fast cores) scaled by the speed ratio transcribe.cpp measured between the two models on one laptop CPU at Q8_0 (Canary-1B v2 at 9.54x real time). A Zig port can be faster or slower than ggml in a different way, so treat it as a first guess. transcribe.cpp pads Whisper's input to 30 s; micro-root's Whisper code runs only the spoken frames, so a port would be faster than this figure. Weights: whisper.cpp ggml Q8_0 (874 MB).",
+      "gains": [
+        "About 100 languages with language identification.",
+        "micro-root already has Whisper medium code, so the port reuses most of it."
+      ],
+      "losses": [
+        "Slower than Canary on every board micro-root has.",
+        "OpenAI says turbo was not trained for translation.",
+        "Whisper can invent text on silence or noise."
+      ],
+      "work": [
+        "128 mel bins and the large-v3 encoder size in the Whisper code."
+      ]
+    },
+    {
+      "alternative_id": "whisper-medium",
+      "model_id": "whisper-medium",
+      "status": "in_micro_root",
+      "fit": {
+        "orange_pi": "worse",
+        "t480": "worse",
+        "evidence": "estimate",
+        "weights_mb": 1530,
+        "latency_ms": 1151
+      },
+      "summary": "micro-root's camera-room alternative for Arabic-to-English and other translation into English; it already runs on the Orange Pi with FP16 projections on the NPU.",
+      "note": "Estimate: micro-root's measured final job of 3,649 ms for a 6.3 s Mandarin clip on the Orange Pi with the NPU, scaled to 2 s by audio length.",
+      "gains": [
+        "Translation from about 99 languages into English, already working in micro-root."
+      ],
+      "losses": [
+        "Around ten times Canary's time for a command.",
+        "1.5 GB of FP16 weights."
+      ],
+      "work": [
+        "None to run it; it would need a faster path to serve commands."
+      ]
+    },
+    {
+      "alternative_id": "canary-180m-flash",
+      "model_id": "canary-180m-flash",
+      "status": "port_needed",
+      "fit": {
+        "orange_pi": "better",
+        "t480": "better",
+        "evidence": "estimate",
+        "weights_mb": 218,
+        "latency_ms": 46
+      },
+      "summary": "A 182M Canary with the same kind of encoder and attention decoder, for English, German, French and Spanish, with translation among them; about a fifth of the weights.",
+      "note": "Estimate: Canary's CPU-only time scaled by parameter count (182M against 978M), which is a rough guide only. Weights: community Q8_0 GGUF (218 MB).",
+      "gains": [
+        "About 830 MB less memory, enough to leave the NPU and 4-bit path out.",
+        "The same architecture as Canary-1B v2, so the Zig code mostly carries over.",
+        "Its Open ASR average on the card (7.12) is close to Canary-1B v2's."
+      ],
+      "losses": [
+        "Four languages in place of 25."
+      ],
+      "work": [
+        "Load the smaller layer sizes and its tokenizer; check the prompt format against Canary v2's nine-token prompt."
+      ]
+    },
+    {
+      "alternative_id": "canary-1b-flash",
+      "model_id": "canary-1b-flash",
+      "status": "port_needed",
+      "fit": {
+        "orange_pi": "similar",
+        "t480": "similar",
+        "evidence": "estimate",
+        "latency_ms": 221
+      },
+      "summary": "An 883M Canary for four languages, with the best English average of the Canary models (6.35).",
+      "note": "Estimate: Canary's CPU-only time scaled by parameter count, a rough guide only.",
+      "gains": [
+        "Lower English WER than Canary-1B v2.",
+        "Mostly the same Zig code."
+      ],
+      "losses": [
+        "Four languages in place of 25."
+      ],
+      "work": [
+        "Its layer sizes, tokenizer and prompt."
+      ]
+    },
+    {
+      "alternative_id": "moonshine-streaming-small",
+      "model_id": "moonshine-streaming-small",
+      "status": "new_work",
+      "fit": {
+        "orange_pi": "worse",
+        "t480": "similar",
+        "evidence": "published",
+        "latency_ms": 527
+      },
+      "summary": "A 123M English streaming model built for small boards: Moonshine AI publishes 527 ms from the end of the phrase to the final text on a Raspberry Pi 5.",
+      "note": "Published by Moonshine AI for a Raspberry Pi 5 (4 Cortex-A76 cores), not measured on the Orange Pi; its Open ASR average on the card is 7.84.",
+      "gains": [
+        "About an eighth of Canary's parameters.",
+        "Partial text while speaking.",
+        "MIT licence."
+      ],
+      "losses": [
+        "English only.",
+        "Higher English WER than Canary and Parakeet."
+      ],
+      "work": [
+        "A new encoder-decoder in Zig with its streaming state."
+      ]
+    },
+    {
+      "alternative_id": "moonshine-streaming-tiny",
+      "model_id": "moonshine-streaming-tiny",
+      "status": "new_work",
+      "fit": {
+        "orange_pi": "worse",
+        "t480": "worse",
+        "evidence": "published",
+        "latency_ms": 237
+      },
+      "summary": "The 34M Moonshine: 237 ms from the end of a phrase to the text on a Raspberry Pi 5, at a WER (12.01 Open ASR average) well above Canary's.",
+      "note": "Published by Moonshine AI for a Raspberry Pi 5.",
+      "gains": [
+        "Tiny: fits beside anything else on the board."
+      ],
+      "losses": [
+        "English only and clearly less accurate."
+      ],
+      "work": [
+        "The same new model code as Moonshine small."
+      ]
+    },
+    {
+      "alternative_id": "sensevoice-small",
+      "model_id": "sensevoice-small",
+      "status": "new_work",
+      "fit": {
+        "orange_pi": "better",
+        "t480": "better",
+        "evidence": "estimate",
+        "weights_mb": 235,
+        "latency_ms": 98
+      },
+      "summary": "A 234M non-autoregressive model for Chinese, Cantonese, English, Japanese and Korean that also labels emotion and sound events, with RKNN builds for the RK3588 NPU.",
+      "note": "Estimate: sherpa-onnx's independent real-time factor of 0.049 with int8 on four Cortex-A76 cores, applied to a 2 s command. Weights: the official Q8_0 GGUF (235 MB).",
+      "gains": [
+        "One pass with no autoregressive decoder, so the time barely grows with the length of the command.",
+        "Emotion and audio-event labels."
+      ],
+      "losses": [
+        "Only five languages, and no European language but English.",
+        "The FunASR model licence has terms, such as termination on breach, that CC BY 4.0 does not."
+      ],
+      "work": [
+        "A new encoder and CTC-style output in Zig, or the RKNN model through micro-root's NPU driver."
+      ]
+    },
+    {
+      "alternative_id": "kyutai-stt-1b-en-fr",
+      "model_id": "kyutai-stt-1b-en-fr",
+      "status": "new_work",
+      "fit": {
+        "orange_pi": "similar",
+        "t480": "similar",
+        "evidence": "estimate"
+      },
+      "summary": "A 1B streaming English and French model with a fixed 0.5 s text delay and a semantic end-of-turn signal built in.",
+      "note": "No published time on a CPU board was found.",
+      "gains": [
+        "Knows when the speaker has finished, which today the connector decides from the raised hand or silence.",
+        "Streaming text at a fixed delay."
+      ],
+      "losses": [
+        "Two languages.",
+        "24 kHz input, against the 16 kHz the connector records."
+      ],
+      "work": [
+        "A new decoder-only audio model in Zig (delayed streams), or Kyutai's Rust or MLX runtimes."
+      ]
+    },
+    {
+      "alternative_id": "omniasr-ctc-300m-v2",
+      "model_id": "omniasr-ctc-300m-v2",
+      "status": "new_work",
+      "fit": {
+        "orange_pi": "worse",
+        "t480": "worse",
+        "evidence": "estimate",
+        "weights_mb": 1395.9
+      },
+      "summary": "Meta's smallest Omnilingual model: a 325M wav2vec 2.0 encoder with a CTC head for more than 1,600 languages.",
+      "note": "No time on a CPU board was found; the only weights read are Meta's FP32 checkpoint (1,395.9 MB).",
+      "gains": [
+        "By far the widest language coverage."
+      ],
+      "losses": [
+        "Its record lists no punctuation, timestamps or streaming."
+      ],
+      "work": [
+        "A wav2vec 2.0 encoder and CTC decoding in Zig, and a quantized converter."
+      ]
+    },
+    {
+      "alternative_id": "voxtral-mini-4b-realtime-2602",
+      "model_id": "voxtral-mini-4b-realtime-2602",
+      "status": "out_of_reach",
+      "fit": {
+        "orange_pi": "no",
+        "t480": "worse",
+        "evidence": "estimate"
+      },
+      "summary": "Mistral's 4B streaming speech model: native streaming in 13 languages, but four times Canary's parameters.",
+      "note": "No published CPU board time; at 4-bit it would still need about 2 GB or more of weights.",
+      "gains": [
+        "Streaming in 13 languages."
+      ],
+      "losses": [
+        "Too large to sit beside applications on the Orange Pi."
+      ],
+      "work": [
+        "A new audio encoder and language-model decoder."
+      ]
+    }
+  ]
+}

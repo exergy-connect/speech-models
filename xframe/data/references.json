@@ -1,0 +1,1469 @@
+{
+  "language": [
+    {
+      "language_id": "af",
+      "name": "Afrikaans"
+    },
+    {
+      "language_id": "am",
+      "name": "Amharic"
+    },
+    {
+      "language_id": "ar",
+      "name": "Arabic"
+    },
+    {
+      "language_id": "as",
+      "name": "Assamese"
+    },
+    {
+      "language_id": "az",
+      "name": "Azerbaijani"
+    },
+    {
+      "language_id": "ba",
+      "name": "Bashkir"
+    },
+    {
+      "language_id": "be",
+      "name": "Belarusian"
+    },
+    {
+      "language_id": "bg",
+      "name": "Bulgarian"
+    },
+    {
+      "language_id": "bn",
+      "name": "Bengali"
+    },
+    {
+      "language_id": "bo",
+      "name": "Tibetan"
+    },
+    {
+      "language_id": "br",
+      "name": "Breton"
+    },
+    {
+      "language_id": "bs",
+      "name": "Bosnian"
+    },
+    {
+      "language_id": "ca",
+      "name": "Catalan"
+    },
+    {
+      "language_id": "cs",
+      "name": "Czech"
+    },
+    {
+      "language_id": "cy",
+      "name": "Welsh"
+    },
+    {
+      "language_id": "da",
+      "name": "Danish"
+    },
+    {
+      "language_id": "de",
+      "name": "German"
+    },
+    {
+      "language_id": "el",
+      "name": "Greek"
+    },
+    {
+      "language_id": "en",
+      "name": "English"
+    },
+    {
+      "language_id": "es",
+      "name": "Spanish"
+    },
+    {
+      "language_id": "et",
+      "name": "Estonian"
+    },
+    {
+      "language_id": "eu",
+      "name": "Basque"
+    },
+    {
+      "language_id": "fa",
+      "name": "Persian"
+    },
+    {
+      "language_id": "fi",
+      "name": "Finnish"
+    },
+    {
+      "language_id": "fil",
+      "name": "Filipino"
+    },
+    {
+      "language_id": "fo",
+      "name": "Faroese"
+    },
+    {
+      "language_id": "fr",
+      "name": "French"
+    },
+    {
+      "language_id": "gl",
+      "name": "Galician"
+    },
+    {
+      "language_id": "gu",
+      "name": "Gujarati"
+    },
+    {
+      "language_id": "ha",
+      "name": "Hausa"
+    },
+    {
+      "language_id": "haw",
+      "name": "Hawaiian"
+    },
+    {
+      "language_id": "he",
+      "name": "Hebrew"
+    },
+    {
+      "language_id": "hi",
+      "name": "Hindi"
+    },
+    {
+      "language_id": "hr",
+      "name": "Croatian"
+    },
+    {
+      "language_id": "ht",
+      "name": "Haitian Creole"
+    },
+    {
+      "language_id": "hu",
+      "name": "Hungarian"
+    },
+    {
+      "language_id": "hy",
+      "name": "Armenian"
+    },
+    {
+      "language_id": "id",
+      "name": "Indonesian"
+    },
+    {
+      "language_id": "is",
+      "name": "Icelandic"
+    },
+    {
+      "language_id": "it",
+      "name": "Italian"
+    },
+    {
+      "language_id": "ja",
+      "name": "Japanese"
+    },
+    {
+      "language_id": "jv",
+      "name": "Javanese"
+    },
+    {
+      "language_id": "ka",
+      "name": "Georgian"
+    },
+    {
+      "language_id": "kk",
+      "name": "Kazakh"
+    },
+    {
+      "language_id": "km",
+      "name": "Khmer"
+    },
+    {
+      "language_id": "kn",
+      "name": "Kannada"
+    },
+    {
+      "language_id": "ko",
+      "name": "Korean"
+    },
+    {
+      "language_id": "la",
+      "name": "Latin"
+    },
+    {
+      "language_id": "lb",
+      "name": "Luxembourgish"
+    },
+    {
+      "language_id": "ln",
+      "name": "Lingala"
+    },
+    {
+      "language_id": "lo",
+      "name": "Lao"
+    },
+    {
+      "language_id": "lt",
+      "name": "Lithuanian"
+    },
+    {
+      "language_id": "lv",
+      "name": "Latvian"
+    },
+    {
+      "language_id": "mg",
+      "name": "Malagasy"
+    },
+    {
+      "language_id": "mi",
+      "name": "Maori"
+    },
+    {
+      "language_id": "mk",
+      "name": "Macedonian"
+    },
+    {
+      "language_id": "ml",
+      "name": "Malayalam"
+    },
+    {
+      "language_id": "mn",
+      "name": "Mongolian"
+    },
+    {
+      "language_id": "mr",
+      "name": "Marathi"
+    },
+    {
+      "language_id": "ms",
+      "name": "Malay"
+    },
+    {
+      "language_id": "mt",
+      "name": "Maltese"
+    },
+    {
+      "language_id": "my",
+      "name": "Burmese"
+    },
+    {
+      "language_id": "nb",
+      "name": "Norwegian Bokmål"
+    },
+    {
+      "language_id": "ne",
+      "name": "Nepali"
+    },
+    {
+      "language_id": "nl",
+      "name": "Dutch"
+    },
+    {
+      "language_id": "nn",
+      "name": "Norwegian Nynorsk"
+    },
+    {
+      "language_id": "no",
+      "name": "Norwegian"
+    },
+    {
+      "language_id": "oc",
+      "name": "Occitan"
+    },
+    {
+      "language_id": "pa",
+      "name": "Punjabi"
+    },
+    {
+      "language_id": "pl",
+      "name": "Polish"
+    },
+    {
+      "language_id": "ps",
+      "name": "Pashto"
+    },
+    {
+      "language_id": "pt",
+      "name": "Portuguese"
+    },
+    {
+      "language_id": "ro",
+      "name": "Romanian"
+    },
+    {
+      "language_id": "ru",
+      "name": "Russian"
+    },
+    {
+      "language_id": "sa",
+      "name": "Sanskrit"
+    },
+    {
+      "language_id": "sd",
+      "name": "Sindhi"
+    },
+    {
+      "language_id": "si",
+      "name": "Sinhala"
+    },
+    {
+      "language_id": "sk",
+      "name": "Slovak"
+    },
+    {
+      "language_id": "sl",
+      "name": "Slovenian"
+    },
+    {
+      "language_id": "sn",
+      "name": "Shona"
+    },
+    {
+      "language_id": "so",
+      "name": "Somali"
+    },
+    {
+      "language_id": "sq",
+      "name": "Albanian"
+    },
+    {
+      "language_id": "sr",
+      "name": "Serbian"
+    },
+    {
+      "language_id": "su",
+      "name": "Sundanese"
+    },
+    {
+      "language_id": "sv",
+      "name": "Swedish"
+    },
+    {
+      "language_id": "sw",
+      "name": "Swahili"
+    },
+    {
+      "language_id": "ta",
+      "name": "Tamil"
+    },
+    {
+      "language_id": "te",
+      "name": "Telugu"
+    },
+    {
+      "language_id": "tg",
+      "name": "Tajik"
+    },
+    {
+      "language_id": "th",
+      "name": "Thai"
+    },
+    {
+      "language_id": "tk",
+      "name": "Turkmen"
+    },
+    {
+      "language_id": "tl",
+      "name": "Tagalog"
+    },
+    {
+      "language_id": "tr",
+      "name": "Turkish"
+    },
+    {
+      "language_id": "tt",
+      "name": "Tatar"
+    },
+    {
+      "language_id": "uk",
+      "name": "Ukrainian"
+    },
+    {
+      "language_id": "ur",
+      "name": "Urdu"
+    },
+    {
+      "language_id": "uz",
+      "name": "Uzbek"
+    },
+    {
+      "language_id": "vi",
+      "name": "Vietnamese"
+    },
+    {
+      "language_id": "yi",
+      "name": "Yiddish"
+    },
+    {
+      "language_id": "yo",
+      "name": "Yoruba"
+    },
+    {
+      "language_id": "yue",
+      "name": "Cantonese"
+    },
+    {
+      "language_id": "zh",
+      "name": "Chinese"
+    }
+  ],
+  "license": [
+    {
+      "license_id": "agpl-3.0",
+      "name": "GNU Affero General Public License 3.0",
+      "commercial": true,
+      "url": "https://www.gnu.org/licenses/agpl-3.0.html",
+      "note": "Copyleft, also for network use; here only on a community RKNN conversion of SenseVoice."
+    },
+    {
+      "license_id": "apache-2.0",
+      "name": "Apache License 2.0",
+      "commercial": true,
+      "url": "https://www.apache.org/licenses/LICENSE-2.0",
+      "note": "Keep the notice; includes a patent grant."
+    },
+    {
+      "license_id": "bsd-2-clause",
+      "name": "BSD 2-Clause License",
+      "commercial": true,
+      "url": "https://opensource.org/licenses/BSD-2-Clause"
+    },
+    {
+      "license_id": "cc-by-4.0",
+      "name": "Creative Commons Attribution 4.0",
+      "commercial": true,
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "Commercial use allowed with attribution."
+    },
+    {
+      "license_id": "cc-by-nc-4.0",
+      "name": "Creative Commons Attribution-NonCommercial 4.0",
+      "commercial": false,
+      "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "note": "No commercial use without separate permission."
+    },
+    {
+      "license_id": "funasr-model-license",
+      "name": "FunASR Model Open Source License Agreement 1.1",
+      "commercial": true,
+      "url": "https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE",
+      "note": "Free use with attribution and retained model names; the licence ends on breach, including a clause against denigrating the software, and Alibaba may revise it, with continued use taken as acceptance."
+    },
+    {
+      "license_id": "gemma",
+      "name": "Gemma Terms of Use",
+      "commercial": true,
+      "url": "https://ai.google.dev/gemma/terms",
+      "note": "Covers Gemma 3 and 3n; the grant is not limited to non-commercial use, but use is bound by a Prohibited Use Policy that must be passed on to downstream users. Gemma 4 is Apache 2.0 instead."
+    },
+    {
+      "license_id": "kimi-k3",
+      "name": "Kimi K3 License",
+      "commercial": true,
+      "url": "https://huggingface.co/moonshotai/Kimi-K3/blob/main/LICENSE",
+      "note": "MIT-style grant; MaaS businesses above USD 20 million revenue need an agreement; UI attribution above 100 million MAU or USD 20 million monthly revenue."
+    },
+    {
+      "license_id": "lfm-open-1.0",
+      "name": "LFM Open License v1.0",
+      "commercial": true,
+      "url": "https://docs.liquid.ai/lfm/help/model-license",
+      "note": "Free commercial use only for companies under USD 10 million annual revenue; others need a commercial licence."
+    },
+    {
+      "license_id": "livekit-model-license",
+      "name": "LiveKit Model License",
+      "commercial": true,
+      "url": "https://huggingface.co/livekit/turn-detector/blob/main/LICENSE",
+      "note": "Custom licence; commercial use was not checked in detail here, read it before shipping."
+    },
+    {
+      "license_id": "llama-3.2",
+      "name": "Llama 3.2 Community License",
+      "commercial": true,
+      "url": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct",
+      "note": "Needs 'Built with Llama' attribution and a separate licence from Meta above 700 million monthly active users."
+    },
+    {
+      "license_id": "llama-4",
+      "name": "Llama 4 Community License",
+      "commercial": true,
+      "url": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "note": "Needs 'Built with Llama' attribution and a licence request above 700 million monthly active users."
+    },
+    {
+      "license_id": "mistral-5-ecosystem",
+      "name": "Mistral 5 Ecosystem Open-Weight License",
+      "commercial": true,
+      "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "note": "Modified MIT; Model-as-a-Service businesses and organizations above USD 1 billion annual revenue need a separate agreement."
+    },
+    {
+      "license_id": "mit",
+      "name": "MIT License",
+      "commercial": true,
+      "url": "https://opensource.org/license/mit",
+      "note": "Keep the copyright notice."
+    },
+    {
+      "license_id": "moonshine-community-license",
+      "name": "Moonshine AI Community License",
+      "commercial": false,
+      "url": "https://github.com/moonshine-ai/moonshine/blob/main/LICENSE",
+      "note": "Research and non-commercial use, plus commercial use only for organizations under US$1M annual revenue; applies only to the legacy non-streaming non-English Moonshine Tiny/Base models."
+    },
+    {
+      "license_id": "nvidia-open-model",
+      "name": "NVIDIA Open Model License Agreement",
+      "commercial": true,
+      "url": "https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/",
+      "note": "The model card says commercial use is allowed; read the agreement for its conditions, which were not reviewed here."
+    },
+    {
+      "license_id": "openmdw-1.1",
+      "name": "OpenMDW License 1.1",
+      "commercial": true,
+      "url": "https://openmdw.ai/license/1-1/",
+      "note": "The model card says the model is ready for commercial use; the licence text was not reviewed here."
+    },
+    {
+      "license_id": "piper-voice-dataset",
+      "name": "Per-voice dataset licence (Piper makes no grant)",
+      "commercial": false,
+      "url": "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md",
+      "note": "The Piper project grants no licence over voices and takes no position on whether a voice is a derivative of its dataset; each MODEL_CARD names only the dataset's licence. Marked non-commercial here as the cautious reading, not a legal finding."
+    },
+    {
+      "license_id": "ten-vad-license",
+      "name": "Apache 2.0 with Agora's additional conditions",
+      "commercial": true,
+      "url": "https://github.com/TEN-framework/ten-vad/blob/main/LICENSE",
+      "note": "Commercial use allowed, but not in a way that competes with Agora's offerings or lets third parties build or deploy applications."
+    }
+  ],
+  "benchmark": [
+    {
+      "benchmark_id": "aishell-1",
+      "name": "AISHELL-1",
+      "kind": "asr_multilingual",
+      "audio": "Mandarin read speech",
+      "url": "https://www.openslr.org/33",
+      "note": "Scored as character error rate."
+    },
+    {
+      "benchmark_id": "ami",
+      "name": "AMI Meeting Corpus",
+      "kind": "asr_english",
+      "audio": "Meetings recorded with close-talking and far-field microphones, spontaneous overlapping speech.",
+      "url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "note": "Report the microphone condition (close-talking or far-field); the Open ASR Leaderboard now uses a cleaned set."
+    },
+    {
+      "benchmark_id": "bfcl",
+      "name": "Berkeley Function Calling Leaderboard (BFCL)",
+      "kind": "language_model",
+      "audio": "Function-calling tasks: single, parallel and serial calls, abstention and multi-turn agentic tasks.",
+      "url": "https://proceedings.mlr.press/v267/patil25a.html",
+      "note": "Calls are checked with an AST-based method; record the leaderboard version, since its task mix has changed over releases."
+    },
+    {
+      "benchmark_id": "common-voice",
+      "name": "Mozilla Common Voice",
+      "kind": "asr_multilingual",
+      "audio": "Crowdsourced read sentences from many speakers and microphones in many languages.",
+      "url": "https://arxiv.org/abs/1912.06670",
+      "note": "Results depend on the release version (the corpus grows); report the version and language. The Open ASR multilingual track uses MCV with its basic multilingual normalizer."
+    },
+    {
+      "benchmark_id": "covost2",
+      "name": "CoVoST 2",
+      "kind": "speech_translation",
+      "audio": "Read Common Voice speech with translations from 21 languages into English and from English into 15 languages.",
+      "url": "https://arxiv.org/abs/2007.10310",
+      "note": "Translation is scored with BLEU (or COMET); the Open ASR paper also uses its transcripts as an ASR test set for de, fr, it, es, pt."
+    },
+    {
+      "benchmark_id": "earnings22",
+      "name": "Earnings-22",
+      "kind": "asr_english",
+      "audio": "English earnings calls from global companies, many accents, finance vocabulary and numbers; 125 files, 119 hours.",
+      "url": "https://arxiv.org/abs/2203.15591",
+      "note": "WER; the paper proposes Individual Word Error Rate for key words. Current Open ASR sets use a cleaned, chunked version scored against session-level references."
+    },
+    {
+      "benchmark_id": "fleurs",
+      "name": "FLEURS",
+      "kind": "asr_multilingual",
+      "audio": "Read Wikipedia sentences, n-way parallel across 102 languages, about 12 hours per language.",
+      "url": "https://arxiv.org/abs/2205.12446",
+      "note": "WER, or CER for languages without spaces; the Open ASR multilingual track uses a basic multilingual normalizer (lower-case, no punctuation, diacritics optional) and CER for zh and ko."
+    },
+    {
+      "benchmark_id": "gigaspeech",
+      "name": "GigaSpeech",
+      "kind": "asr_english",
+      "audio": "English audiobooks, podcasts and YouTube, read and spontaneous.",
+      "url": "https://arxiv.org/abs/2106.06909",
+      "note": "WER; the Open ASR Leaderboard now uses a cleaned test set."
+    },
+    {
+      "benchmark_id": "gpqa-diamond",
+      "name": "GPQA Diamond",
+      "kind": "language_model",
+      "audio": "198 graduate-level multiple-choice questions in biology, physics and chemistry.",
+      "url": "https://epoch.ai/benchmarks/gpqa-diamond",
+      "note": "Accuracy in percent; the Diamond subset keeps questions both expert annotators answered correctly."
+    },
+    {
+      "benchmark_id": "ifeval",
+      "name": "IFEval",
+      "kind": "language_model",
+      "audio": "About 500 prompts with 25 kinds of automatically checkable instructions.",
+      "url": "https://arxiv.org/abs/2311.07911",
+      "note": "Accuracy in percent; record which aggregation (per prompt or per instruction) is reported."
+    },
+    {
+      "benchmark_id": "jfk-11s",
+      "name": "jfk.wav (11.0 s) speed sample",
+      "kind": "asr_english",
+      "audio": "One 11 s English speech clip used by transcribe.cpp and whisper.cpp for speed tests.",
+      "note": "Speed only; not an accuracy set."
+    },
+    {
+      "benchmark_id": "librispeech-test-clean",
+      "name": "LibriSpeech test-clean",
+      "kind": "asr_english",
+      "audio": "Read English audiobooks (LibriVox), 16 kHz, cleaner speakers.",
+      "url": "https://www.openslr.org/12",
+      "note": "WER in percent; most results use Whisper-style normalization, but older papers score upper-case unpunctuated references directly."
+    },
+    {
+      "benchmark_id": "librispeech-test-other",
+      "name": "LibriSpeech test-other",
+      "kind": "asr_english",
+      "audio": "Read English audiobooks (LibriVox), 16 kHz, harder speakers.",
+      "url": "https://www.openslr.org/12",
+      "note": "WER in percent; same normalization caveat as test-clean."
+    },
+    {
+      "benchmark_id": "mls",
+      "name": "Multilingual LibriSpeech (MLS)",
+      "kind": "asr_multilingual",
+      "audio": "Read audiobooks from LibriVox in 8 languages.",
+      "url": "https://arxiv.org/abs/2012.03411",
+      "note": "WER per language; the Open ASR paper uses fr, it, es, pt."
+    },
+    {
+      "benchmark_id": "mmau",
+      "name": "MMAU",
+      "kind": "audio_understanding",
+      "audio": "Sound, music and speech question answering",
+      "url": "https://sakshi113.github.io/mmau_homepage/",
+      "note": "Versions differ between papers (the Qwen3-Omni table uses v05.15.25)."
+    },
+    {
+      "benchmark_id": "mmlu",
+      "name": "MMLU",
+      "kind": "language_model",
+      "url": "https://github.com/hendrycks/test",
+      "note": "Four-option knowledge questions across 57 subjects."
+    },
+    {
+      "benchmark_id": "mmlu-pro",
+      "name": "MMLU-Pro",
+      "kind": "language_model",
+      "audio": "Multiple-choice knowledge and reasoning questions with ten options across many subjects.",
+      "url": "https://arxiv.org/abs/2406.01574",
+      "note": "Accuracy in percent; record the prompting (chain of thought, number of shots) used."
+    },
+    {
+      "benchmark_id": "open-asr-leaderboard",
+      "name": "Hugging Face Open ASR Leaderboard (English short-form average)",
+      "kind": "asr_leaderboard",
+      "audio": "Mix of English sets: meetings, earnings calls, audiobooks, podcasts and YouTube, parliament speech, noisy speech, Indian-accented speech and entity-dense read sentences, depending on the leaderboard version.",
+      "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+      "note": "Average WER is an unweighted mean of per-dataset WERs after the Whisper-derived English normalizer (lower-case, no punctuation, fillers removed, numbers to digits, US spelling). The paper's version averages AMI, Earnings22, GigaSpeech, LibriSpeech clean and other, SPGISpeech, TED-LIUM v3 and VoxPopuli, with RTFx on an A100 80GB at batch 64; the December 2026 code evaluates cleaned AMI, GigaSpeech and VoxPopuli sets, chunked Earnings22, SPGISpeech, URGENT 2024, Monsoon en-IN and entity sets on one H200, so averages from different versions are not comparable. RTFx = total audio duration / total transcription time, pooled over splits."
+    },
+    {
+      "benchmark_id": "open-asr-leaderboard-longform",
+      "name": "Open ASR Leaderboard long-form track",
+      "kind": "asr_leaderboard",
+      "audio": "Long English recordings (earnings calls, talks)",
+      "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+      "note": "Average WER over the long-form sets."
+    },
+    {
+      "benchmark_id": "open-asr-leaderboard-multilingual",
+      "name": "Open ASR Leaderboard multilingual track",
+      "kind": "asr_leaderboard",
+      "audio": "German, French, Italian, Spanish and Portuguese from public multilingual sets",
+      "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+      "note": "Average WER over the five languages, as in the leaderboard paper's Table 4."
+    },
+    {
+      "benchmark_id": "seed-tts-eval",
+      "name": "Seed-TTS eval",
+      "kind": "tts",
+      "audio": "Zero-shot TTS test sets (test-zh, test-en, test-hard); WER of recognised output",
+      "note": "Lower WER means the synthesised speech is more intelligible."
+    },
+    {
+      "benchmark_id": "spgispeech",
+      "name": "SPGISpeech",
+      "kind": "asr_english",
+      "audio": "Professionally transcribed earnings calls with fully formatted references; non-commercial licence.",
+      "url": "https://arxiv.org/abs/2104.02014",
+      "note": "WER after normalization; references include punctuation, casing and formatted numbers that are removed before scoring."
+    },
+    {
+      "benchmark_id": "tedlium",
+      "name": "TED-LIUM 3",
+      "kind": "asr_english",
+      "audio": "Prepared English talks (TED).",
+      "url": "https://arxiv.org/abs/1805.04699",
+      "note": "WER; the Open ASR paper uses it in both the short-form and long-form tracks."
+    },
+    {
+      "benchmark_id": "voicebench",
+      "name": "VoiceBench",
+      "kind": "audio_understanding",
+      "audio": "Spoken instructions and questions for voice assistants",
+      "note": "Makers report it differently: Qwen2.5-Omni and Kimi-Audio give an average over mixed scales, Qwen3-Omni an overall score."
+    },
+    {
+      "benchmark_id": "voxpopuli",
+      "name": "VoxPopuli",
+      "kind": "asr_multilingual",
+      "audio": "European Parliament speeches; 1.8K transcribed hours in 16 languages.",
+      "url": "https://arxiv.org/abs/2101.00390",
+      "note": "The Open ASR Leaderboard uses its English test set (now a cleaned version)."
+    }
+  ],
+  "hardware": [
+    {
+      "hardware_id": "amd-ryzen-7-pro-4750u-cpu",
+      "name": "AMD Ryzen 7 PRO 4750U CPU",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "8-core laptop CPU of 2020; transcribe.cpp CPU backend, 2026-09-14."
+    },
+    {
+      "hardware_id": "amd-ryzen-9-5900x-cpu",
+      "name": "AMD Ryzen 9 5900X",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "amd-ryzen-9800x3d-cpu",
+      "name": "AMD Ryzen 7 9800X3D CPU",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "Desktop CPU used in onnx-asr's benchmark table."
+    },
+    {
+      "hardware_id": "amd-threadripper-3960x-cpu",
+      "name": "AMD Ryzen Threadripper 3960X (one thread)",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "arm-cortex-a53-cpu",
+      "name": "Arm Cortex-A53 CPU",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "Low-end embedded Arm core used in onnx-asr's benchmark table; board and core count not stated there."
+    },
+    {
+      "hardware_id": "aws-c7a-2xlarge-cpu",
+      "name": "AWS c7a.2xlarge",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "aws-t3-medium-cpu",
+      "name": "AWS t3.medium",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "intel-i7-11700k-cpu",
+      "name": "Intel Core i7-11700K CPU",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "8 cores, AVX-512; NeMo-Speech.cpp ran it with 8 threads."
+    },
+    {
+      "hardware_id": "intel-i7-12700k",
+      "name": "Intel Core i7-12700K",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "Desktop x86 CPU; faster-whisper's CPU benchmark used 8 threads."
+    },
+    {
+      "hardware_id": "mx150",
+      "name": "NVIDIA GeForce MX150 in the ThinkPad T480",
+      "kind": "nvidia_gpu",
+      "micro_root": true,
+      "note": "Pascal sm_61; micro-root reserves 1032 to 1088 MiB of VRAM for Canary."
+    },
+    {
+      "hardware_id": "nvidia-a100",
+      "name": "NVIDIA A100",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "note": "Data-centre GPU used for Open ASR Leaderboard RTFx (A100-SXM4-80GB)."
+    },
+    {
+      "hardware_id": "nvidia-a800",
+      "name": "NVIDIA A800",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "note": "Used for the SenseVoice latency figures in the FunAudioLLM paper."
+    },
+    {
+      "hardware_id": "nvidia-h100",
+      "name": "NVIDIA H100",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "memory_mb": 80000
+    },
+    {
+      "hardware_id": "nvidia-l4",
+      "name": "NVIDIA L4",
+      "kind": "nvidia_gpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "nvidia-rtx-4090",
+      "name": "NVIDIA GeForce RTX 4090",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "memory_mb": 24576,
+      "note": "24 GB."
+    },
+    {
+      "hardware_id": "nvidia-rtx-6000-ada",
+      "name": "NVIDIA RTX 6000 Ada Generation",
+      "kind": "nvidia_gpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "nvidia-rtx-pro-5000-blackwell",
+      "name": "NVIDIA RTX PRO 5000 Blackwell",
+      "kind": "nvidia_gpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "nvidia-t4",
+      "name": "NVIDIA T4",
+      "kind": "nvidia_gpu",
+      "micro_root": false,
+      "note": "Turing data-centre GPU used in onnx-asr's benchmark table."
+    },
+    {
+      "hardware_id": "orange-pi-5b-cpu",
+      "name": "Orange Pi 5B CPU (RK3588S: 4 Cortex-A76, 4 Cortex-A55)",
+      "kind": "cpu",
+      "micro_root": true,
+      "note": "micro-root boots it bare metal; decoder weight reads run at about 26 GB/s on the A76 cores (micro-root-orange-pi-canary)."
+    },
+    {
+      "hardware_id": "orange-pi-5b-npu",
+      "name": "Orange Pi 5B with the RK3588 NPU",
+      "kind": "mixed",
+      "micro_root": true,
+      "note": "Three NPU cores with the CPU: the NPU takes INT8 products, the fast cores the rest."
+    },
+    {
+      "hardware_id": "raspberry-pi-4b-cpu",
+      "name": "Raspberry Pi 4 Model B (Rev 1.5) CPU",
+      "kind": "cpu",
+      "micro_root": false
+    },
+    {
+      "hardware_id": "raspberry-pi-5",
+      "name": "Raspberry Pi 5",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "4x Cortex-A76 at 2.4 GHz.",
+      "memory_mb": 16000
+    },
+    {
+      "hardware_id": "rk3588-cpu",
+      "name": "Rockchip RK3588 CPU (4x Cortex-A76 + 4x Cortex-A55)",
+      "kind": "cpu",
+      "micro_root": false,
+      "note": "Third-party figures on RK3588 boards, not on micro-root's Orange Pi 5B."
+    },
+    {
+      "hardware_id": "rk3588-npu",
+      "name": "Rockchip RK3588 NPU",
+      "kind": "npu",
+      "micro_root": false,
+      "note": "Three-core NPU; figures from Rockchip and sherpa-onnx, usually on one core. The Orange Pi 5B's RK3588S has the same NPU but these are not micro-root measurements."
+    },
+    {
+      "hardware_id": "t480-cpu",
+      "name": "ThinkPad T480 CPU (Intel Core i7-8650U)",
+      "kind": "cpu",
+      "micro_root": true,
+      "note": "Eight logical CPUs; micro-root's Canary measurements of 2026-12-16."
+    }
+  ],
+  "runtime": [
+    {
+      "runtime_id": "coreml",
+      "name": "Apple Core ML (WhisperKit, FluidAudio)",
+      "kind": "framework",
+      "summary": "Apple's on-device model format and runtime that can schedule work on the CPU, GPU and Neural Engine. WhisperKit (Argmax) runs Whisper in Core ML on iOS and macOS; FluidAudio runs Parakeet TDT v3, Silero VAD, Sortformer and Kokoro on the Neural Engine; whisper.cpp can use a Core ML encoder.",
+      "url": "https://github.com/argmaxinc/argmax-oss-swift",
+      "formats": [
+        "coreml"
+      ],
+      "hardware": [
+        "apple",
+        "mobile",
+        "npu"
+      ]
+    },
+    {
+      "runtime_id": "ctranslate2",
+      "name": "CTranslate2",
+      "kind": "engine",
+      "summary": "C++/Python inference engine for Transformer models (including Whisper and Silero VAD v6) with FP16, BF16, INT16, INT8 and AWQ INT4 weights on x86-64 and AArch64 CPUs and CUDA GPUs, ROCm wheels and experimental Apple Metal.",
+      "url": "https://github.com/OpenNMT/CTranslate2",
+      "formats": [
+        "ctranslate2"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "executorch",
+      "name": "ExecuTorch",
+      "kind": "embedded",
+      "summary": "PyTorch's on-device runtime for exported .pte programs with backends for XNNPACK, Vulkan, Qualcomm, MediaTek, Arm, Samsung, Core ML, OpenVINO and experimental WebAssembly/WebGPU; voice examples include Parakeet, Voxtral Realtime, Sortformer and Voxtral TTS.",
+      "url": "https://github.com/pytorch/executorch",
+      "formats": [
+        "other"
+      ],
+      "hardware": [
+        "cpu",
+        "npu",
+        "mobile",
+        "apple",
+        "other_gpu",
+        "browser"
+      ]
+    },
+    {
+      "runtime_id": "fairseq2",
+      "name": "fairseq2 (omnilingual-asr pipeline)",
+      "kind": "framework",
+      "summary": "Meta's PyTorch sequence modeling library, used by the omnilingual-asr package's inference pipeline.",
+      "url": "https://github.com/facebookresearch/fairseq2",
+      "formats": [
+        "pytorch"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "faster-whisper",
+      "name": "faster-whisper",
+      "kind": "engine",
+      "summary": "Python Whisper reimplementation on CTranslate2 with INT8 quantization, batched transcription and a built-in Silero VAD filter; its own benchmark shows large-v2 INT8 on an RTX 3070 Ti using 2926 MB VRAM for 13 minutes of audio.",
+      "url": "https://github.com/SYSTRAN/faster-whisper",
+      "formats": [
+        "ctranslate2"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "funasr",
+      "name": "FunASR",
+      "kind": "framework",
+      "summary": "Alibaba's speech toolkit (PyTorch, funasr-onnx, LibTorch) with VAD, punctuation and speaker models around SenseVoice and Paraformer.",
+      "url": "https://github.com/modelscope/FunASR",
+      "formats": [
+        "pytorch",
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "funasr-llama-cpp",
+      "name": "FunASR llama.cpp runtime",
+      "kind": "engine",
+      "summary": "FunASR's own ggml-based, single-binary SenseVoice runner (llama-funasr-sensevoice) for CPU and edge devices; not upstream llama.cpp.",
+      "url": "https://github.com/FunAudioLLM/SenseVoice",
+      "formats": [
+        "gguf"
+      ],
+      "hardware": [
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "kyutai-moshi",
+      "name": "Kyutai moshi (PyTorch, Rust server, MLX)",
+      "kind": "server",
+      "summary": "Kyutai's implementations for delayed-streams models: a PyTorch package, a batched Rust/Candle websocket server and an MLX package for Apple devices.",
+      "url": "https://github.com/kyutai-labs/moshi",
+      "formats": [
+        "safetensors",
+        "mlx"
+      ],
+      "hardware": [
+        "nvidia_gpu",
+        "apple",
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "litert-lm",
+      "name": "LiteRT-LM",
+      "kind": "embedded",
+      "summary": "Google's on-device LLM runtime for Android, iOS, desktop and IoT boards.",
+      "url": "https://github.com/google-ai-edge/LiteRT-LM",
+      "formats": [
+        "other"
+      ],
+      "hardware": [
+        "cpu",
+        "other_gpu",
+        "mobile",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "livekit-agents",
+      "name": "LiveKit Agents",
+      "kind": "framework",
+      "summary": "LiveKit's framework for real-time voice agents with VAD and turn detection.",
+      "url": "https://github.com/livekit/agents",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "llama-cpp",
+      "name": "llama.cpp",
+      "kind": "engine",
+      "summary": "C/C++ LLM engine on ggml with CPU, CUDA, Metal, Vulkan, SYCL, HIP and other backends. Its libmtmd layer adds audio input through a separate mmproj GGUF; ggml-org publishes audio GGUFs for Ultravox 0.5, Voxtral Mini 3B, Qwen3-ASR 0.6B and 1.7B, Qwen2.5-Omni, Qwen3-Omni and Gemma 4 E2B/E4B, while Qwen2-Audio works without pre-quantized files. It does not run FastConformer models such as Canary or Parakeet.",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "formats": [
+        "gguf"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "micro-root",
+      "name": "micro-root engines",
+      "kind": "embedded",
+      "summary": "exergy-connect's own inference code (Zig) that runs inside micro-root's boot engines, with host runners for development: Canary-1B v2 (own Q8_0 GGUF packing), Whisper medium and tiny.en, Qwen3-ASR 0.6B, CUPE-3-mls7, Qwen3.5, Kokoro v1.0 and Piper voices on the ThinkPad T480 (x86-64 AVX2, Intel Gen9, MX150) and the Orange Pi 5B (RK3588S CPU and NPU).",
+      "url": "https://github.com/exergy-connect/micro-root/blob/main/src/llm/README.md",
+      "formats": [
+        "gguf",
+        "other",
+        "ggml"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "npu"
+      ]
+    },
+    {
+      "runtime_id": "mlx",
+      "name": "MLX (with mlx-audio)",
+      "kind": "framework",
+      "summary": "Apple's array framework for Apple silicon. The community mlx-audio package runs Whisper, Parakeet, Canary, Qwen3-ASR, Moonshine, Voxtral, Nemotron streaming ASR, Silero VAD, Sortformer and many TTS models (Kokoro, KittenTTS, CSM, Chatterbox) on Macs.",
+      "url": "https://github.com/ml-explore/mlx",
+      "formats": [
+        "mlx",
+        "safetensors"
+      ],
+      "hardware": [
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "mnn",
+      "name": "MNN",
+      "kind": "embedded",
+      "summary": "Alibaba's lightweight inference engine for mobile and edge devices.",
+      "url": "https://github.com/alibaba/MNN",
+      "formats": [
+        "other"
+      ],
+      "hardware": [
+        "cpu",
+        "mobile",
+        "other_gpu"
+      ]
+    },
+    {
+      "runtime_id": "moonshine-voice",
+      "name": "Moonshine Voice",
+      "kind": "engine",
+      "summary": "Moonshine AI's portable C++ library on ONNX Runtime (.ort files) for streaming transcription, VAD and TTS, with Python, JS/WASM, Swift, Java and C APIs.",
+      "url": "https://github.com/moonshine-ai/moonshine",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "apple",
+        "browser",
+        "mobile"
+      ]
+    },
+    {
+      "runtime_id": "moshi-server",
+      "name": "Kyutai moshi-server (Rust)",
+      "kind": "server",
+      "summary": "Kyutai's Rust/Candle websocket server for Moshi, Kyutai STT and Kyutai TTS, with CUDA support and batching.",
+      "url": "https://github.com/kyutai-labs/moshi",
+      "formats": [
+        "safetensors"
+      ],
+      "hardware": [
+        "nvidia_gpu",
+        "cpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "nemo",
+      "name": "NVIDIA NeMo Speech",
+      "kind": "framework",
+      "summary": "NVIDIA's PyTorch toolkit for training and running ASR, TTS and speech LLMs; the reference implementation for Canary, Parakeet, Nemotron streaming ASR and MagpieTTS, including cache-aware streaming inference. Apache-2.0.",
+      "url": "https://github.com/NVIDIA-NeMo/Speech",
+      "formats": [
+        "nemo",
+        "safetensors",
+        "pytorch"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "nemo-speech-cpp",
+      "name": "NeMo-Speech.cpp",
+      "kind": "engine",
+      "summary": "NVIDIA's official native C++ runtime on ggml for its Nemotron, Parakeet and Canary speech models, with streaming, an HTTP server and a Riva-compatible gRPC server.",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp",
+      "formats": [
+        "gguf",
+        "other"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "apple",
+        "other_gpu"
+      ]
+    },
+    {
+      "runtime_id": "ollama",
+      "name": "Ollama",
+      "kind": "server",
+      "summary": "Local model runner and REST server that credits llama.cpp; it documents speech-to-text through /v1/audio/transcriptions with Gemma 4 E2B, and has no dedicated ASR models such as Whisper or Parakeet in its docs.",
+      "url": "https://github.com/ollama/ollama",
+      "formats": [
+        "gguf"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "onnx-asr",
+      "name": "onnx-asr",
+      "kind": "framework",
+      "summary": "Small Python library running NeMo, Whisper, Qwen3-ASR and other ASR exports on ONNX Runtime, including int8 variants.",
+      "url": "https://github.com/istupakov/onnx-asr",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "onnx-runtime",
+      "name": "ONNX Runtime",
+      "kind": "engine",
+      "summary": "Cross-platform engine for ONNX graphs with execution providers for CPU, CUDA, TensorRT, OpenVINO, DirectML, QNN, CoreML (preview), Rockchip RKNPU (preview), NNAPI and XNNPACK; ONNX Runtime Web runs the same graphs in browsers on WebAssembly, WebGPU or WebNN, and Transformers.js uses it. MIT.",
+      "url": "https://github.com/microsoft/onnxruntime",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple",
+        "npu",
+        "browser",
+        "mobile"
+      ]
+    },
+    {
+      "runtime_id": "openvino",
+      "name": "Intel OpenVINO",
+      "kind": "engine",
+      "summary": "Intel's inference toolkit for x86 and ARM CPUs, Intel GPUs and Intel NPUs; OpenVINO GenAI has a Whisper pipeline and SpeechT5 TTS, and whisper.cpp can offload its encoder to OpenVINO.",
+      "url": "https://github.com/openvinotoolkit/openvino",
+      "formats": [
+        "openvino",
+        "onnx"
+      ],
+      "hardware": [
+        "cpu",
+        "other_gpu",
+        "npu"
+      ]
+    },
+    {
+      "runtime_id": "pipecat",
+      "name": "Pipecat",
+      "kind": "framework",
+      "summary": "Open-source framework for real-time voice and multimodal agents; runs Smart Turn locally.",
+      "url": "https://pipecat.ai",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "piper",
+      "name": "Piper",
+      "kind": "engine",
+      "summary": "Piper's own TTS engine (Python, C/C++ libpiper, CLI, HTTP) on ONNX Runtime with embedded espeak-ng; GPL-3.0-or-later.",
+      "url": "https://github.com/OHF-Voice/piper1-gpl",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "pytorch",
+      "name": "PyTorch",
+      "kind": "framework",
+      "summary": "General tensor and deep learning framework that NeMo, Transformers and most reference model code run on; CPU, CUDA and ROCm builds.",
+      "url": "https://github.com/pytorch/pytorch",
+      "formats": [
+        "pytorch",
+        "safetensors"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "riva",
+      "name": "NVIDIA Riva / NIM speech",
+      "kind": "server",
+      "summary": "NVIDIA's gRPC speech service. The Riva 2.26 SDK now targets embedded Jetson Thor only (Parakeet CTC/RNNT, Nemotron ASR, Magpie TTS); x86 data-center deployment moved to NIM speech microservices, which serve Parakeet CTC/TDT/RNNT, Canary 1B, Whisper Large v3, Nemotron ASR Streaming and Nemotron Transcribe.",
+      "url": "https://docs.nvidia.com/nim/speech/latest/asr/deploy-asr-models/index.html",
+      "hardware": [
+        "nvidia_gpu"
+      ],
+      "formats": [
+        "tensorrt",
+        "other"
+      ]
+    },
+    {
+      "runtime_id": "rknn",
+      "name": "Rockchip RKNN (RKNN-Toolkit2, RKNN-LLM)",
+      "kind": "embedded",
+      "summary": "Rockchip's converter and runtime for the NPU in RK3588, RK3576 and related chips. The rknn_model_zoo's speech examples are wav2vec2, Whisper base, a streaming Zipformer, YAMNet and MMS-TTS (FP16, fixed-length inputs); RKNN-LLM runs Qwen-family LLMs and Gemma 4 E2B with an audio encoder.",
+      "url": "https://github.com/airockchip/rknn-toolkit2",
+      "formats": [
+        "rknn",
+        "onnx"
+      ],
+      "hardware": [
+        "npu"
+      ]
+    },
+    {
+      "runtime_id": "sglang",
+      "name": "SGLang",
+      "kind": "server",
+      "summary": "GPU serving engine with an OpenAI-compatible API, reasoning and tool-call parsers.",
+      "url": "https://github.com/sgl-project/sglang",
+      "formats": [
+        "safetensors"
+      ],
+      "hardware": [
+        "nvidia_gpu",
+        "other_gpu"
+      ]
+    },
+    {
+      "runtime_id": "sherpa-onnx",
+      "name": "sherpa-onnx",
+      "kind": "engine",
+      "summary": "k2-fsa's ONNX Runtime-based speech toolkit for streaming and offline ASR, TTS, VAD, diarization, keyword spotting and more, on Linux, macOS, Windows, Android, iOS, HarmonyOS, RISC-V and WebAssembly, with Rockchip, Qualcomm, Ascend, Axera and Intel NPU support. ASR families include Zipformer, Paraformer, SenseVoice, Whisper, Moonshine, NeMo Parakeet TDT (v2, v3) and canary-180m-flash; TTS includes VITS/Piper, Matcha, Kokoro, KittenTTS, PocketTTS, Supertonic and ZipVoice.",
+      "url": "https://github.com/k2-fsa/sherpa-onnx",
+      "formats": [
+        "onnx",
+        "rknn"
+      ],
+      "hardware": [
+        "cpu",
+        "npu",
+        "browser",
+        "mobile"
+      ]
+    },
+    {
+      "runtime_id": "tensorrt",
+      "name": "NVIDIA TensorRT",
+      "kind": "engine",
+      "summary": "NVIDIA's optimizing compiler and runtime that builds GPU-specific engines from ONNX or Torch-TensorRT graphs, with explicit INT8/FP8 quantization; runs on data-center GPUs and Jetson. Engines are tied to the GPU and TensorRT version they were built for.",
+      "url": "https://github.com/NVIDIA/TensorRT",
+      "formats": [
+        "onnx",
+        "tensorrt"
+      ],
+      "hardware": [
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "tensorrt-llm",
+      "name": "NVIDIA TensorRT-LLM",
+      "kind": "engine",
+      "summary": "NVIDIA's PyTorch-based LLM serving library with custom kernels and FP8/NVFP4 quantization; supports Whisper and audio input for some multimodal LLMs (Gemma 4 E2B/E4B, Phi-4-multimodal, Nemotron Omni), but lists no Canary or Parakeet.",
+      "url": "https://github.com/NVIDIA/TensorRT-LLM",
+      "hardware": [
+        "nvidia_gpu"
+      ]
+    },
+    {
+      "runtime_id": "transcribe-cpp",
+      "name": "transcribe.cpp",
+      "kind": "engine",
+      "summary": "Community C/C++ speech-to-text library on ggml that runs GGUF conversions of many ASR families that llama.cpp and whisper.cpp do not, including Canary (incl. 1b-v2), Parakeet CTC/RNNT/TDT, Nemotron streaming ASR, Moonshine, SenseVoice, Qwen3-ASR, Voxtral and Whisper, with CPU, CUDA, Vulkan and Metal backends.",
+      "url": "https://github.com/handy-computer/transcribe.cpp",
+      "formats": [
+        "gguf"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "transformers",
+      "name": "Hugging Face Transformers",
+      "kind": "framework",
+      "summary": "Python model-definition library on PyTorch with ASR pipelines; implements Whisper, Moonshine, Wav2Vec2, Parakeet (CTC, RNN-T, TDT), Canary-1B-v2, Qwen3-ASR, Qwen2-Audio, Voxtral, Granite Speech and more. Good for evaluation and as a backend for vLLM, not tuned for low-latency local serving.",
+      "url": "https://github.com/huggingface/transformers",
+      "formats": [
+        "safetensors",
+        "pytorch"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple"
+      ]
+    },
+    {
+      "runtime_id": "transformers-js",
+      "name": "Transformers.js",
+      "kind": "browser",
+      "summary": "JavaScript port of Transformers that runs ONNX models in the browser or Node through ONNX Runtime Web, on WASM (q8 default) or WebGPU (fp32 default, fp16, q4); ASR models include Whisper, Moonshine, Parakeet, Wav2Vec2, Voxtral and Cohere ASR.",
+      "url": "https://github.com/huggingface/transformers.js",
+      "formats": [
+        "onnx"
+      ],
+      "hardware": [
+        "browser",
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "vllm",
+      "name": "vLLM",
+      "kind": "server",
+      "summary": "High-throughput LLM server with OpenAI-compatible transcription and realtime endpoints; transcription models include Whisper, Canary-1B-v2, Qwen3-ASR, Voxtral, Granite Speech and Cohere Transcribe, realtime streaming for Voxtral Realtime and Qwen3-ASR 0.6B, and Parakeet TDT only through a third-party plugin. Built for GPUs and batching, not for small devices.",
+      "url": "https://github.com/vllm-project/vllm",
+      "formats": [
+        "safetensors",
+        "gguf"
+      ],
+      "hardware": [
+        "nvidia_gpu",
+        "other_gpu",
+        "cpu"
+      ]
+    },
+    {
+      "runtime_id": "whisper-cpp",
+      "name": "whisper.cpp",
+      "kind": "engine",
+      "summary": "Dependency-free C/C++ Whisper implementation on ggml with integer quantization, CPU SIMD, CUDA, Vulkan, Metal, ROCm, Core ML or ANEForge encoders on Apple, OpenVINO encoder on Intel, and a WebAssembly build; includes Silero VAD and a simple sliding-window stream example. Runs Whisper models only.",
+      "url": "https://github.com/ggml-org/whisper.cpp",
+      "formats": [
+        "ggml",
+        "coreml",
+        "openvino"
+      ],
+      "hardware": [
+        "cpu",
+        "nvidia_gpu",
+        "other_gpu",
+        "apple",
+        "npu",
+        "browser",
+        "mobile"
+      ]
+    }
+  ]
+}

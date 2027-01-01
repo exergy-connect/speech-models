@@ -1,0 +1,509 @@
+{
+  "organization": [
+    {
+      "organization_id": "agora",
+      "name": "Agora (TEN Framework)",
+      "kind": "company",
+      "url": "https://github.com/TEN-framework"
+    },
+    {
+      "organization_id": "alibaba",
+      "name": "Alibaba (Qwen team)",
+      "kind": "company",
+      "country": "China",
+      "url": "https://qwen.ai"
+    },
+    {
+      "organization_id": "canopy-labs",
+      "name": "Canopy Labs",
+      "kind": "company",
+      "url": "https://canopylabs.ai"
+    },
+    {
+      "organization_id": "daily",
+      "name": "Daily (Pipecat)",
+      "kind": "company",
+      "url": "https://pipecat.ai"
+    },
+    {
+      "organization_id": "deepseek",
+      "name": "DeepSeek",
+      "kind": "company",
+      "country": "China",
+      "url": "https://www.deepseek.com"
+    },
+    {
+      "organization_id": "exergy",
+      "name": "Exergy ∞ LLC",
+      "kind": "company",
+      "url": "https://github.com/exergy-connect"
+    },
+    {
+      "organization_id": "fixie",
+      "name": "Fixie.ai",
+      "kind": "company",
+      "url": "https://ultravox.ai"
+    },
+    {
+      "organization_id": "ggml",
+      "name": "ggml-org",
+      "kind": "community",
+      "url": "https://github.com/ggml-org"
+    },
+    {
+      "organization_id": "google",
+      "name": "Google DeepMind",
+      "kind": "company",
+      "country": "United States",
+      "url": "https://ai.google.dev/gemma"
+    },
+    {
+      "organization_id": "hexgrad",
+      "name": "hexgrad",
+      "kind": "community",
+      "url": "https://huggingface.co/hexgrad"
+    },
+    {
+      "organization_id": "hugging-face",
+      "name": "Hugging Face",
+      "kind": "company",
+      "country": "United States",
+      "url": "https://huggingface.co"
+    },
+    {
+      "organization_id": "ibm",
+      "name": "IBM",
+      "kind": "company",
+      "country": "United States",
+      "url": "https://www.ibm.com"
+    },
+    {
+      "organization_id": "k2-fsa",
+      "name": "k2-fsa (Next-gen Kaldi)",
+      "kind": "community",
+      "url": "https://github.com/k2-fsa"
+    },
+    {
+      "organization_id": "kyutai",
+      "name": "Kyutai",
+      "kind": "lab",
+      "country": "France",
+      "url": "https://kyutai.org"
+    },
+    {
+      "organization_id": "liquid-ai",
+      "name": "Liquid AI",
+      "kind": "company",
+      "country": "United States",
+      "url": "https://www.liquid.ai"
+    },
+    {
+      "organization_id": "livekit",
+      "name": "LiveKit",
+      "kind": "company",
+      "url": "https://livekit.io"
+    },
+    {
+      "organization_id": "meta",
+      "name": "Meta",
+      "kind": "company",
+      "country": "United States",
+      "url": "https://ai.meta.com"
+    },
+    {
+      "organization_id": "microsoft",
+      "name": "Microsoft",
+      "kind": "company",
+      "country": "United States",
+      "url": "https://www.microsoft.com"
+    },
+    {
+      "organization_id": "mistral",
+      "name": "Mistral AI",
+      "kind": "company",
+      "country": "France",
+      "url": "https://mistral.ai"
+    },
+    {
+      "organization_id": "moonshine-ai",
+      "name": "Moonshine AI (Useful Sensors, Inc.)",
+      "kind": "company",
+      "country": "United States",
+      "url": "https://moonshine.ai"
+    },
+    {
+      "organization_id": "moonshot",
+      "name": "Moonshot AI",
+      "kind": "company",
+      "url": "https://github.com/MoonshotAI",
+      "country": "China"
+    },
+    {
+      "organization_id": "nvidia",
+      "name": "NVIDIA",
+      "kind": "company",
+      "country": "United States",
+      "url": "https://www.nvidia.com"
+    },
+    {
+      "organization_id": "open-home-foundation",
+      "name": "Open Home Foundation",
+      "kind": "community",
+      "url": "https://www.openhomefoundation.org"
+    },
+    {
+      "organization_id": "openai",
+      "name": "OpenAI",
+      "kind": "company",
+      "country": "United States",
+      "url": "https://openai.com"
+    },
+    {
+      "organization_id": "pyannote",
+      "name": "pyannote",
+      "kind": "community",
+      "url": "https://github.com/pyannote/pyannote-audio"
+    },
+    {
+      "organization_id": "resemble-ai",
+      "name": "Resemble AI",
+      "kind": "company",
+      "url": "https://www.resemble.ai"
+    },
+    {
+      "organization_id": "rockchip",
+      "name": "Rockchip",
+      "kind": "company",
+      "country": "China",
+      "url": "https://www.rock-chips.com"
+    },
+    {
+      "organization_id": "sesame",
+      "name": "Sesame",
+      "kind": "company",
+      "url": "https://www.sesame.com"
+    },
+    {
+      "organization_id": "silero",
+      "name": "Silero",
+      "kind": "company",
+      "url": "https://github.com/snakers4/silero-vad"
+    },
+    {
+      "organization_id": "stepfun",
+      "name": "StepFun",
+      "kind": "company",
+      "url": "https://www.stepfun.com"
+    }
+  ],
+  "family": [
+    {
+      "family_id": "canary",
+      "name": "Canary",
+      "organization_id": "nvidia",
+      "summary": "NVIDIA's FastConformer encoder-decoder models for speech recognition and speech translation.",
+      "url": "https://huggingface.co/collections/nvidia/canary"
+    },
+    {
+      "family_id": "chatterbox",
+      "name": "Chatterbox",
+      "organization_id": "resemble-ai",
+      "summary": "Zero-shot voice-cloning TTS models: original 500M English, Multilingual V2/V3 (23 languages), Turbo (350M), Nano (110M) and single-language packs; retired research since August 2026.",
+      "url": "https://github.com/resemble-ai/chatterbox"
+    },
+    {
+      "family_id": "csm",
+      "name": "Conversational Speech Model (CSM)",
+      "organization_id": "sesame",
+      "summary": "Context-aware speech generation with a Llama backbone and Mimi audio decoder; only the 1B size is released.",
+      "url": "https://github.com/SesameAILabs/csm"
+    },
+    {
+      "family_id": "deepseek-v4",
+      "name": "DeepSeek-V4",
+      "organization_id": "deepseek",
+      "summary": "DeepSeek's 2026 MoE series with compressed attention and 1M context.",
+      "url": "https://huggingface.co/deepseek-ai"
+    },
+    {
+      "family_id": "distil-whisper",
+      "name": "Distil-Whisper",
+      "organization_id": "hugging-face",
+      "summary": "English Whisper models distilled from large-v3 with a full encoder and a two-layer decoder, faster than their teacher at similar accuracy.",
+      "url": "https://huggingface.co/distil-whisper"
+    },
+    {
+      "family_id": "gemma-3",
+      "name": "Gemma 3",
+      "organization_id": "google",
+      "summary": "Google's 2025 open models from 1B to 27B; 4B and up take images.",
+      "url": "https://ai.google.dev/gemma"
+    },
+    {
+      "family_id": "gemma-3n",
+      "name": "Gemma 3n",
+      "organization_id": "google",
+      "summary": "Google's mobile-first Gemma with MatFormer nesting, per-layer embeddings and audio, image and video input.",
+      "url": "https://ai.google.dev/gemma"
+    },
+    {
+      "family_id": "gemma-4",
+      "name": "Gemma 4",
+      "organization_id": "google",
+      "summary": "Google's 2026 open models under Apache 2.0, from edge E2B/E4B with audio input to a 26B MoE and 31B dense.",
+      "url": "https://ai.google.dev/gemma"
+    },
+    {
+      "family_id": "gpt-oss",
+      "name": "gpt-oss",
+      "organization_id": "openai",
+      "summary": "OpenAI's open-weight reasoning MoE models, shipped with MXFP4 expert weights.",
+      "url": "https://github.com/openai/gpt-oss"
+    },
+    {
+      "family_id": "granite-speech",
+      "name": "Granite Speech",
+      "organization_id": "ibm",
+      "summary": "IBM speech-aware Granite LLMs: a CTC Conformer encoder and Q-former projector feeding a Granite instruct model with LoRA, for ASR and speech translation.",
+      "url": "https://huggingface.co/ibm-granite"
+    },
+    {
+      "family_id": "kimi",
+      "name": "Kimi",
+      "organization_id": "moonshot",
+      "summary": "Moonshot AI's very large open-weight MoE models for agentic work.",
+      "url": "https://huggingface.co/moonshotai"
+    },
+    {
+      "family_id": "kimi-audio",
+      "name": "Kimi-Audio",
+      "organization_id": "moonshot",
+      "summary": "Audio foundation model for understanding, generation and conversation, released as 7B base and instruct checkpoints.",
+      "url": "https://github.com/MoonshotAI/Kimi-Audio"
+    },
+    {
+      "family_id": "kokoro",
+      "name": "Kokoro",
+      "organization_id": "hexgrad",
+      "summary": "82M-parameter StyleTTS 2-based TTS with preset voices; v0.19 (English) then v1.0 (8 languages, 54 voices).",
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "family_id": "kyutai-dsm",
+      "name": "Kyutai delayed streams (STT and TTS)",
+      "organization_id": "kyutai",
+      "summary": "Streaming speech-to-text and text-to-speech models built with Delayed Streams Modeling over the Mimi codec: stt-1b-en_fr, stt-2.6b-en and tts-1.6b-en_fr.",
+      "url": "https://github.com/kyutai-labs/delayed-streams-modeling"
+    },
+    {
+      "family_id": "kyutai-stt",
+      "name": "Kyutai STT",
+      "organization_id": "kyutai",
+      "summary": "Streaming speech-to-text models built on delayed streams modeling over Mimi codec tokens, with a fixed text delay behind the audio.",
+      "url": "https://github.com/kyutai-labs/delayed-streams-modeling"
+    },
+    {
+      "family_id": "lfm",
+      "name": "LFM (Liquid Foundation Models)",
+      "organization_id": "liquid-ai",
+      "summary": "Liquid AI's on-device models built from short gated convolutions mixed with a few attention layers.",
+      "url": "https://www.liquid.ai/lfm"
+    },
+    {
+      "family_id": "livekit-turn-detector",
+      "name": "LiveKit turn detector",
+      "organization_id": "livekit",
+      "summary": "End-of-turn models for LiveKit Agents: an open-weight text model (English, then multilingual) now deprecated, and an audio TurnDetector (v1 hosted, v1-mini local).",
+      "url": "https://docs.livekit.io/agents/build/turns/turn-detector/"
+    },
+    {
+      "family_id": "llama-3-2",
+      "name": "Llama 3.2",
+      "organization_id": "meta",
+      "summary": "Meta's 2024 small text models (1B, 3B) and vision models, with official quantized builds for ExecuTorch.",
+      "url": "https://www.llama.com"
+    },
+    {
+      "family_id": "llama-4",
+      "name": "Llama 4",
+      "organization_id": "meta",
+      "summary": "Meta's 2025 natively multimodal MoE models, Scout and Maverick.",
+      "url": "https://www.llama.com"
+    },
+    {
+      "family_id": "mistral-5",
+      "name": "Mistral 5",
+      "organization_id": "mistral",
+      "summary": "Mistral's 2026 open-weight MoE models (Nano, Flash), pretrained with NVIDIA, released as previews in December 2026.",
+      "url": "https://mistral.ai"
+    },
+    {
+      "family_id": "mms",
+      "name": "Massively Multilingual Speech (MMS)",
+      "organization_id": "meta",
+      "summary": "Meta's wav2vec 2.0 models for speech recognition, language ID and TTS in over a thousand languages, using small per-language adapters.",
+      "url": "https://huggingface.co/facebook/mms-1b-all"
+    },
+    {
+      "family_id": "moonshine",
+      "name": "Moonshine",
+      "organization_id": "moonshine-ai",
+      "summary": "Small speech-to-text models trained from scratch for live transcription on edge devices: variable-length Tiny/Base (v1) and streaming Tiny/Small/Medium (v2), English plus language-specific checkpoints.",
+      "url": "https://github.com/moonshine-ai/moonshine"
+    },
+    {
+      "family_id": "moshi",
+      "name": "Moshi",
+      "organization_id": "kyutai",
+      "summary": "Full-duplex speech-text foundation models (Moshiko, Moshika) with the Mimi streaming codec; the same stack runs Hibiki translation.",
+      "url": "https://github.com/kyutai-labs/moshi"
+    },
+    {
+      "family_id": "nemotron-speech",
+      "name": "Nemotron Speech (ASR streaming)",
+      "organization_id": "nvidia",
+      "summary": "NVIDIA's cache-aware streaming FastConformer RNN-T recognizers of about 0.6B parameters, English and multilingual.",
+      "url": "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b"
+    },
+    {
+      "family_id": "omnilingual-asr",
+      "name": "Omnilingual ASR",
+      "organization_id": "meta",
+      "summary": "Meta's wav2vec 2.0-based CTC and LLM-ASR models covering more than 1,600 languages, with zero-shot extension to new languages.",
+      "url": "https://github.com/facebookresearch/omnilingual-asr"
+    },
+    {
+      "family_id": "orpheus",
+      "name": "Orpheus TTS",
+      "organization_id": "canopy-labs",
+      "summary": "Llama-based TTS models that emit SNAC codec tokens: English 3B pretrained and fine-tuned models plus a multilingual research release.",
+      "url": "https://github.com/canopyai/Orpheus-TTS"
+    },
+    {
+      "family_id": "parakeet",
+      "name": "Parakeet",
+      "organization_id": "nvidia",
+      "summary": "NVIDIA's FastConformer speech recognizers with CTC, RNN-T or TDT decoders.",
+      "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3"
+    },
+    {
+      "family_id": "phi-4",
+      "name": "Phi-4",
+      "organization_id": "microsoft",
+      "summary": "Microsoft small language models; Phi-4-multimodal adds speech and vision encoders with LoRA adapters to Phi-4-mini.",
+      "url": "https://huggingface.co/microsoft"
+    },
+    {
+      "family_id": "piper",
+      "name": "Piper",
+      "organization_id": "open-home-foundation",
+      "summary": "Local VITS voices exported to ONNX, in x_low, low, medium and high quality levels, for dozens of languages; the engine embeds espeak-ng and is GPL since moving to OHF-Voice/piper1-gpl.",
+      "url": "https://github.com/OHF-Voice/piper1-gpl"
+    },
+    {
+      "family_id": "pyannote",
+      "name": "pyannote",
+      "organization_id": "pyannote",
+      "summary": "Speaker diarization toolkit and pretrained pipelines: segmentation-3.0, the legacy 3.1 pipeline and the open community-1 pipeline, plus the commercial precision-2.",
+      "url": "https://github.com/pyannote/pyannote-audio"
+    },
+    {
+      "family_id": "qwen-omni",
+      "name": "Qwen Omni",
+      "organization_id": "alibaba",
+      "summary": "End-to-end omni-modal models with a Thinker-Talker split: Qwen2.5-Omni 3B/7B and Qwen3-Omni 30B-A3B (Instruct, Thinking, Captioner).",
+      "url": "https://github.com/QwenLM/Qwen3-Omni"
+    },
+    {
+      "family_id": "qwen3-5",
+      "name": "Qwen3.5",
+      "organization_id": "alibaba",
+      "summary": "Alibaba's 2026 model series with a hybrid Gated DeltaNet and gated-attention design, from 0.8B dense to 397B MoE, all with a vision encoder.",
+      "url": "https://github.com/QwenLM/Qwen3.5"
+    },
+    {
+      "family_id": "qwen3-asr",
+      "name": "Qwen3-ASR",
+      "organization_id": "alibaba",
+      "summary": "Alibaba's speech recognizers built from an AuT audio encoder and a Qwen3 language model, with a companion forced aligner.",
+      "url": "https://github.com/QwenLM/Qwen3-ASR"
+    },
+    {
+      "family_id": "qwen4",
+      "name": "Qwen4",
+      "organization_id": "alibaba",
+      "summary": "Alibaba's next series, with Gated DeltaNet plus Qwen Sparse Attention, gated residual streams and per-layer n-gram embeddings; the first open model is Qwen4-35B-A3B.",
+      "url": "https://github.com/QwenLM/Qwen4"
+    },
+    {
+      "family_id": "sensevoice",
+      "name": "SenseVoice",
+      "organization_id": "alibaba",
+      "summary": "FunAudioLLM speech understanding models; SenseVoice-Small is a non-autoregressive CTC model that also tags language, emotion and audio events.",
+      "url": "https://github.com/FunAudioLLM/SenseVoice"
+    },
+    {
+      "family_id": "silero-vad",
+      "name": "Silero VAD",
+      "organization_id": "silero",
+      "summary": "Small streaming voice activity detectors (v1 2020 to v6.3 2026) in PyTorch and ONNX for 8 and 16 kHz audio.",
+      "url": "https://github.com/snakers4/silero-vad"
+    },
+    {
+      "family_id": "smart-turn",
+      "name": "Smart Turn",
+      "organization_id": "daily",
+      "summary": "Open audio-native end-of-turn models from the Pipecat project; v2 added 13 languages, v3 cut size to 8 MB with a Whisper Tiny encoder, v3.1 and v3.2 improved accuracy, short replies and noise.",
+      "url": "https://github.com/pipecat-ai/smart-turn"
+    },
+    {
+      "family_id": "smollm",
+      "name": "SmolLM",
+      "organization_id": "hugging-face",
+      "summary": "Hugging Face's fully open small models with published training recipes.",
+      "url": "https://huggingface.co/HuggingFaceTB"
+    },
+    {
+      "family_id": "sortformer",
+      "name": "Sortformer / Nemotron Diarization",
+      "organization_id": "nvidia",
+      "summary": "NVIDIA's end-to-end neural diarizers: Streaming Sortformer with an arrival-order speaker cache (4 speakers) and its 2026 successor Nemotron 3 Diarization (8 speakers).",
+      "url": "https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1"
+    },
+    {
+      "family_id": "step-audio",
+      "name": "Step-Audio",
+      "organization_id": "stepfun",
+      "summary": "StepFun's speech LLMs; Step-Audio 2 mini (base, instruct, Think) is the open release.",
+      "url": "https://github.com/stepfun-ai/Step-Audio2"
+    },
+    {
+      "family_id": "ten-vad",
+      "name": "TEN VAD",
+      "organization_id": "agora",
+      "summary": "Frame-level VAD of the TEN conversational voice-agent framework, shipped as tiny native libraries and an ONNX model; TEN also offers a text turn-detection model.",
+      "url": "https://github.com/TEN-framework/ten-vad"
+    },
+    {
+      "family_id": "ultravox",
+      "name": "Ultravox",
+      "organization_id": "fixie",
+      "summary": "Speech adapters that project Whisper-encoder features into open LLMs (Llama, Gemma, Qwen, GLM); audio in, text out.",
+      "url": "https://github.com/fixie-ai/ultravox"
+    },
+    {
+      "family_id": "voxtral",
+      "name": "Voxtral",
+      "organization_id": "mistral",
+      "summary": "Mistral speech-understanding language models: Voxtral Mini/Small for transcription and audio chat, and Voxtral Realtime for streaming transcription.",
+      "url": "https://huggingface.co/mistralai"
+    },
+    {
+      "family_id": "whisper",
+      "name": "Whisper",
+      "organization_id": "openai",
+      "summary": "OpenAI's Transformer encoder-decoder models for multilingual transcription, translation to English and language identification.",
+      "url": "https://github.com/openai/whisper"
+    }
+  ]
+}

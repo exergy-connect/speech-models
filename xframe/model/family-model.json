@@ -1,0 +1,115 @@
+{
+  "name": "Model Family and Organization Model",
+  "version": "27.01.01.1",
+  "author": "Exergy ∞ LLC",
+  "description": "Who makes the models: organizations, and the families of related checkpoints they release.",
+  "entities": [
+    {
+      "name": "organization",
+      "brief": "A maker of models",
+      "primary_key": "organization_id",
+      "description": "A company, lab, university or community that publishes models or runtimes.",
+      "fields": [
+        {
+          "name": "organization_id",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'nvidia'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name as the organization writes it.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "kind",
+          "description": "What kind of organization.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "company",
+              "lab",
+              "university",
+              "community"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "country",
+          "description": "Country of its headquarters, in English.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "url",
+          "description": "Home page.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "family",
+      "brief": "A family of models",
+      "primary_key": "family_id",
+      "description": "Related checkpoints that share a name and design, such as Whisper or Parakeet.",
+      "fields": [
+        {
+          "name": "family_id",
+          "description": "Unique identifier, lower-case with hyphens, e.g. 'whisper'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Family name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "organization_id",
+          "description": "Who makes it.",
+          "type": {
+            "primitive": "string",
+            "foreignKeys": [
+              {
+                "entity": "organization"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "summary",
+          "description": "What the family is.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "url",
+          "description": "Home page or main repository.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        }
+      ]
+    }
+  ]
+}

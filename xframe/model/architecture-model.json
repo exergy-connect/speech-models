@@ -1,0 +1,90 @@
+{
+  "name": "Architecture Model",
+  "version": "27.01.01.1",
+  "author": "Exergy ∞ LLC",
+  "description": "The designs models are built on, as a reader needs them to judge latency, accuracy, memory and the stability of interim transcripts. Each architecture has a longer page in architectures/.",
+  "entities": [
+    {
+      "name": "architecture",
+      "brief": "A model architecture",
+      "primary_key": "architecture_id",
+      "description": "A design such as a FastConformer encoder with a Transformer decoder, or a Token-and-Duration Transducer.",
+      "fields": [
+        {
+          "name": "architecture_id",
+          "description": "Unique identifier, lower-case with hyphens.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Name.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "group",
+          "description": "Broad kind: 'encoder_decoder' (attention decoder over an audio encoder), 'transducer' (RNN-T or TDT), 'ctc', 'speech_llm' (audio encoder feeding a language model), 'decoder_only' (text language model), 'codec_lm' (language model over audio codec tokens), 'tts_acoustic' (text to spectrogram or waveform), 'classifier'.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "encoder_decoder",
+              "transducer",
+              "ctc",
+              "speech_llm",
+              "decoder_only",
+              "codec_lm",
+              "tts_acoustic",
+              "classifier"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "streaming",
+          "description": "Whether the design can emit partial results as audio arrives.",
+          "type": {
+            "primitive": "string",
+            "enum": [
+              "native",
+              "chunked",
+              "offline",
+              "not_applicable"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "summary",
+          "description": "How it works, in two or three sentences.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "page",
+          "description": "Path of its page in this repository, e.g. 'architectures/transducer.md'.",
+          "type": {
+            "primitive": "string"
+          },
+          "required": false
+        },
+        {
+          "name": "sources",
+          "description": "Sources read.",
+          "type": {
+            "array": {
+              "entity": "source"
+            }
+          },
+          "required": false
+        }
+      ]
+    }
+  ]
+}
